@@ -25,26 +25,41 @@ const STORAGE_KEYS = {
 } as const
 
 export interface DemoAccountInfo {
+  id: string
   label: string
   roleBadge: string
   email: string
   passwordHint: string
   role: ScoutRole
   description: string
+  phase?: 'avant' | 'apres'
 }
 
 export const DEMO_ACCOUNTS: DemoAccountInfo[] = [
   {
+    id: 'cdc-avant',
     label: 'Sarah Cohen',
-    roleBadge: 'Chef de Camp (CDC)',
+    roleBadge: 'CDC · Avant',
     email: 'sarah.cohen@eeif.org',
     passwordHint: 'demo-cdc',
     role: 'CDC',
-    description: 'Parcours complet Avant le camp → Après le camp',
+    phase: 'avant',
+    description: 'Hub Avant le camp — sélection des 10 missions',
   },
   {
+    id: 'cdc-apres',
+    label: 'Noam Lévy',
+    roleBadge: 'CDC · Après',
+    email: 'noam.levy@eeif.org',
+    passwordHint: 'demo-cdc-apres',
+    role: 'CDC',
+    phase: 'apres',
+    description: 'Déjà validé — suivi terrain & jauges Après le camp',
+  },
+  {
+    id: 'qg-admin',
     label: 'Admin QG EEIF',
-    roleBadge: 'QG Administrateur',
+    roleBadge: 'QG_ADMIN',
     email: 'qg.admin@eeif.org',
     passwordHint: 'demo-qg',
     role: 'QG_ADMIN',

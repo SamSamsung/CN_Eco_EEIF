@@ -5,7 +5,7 @@ Application web de préparation et de suivi des engagements éco-responsables po
 ## Fonctionnalités
 
 - **Identité visuelle inspirée de `eeif.org`** et nom du site centralisé dans `src/config.ts` (`APP_CONFIG.APP_NAME`).
-- **Authentification & contrôle d'accès par rôle** (`CDC`, `QG_ADMIN`, `AUTRE`) avec comptes de démonstration rapides (*Sarah Cohen — CDC*, *Admin QG EEIF — QG_ADMIN*) et écran d'accès restreint pour les autres rôles.
+- **Authentification & contrôle d'accès par rôle** (`CDC`, `QG_ADMIN`, `AUTRE`) avec comptes de démonstration rapides (*Sarah Cohen — CDC Avant le camp*, *Noam Lévy — CDC Après le camp*, *Admin QG EEIF — QG_ADMIN*) et écran d'accès restreint pour les autres rôles.
 - **Phase « Avant le camp » (CDC)** :
   - Bandeau d'accès rapide vers la **fiche-guide bons de commande** (tiroir latéral imprimable).
   - 6 modules thématiques (*Bois*, *Feu / Gaz*, *Eau*, *Alimentation*, *Goodies / Matos*, *Déchets*) avec transition de fond lente et immersive (Framer Motion).

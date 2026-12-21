@@ -233,30 +233,44 @@ export function AuthPage() {
                           Comptes de démonstration (accès rapide)
                         </p>
                         <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                          {DEMO_ACCOUNTS.map((demo) => (
-                            <button
-                              key={demo.email}
-                              type="button"
-                              id={`btn-demo-${demo.role.toLowerCase()}`}
-                              onClick={() => handleDemoQuickLogin(demo.email)}
-                              className="group flex flex-col items-start rounded-xl border border-[#e2e4ec] bg-[#f6f7fb] p-3 text-left transition-all hover:border-[#002798] hover:bg-[#e8ecfa]/50"
-                            >
-                              <div className="flex w-full items-center justify-between gap-2">
-                                <span className="font-heading text-xs font-bold text-[#002798]">
-                                  {demo.label}
+                          {DEMO_ACCOUNTS.map((demo) => {
+                            const isQg = demo.role === 'QG_ADMIN'
+                            const isAfterCamp = demo.phase === 'apres'
+                            return (
+                              <button
+                                key={demo.email}
+                                type="button"
+                                id={`btn-demo-${demo.id}`}
+                                onClick={() => handleDemoQuickLogin(demo.email)}
+                                className={`group flex flex-col items-start rounded-xl border border-[#e2e4ec] bg-[#f6f7fb] p-3 text-left transition-all hover:border-[#002798] hover:bg-[#e8ecfa]/50 ${
+                                  isQg ? 'sm:col-span-2' : ''
+                                }`}
+                              >
+                                <div className="flex w-full items-center justify-between gap-2">
+                                  <span className="font-heading text-xs font-bold text-[#002798]">
+                                    {demo.label}
+                                  </span>
+                                  <span
+                                    className={`rounded-full px-2 py-0.5 font-heading text-[10px] font-bold ${
+                                      isAfterCamp
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : isQg
+                                          ? 'bg-[#fff3e6] text-[#9a4800]'
+                                          : 'bg-[#e8ecfa] text-[#002798]'
+                                    }`}
+                                  >
+                                    {demo.roleBadge}
+                                  </span>
+                                </div>
+                                <span className="mt-0.5 text-[11px] text-[#5a5f70]">
+                                  {demo.email}
                                 </span>
-                                <span className="rounded-full bg-[#e8ecfa] px-2 py-0.5 font-heading text-[10px] font-bold text-[#002798]">
-                                  {demo.role === 'CDC' ? 'CDC' : 'QG_ADMIN'}
+                                <span className="mt-1 text-[11px] font-medium text-[#1c1f2a]/80">
+                                  {demo.description}
                                 </span>
-                              </div>
-                              <span className="mt-0.5 text-[11px] text-[#5a5f70]">
-                                {demo.email}
-                              </span>
-                              <span className="mt-1 text-[11px] font-medium text-[#1c1f2a]/80">
-                                {demo.description}
-                              </span>
-                            </button>
-                          ))}
+                              </button>
+                            )
+                          })}
                         </div>
                       </div>
                     </motion.form>
