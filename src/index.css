@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette officielle inspirée de https://eeif.org */
+  --color-bleu-eeif: #002798;
+  --color-bleu-profond: #001a6b;
+  --color-bleu-doux: #e8ecfa;
+  --color-orange-eeif: #ff7f00;
+  --color-orange-survol: #e67200;
+  --color-orange-texte: #b25400;
+  --color-orange-fonce: #9a4800;
+  --color-orange-doux: #fff3e6;
+  --color-fond: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-creuse: #eef0f8;
+  --color-encre: #1c1f2a;
+  --color-encre-douce: #5a5f70;
+  --color-trait: #e2e4ec;
+  --color-trait-fort: #767d93;
+
+  --font-titre: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-texte: "Nunito Sans", "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
+}
+
+:root {
+  --bleu-eeif: #002798;
+  --bleu-profond: #001a6b;
+  --bleu-doux: #e8ecfa;
+  --orange-eeif: #ff7f00;
+  --orange-survol: #e67200;
+  --orange-texte: #b25400;
+  --orange-fonce: #9a4800;
+  --orange-doux: #fff3e6;
+  --fond: #f6f7fb;
+  --surface: #ffffff;
+  --surface-creuse: #eef0f8;
+  --encre: #1c1f2a;
+  --encre-douce: #5a5f70;
+  --trait: #e2e4ec;
+  --trait-fort: #767d93;
+  --ombre-flottante: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-texte);
+  color: var(--encre);
+  background-color: var(--fond);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--fond);
+  color: var(--encre);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: var(--font-titre);
+  letter-spacing: -0.015em;
+}
+
+/* Signature EEIF : soulignement orange 3px sous les titres de section */
+.ei-section-title {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-titre);
+  font-weight: 700;
+  color: var(--bleu-eeif);
+  padding-bottom: 0.45rem;
+}
+
+.ei-section-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--orange-eeif);
+}
+
+/* Boutons fidèles au système de design eeif.org */
+.ei-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-titre);
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease, opacity 160ms ease;
+  cursor: pointer;
+}
+
+.ei-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ei-btn--primaire {
+  background-color: var(--bleu-eeif);
+  color: #ffffff;
+}
+
+.ei-btn--primaire:hover:not(:disabled) {
+  background-color: var(--bleu-profond);
+}
+
+.ei-btn--accent {
+  background-color: var(--orange-eeif);
+  color: var(--encre);
+}
+
+.ei-btn--accent:hover:not(:disabled) {
+  background-color: var(--orange-survol);
+}
+
+.ei-btn--secondaire {
+  background-color: #ffffff;
+  color: var(--bleu-eeif);
+  border: 1px solid var(--trait-fort);
+}
+
+.ei-btn--secondaire:hover:not(:disabled) {
+  background-color: var(--bleu-doux);
+  border-color: var(--bleu-eeif);
+}
+
+/* Cartes plates bordurées style eeif.org */
+.ei-card {
+  background-color: var(--surface);
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+}
+
+.ei-floating {
+  box-shadow: var(--ombre-flottante);
+}
+
+/* Curseur de jauge personnalisé pour la page Après le camp */
+input[type="range"].ei-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].ei-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--slider-accent, #002798);
+  box-shadow: 0 2px 6px rgba(0, 39, 152, 0.2);
+  transition: transform 120ms ease;
+}
+
+input[type="range"].ei-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].ei-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 3px solid var(--slider-accent, #002798);
+  box-shadow: 0 2px 6px rgba(0, 39, 152, 0.2);
+  transition: transform 120ms ease;
+}
