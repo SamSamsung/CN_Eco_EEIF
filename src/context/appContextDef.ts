@@ -48,6 +48,7 @@ export interface AppContextValue {
   addCustomMission: (input: CustomMissionInput) => void
   deleteCustomMission: (missionId: string) => void
   submitBeforeCampReport: () => boolean
+  resetToBeforeCamp: () => void
   updateProgress: (missionId: string, value: number) => void
   refreshQgData: () => void
   notify: (text: string, tone?: 'info' | 'warning' | 'success') => void

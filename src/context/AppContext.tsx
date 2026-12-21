@@ -320,6 +320,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return true
   }, [user, validation.canSubmit, notify])
 
+  const resetToBeforeCamp = useCallback(() => {
+    if (!user || user.role_scout !== 'CDC') return
+    const reset = dbService.resetReportToBeforeCamp(user.id)
+    setReport(reset)
+    setActiveModuleId(null)
+    setActiveCdcView('hub')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    notify(
+      'Formulaire réinitialisé : vous êtes de retour dans la phase « Avant le camp ».',
+      'info',
+    )
+  }, [user, notify])
+
   const updateProgress = useCallback(
     (missionId: string, value: number) => {
       if (!user || user.role_scout !== 'CDC') return
@@ -350,6 +363,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     addCustomMission,
     deleteCustomMission,
     submitBeforeCampReport,
+    resetToBeforeCamp,
     updateProgress,
     refreshQgData,
     notify,

@@ -451,6 +451,10 @@ export const dbService = {
     })
   },
 
+  resetReportToBeforeCamp(userId: string): CdcReport {
+    return this.saveReport(createEmptyReport(userId))
+  },
+
   getAllCdcReports(): CdcWithReport[] {
     ensureSeeded()
     const users = this.getUsers().filter((u) => u.role_scout === 'CDC')

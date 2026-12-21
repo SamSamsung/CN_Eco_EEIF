@@ -1,10 +1,13 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
+  AlertTriangle,
   Award,
   BookOpen,
   CheckCircle2,
   CloudCheck,
+  RotateCcw,
   Sparkles,
+  X,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { APP_CONFIG } from '../config'
@@ -17,8 +20,15 @@ import { ModuleIcon } from './ModuleIcon'
 const QUICK_STEPS = [0, 25, 50, 75, 100]
 
 export function AfterCampPage() {
-  const { user, report, updateProgress, setSupportGuideOpen } = useApp()
+  const {
+    user,
+    report,
+    updateProgress,
+    resetToBeforeCamp,
+    setSupportGuideOpen,
+  } = useApp()
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null)
+  const [showResetModal, setShowResetModal] = useState(false)
 
   const resolvedMissions = useMemo(
     () => (report ? resolveReportMissions(report) : []),
@@ -95,6 +105,18 @@ export function AfterCampPage() {
                 pendant et après le camp. Chaque modification est enregistrée
                 instantanément et visible par le QG.
               </p>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  id="btn-reset-before-camp"
+                  onClick={() => setShowResetModal(true)}
+                  className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  Réinitialiser et revenir à « Avant le camp »
+                </button>
+              </div>
             </div>
 
             {/* Jauge de progression globale */}
@@ -318,6 +340,87 @@ export function AfterCampPage() {
         automatiquement synchronisées avec le tableau de bord du QG{' '}
         {APP_CONFIG.ORGANIZATION_SHORT}.
       </p>
+
+      {/* Modale de confirmation de réinitialisation */}
+      <AnimatePresence>
+        {showResetModal && (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-modal-title"
+          >
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowResetModal(false)}
+              className="fixed inset-0 bg-[#1c1f2a]/50 backdrop-blur-[2px]"
+            />
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.22 }}
+              className="relative z-10 w-full max-w-md overflow-hidden rounded-[14px] bg-white shadow-2xl"
+            >
+              <div className="h-[5px] w-full bg-[#ff7f00]" />
+              <div className="p-6">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#fff3e6] text-[#b25400]">
+                    <AlertTriangle className="h-5 w-5" />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowResetModal(false)}
+                    className="rounded-lg p-1.5 text-[#5a5f70] hover:bg-[#f6f7fb] hover:text-[#1c1f2a]"
+                    aria-label="Fermer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <h2
+                  id="reset-modal-title"
+                  className="mt-4 font-heading text-lg font-bold text-[#002798]"
+                >
+                  Réinitialiser et revenir à « Avant le camp » ?
+                </h2>
+                <p className="mt-2 text-sm text-[#5a5f70]">
+                  Cette action remettra votre compte rendu en statut{' '}
+                  <strong className="text-[#1c1f2a]">En cours</strong>,
+                  effacera votre sélection actuelle de 10 missions ainsi que les
+                  jauges d’avancement, et vous renverra au choix des 6 modules.
+                </p>
+
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
+                  <button
+                    type="button"
+                    id="btn-cancel-reset-before-camp"
+                    onClick={() => setShowResetModal(false)}
+                    className="ei-btn ei-btn--secondaire px-4 py-2 text-xs"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-confirm-reset-before-camp"
+                    onClick={() => {
+                      setShowResetModal(false)
+                      resetToBeforeCamp()
+                    }}
+                    className="ei-btn ei-btn--accent px-4 py-2 text-xs"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Confirmer la réinitialisation
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
