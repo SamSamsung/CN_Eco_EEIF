@@ -8,6 +8,7 @@ import type {
   CustomMissionInput,
   Mission,
   ModuleId,
+  ProofFile,
   ScoutRole,
   User,
 } from '../types'
@@ -108,7 +109,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!toastMessage) return
     const timer = window.setTimeout(() => {
       setToastMessage((prev) => (prev?.id === toastMessage.id ? null : prev))
-    }, 3600)
+    }, 3800)
     return () => window.clearTimeout(timer)
   }, [toastMessage])
 
@@ -135,7 +136,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [])
 
-  // Synchronisation temps réel entre onglets (ex. CDC dans un onglet, QG dans un autre)
+  // Synchronisation temps réel entre onglets (CDC <-> QG)
   useEffect(() => {
     const onStorage = () => {
       if (user?.role_scout === 'QG_ADMIN') {
@@ -333,13 +334,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     )
   }, [user, notify])
 
-  const updateProgress = useCallback(
-    (missionId: string, value: number) => {
-      if (!user || user.role_scout !== 'CDC') return
-      const next = dbService.updateMissionProgress(user.id, missionId, value)
-      setReport(next)
+  const submitProgressProposal = useCallback(
+    (
+      missionId: string,
+      payload: { proposedPercent: number; proofs: ProofFile[]; cdcNote?: string },
+    ) => {
+      if (!user || user.role_scout !== 'CDC') {
+        return { ok: false, error: 'Action réservée aux Chefs de Camp.' }
+      }
+      const res = dbService.submitMissionProgressProposal(
+        user.id,
+        missionId,
+        payload,
+      )
+      if (res.error || !res.report) {
+        notify(res.error ?? 'Impossible d’envoyer la demande.', 'warning')
+        return { ok: false, error: res.error }
+      }
+      setReport(res.report)
+      notify(
+        `Proposition d’avancement (${Math.round(payload.proposedPercent)} %) envoyée au QG avec ${payload.proofs.length} justificatif${payload.proofs.length > 1 ? 's' : ''}. Statut : En attente de validation.`,
+        'success',
+      )
+      return { ok: true }
     },
-    [user],
+    [user, notify],
+  )
+
+  const reviewMissionByQg = useCallback(
+    (
+      cdcUserId: string,
+      missionId: string,
+      payload: { validatedPercent: number; qgFeedback?: string },
+    ) => {
+      if (!user || user.role_scout !== 'QG_ADMIN') return
+      dbService.reviewMissionProgressByQg(cdcUserId, missionId, payload)
+      setAllCdcReports(dbService.getAllCdcReports())
+      notify(
+        `Avancement validé par le QG à ${Math.round(payload.validatedPercent)} %.`,
+        'success',
+      )
+    },
+    [user, notify],
   )
 
   const value: AppContextValue = {
@@ -364,7 +400,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     deleteCustomMission,
     submitBeforeCampReport,
     resetToBeforeCamp,
-    updateProgress,
+    submitProgressProposal,
+    reviewMissionByQg,
     refreshQgData,
     notify,
   }

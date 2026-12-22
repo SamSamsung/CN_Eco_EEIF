@@ -5,6 +5,7 @@ import type {
   CustomMissionInput,
   Mission,
   ModuleId,
+  ProofFile,
   ScoutRole,
   User,
 } from '../types'
@@ -49,7 +50,15 @@ export interface AppContextValue {
   deleteCustomMission: (missionId: string) => void
   submitBeforeCampReport: () => boolean
   resetToBeforeCamp: () => void
-  updateProgress: (missionId: string, value: number) => void
+  submitProgressProposal: (
+    missionId: string,
+    payload: { proposedPercent: number; proofs: ProofFile[]; cdcNote?: string },
+  ) => { ok: boolean; error?: string }
+  reviewMissionByQg: (
+    cdcUserId: string,
+    missionId: string,
+    payload: { validatedPercent: number; qgFeedback?: string },
+  ) => void
   refreshQgData: () => void
   notify: (text: string, tone?: 'info' | 'warning' | 'success') => void
 }

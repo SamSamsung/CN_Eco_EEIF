@@ -3,32 +3,564 @@ import {
   AlertTriangle,
   Award,
   BookOpen,
+  Camera,
   CheckCircle2,
-  CloudCheck,
+  Clock,
+  FileText,
+  MessageSquare,
+  Paperclip,
   RotateCcw,
+  Send,
+  ShieldCheck,
   Sparkles,
+  Upload,
   X,
 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { MODULES } from '../data/missions'
-import { calculateOverallProgress, resolveReportMissions } from '../services/db'
-import type { Mission } from '../types'
+import {
+  calculateOverallProgress,
+  countPendingReviews,
+  getMissionReviewEntry,
+  resolveReportMissions,
+} from '../services/db'
+import type {
+  Mission,
+  MissionProgressEntry,
+  ModuleTheme,
+  ProofFile,
+  ValidationStatus,
+} from '../types'
+import { formatFileSize, processProofFile } from '../utils/fileProof'
 import { ModuleIcon } from './ModuleIcon'
+import { ProofLightboxModal } from './ProofLightboxModal'
 
-const QUICK_STEPS = [0, 25, 50, 75, 100]
+const QUICK_STEPS = [25, 50, 75, 100]
+
+type StatusFilter = 'ALL' | ValidationStatus
+
+interface MissionProofRowProps {
+  mission: Mission
+  mod: ModuleTheme
+  entry: MissionProgressEntry
+  onSubmitProposal: (
+    missionId: string,
+    payload: { proposedPercent: number; proofs: ProofFile[]; cdcNote?: string },
+  ) => { ok: boolean; error?: string }
+  onPreviewProof: (proof: ProofFile) => void
+}
+
+function MissionProofRow({
+  mission,
+  mod,
+  entry,
+  onSubmitProposal,
+  onPreviewProof,
+}: MissionProofRowProps) {
+  const [isComposerOpen, setIsComposerOpen] = useState(false)
+  const [proposedPercent, setProposedPercent] = useState<number>(() =>
+    Math.max(entry.proposedPercent ?? entry.validatedPercent, 25),
+  )
+  const [stagedProofs, setStagedProofs] = useState<ProofFile[]>([])
+  const [cdcNote, setCdcNote] = useState('')
+  const [isProcessingFiles, setIsProcessingFiles] = useState(false)
+  const [localError, setLocalError] = useState<string | null>(null)
+
+  const cameraInputRef = useRef<HTMLInputElement | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const handleFilesSelected = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const fileList = e.target.files
+    if (!fileList || fileList.length === 0) return
+    setLocalError(null)
+    setIsProcessingFiles(true)
+    try {
+      const processed: ProofFile[] = []
+      for (const file of Array.from(fileList)) {
+        const proof = await processProofFile(file)
+        processed.push(proof)
+      }
+      setStagedProofs((prev) => [...prev, ...processed])
+    } catch {
+      setLocalError('Impossible de traiter un des fichiers sélectionnés.')
+    } finally {
+      setIsProcessingFiles(false)
+      e.target.value = ''
+    }
+  }
+
+  const handleRemoveStaged = (proofId: string) => {
+    setStagedProofs((prev) => prev.filter((p) => p.id !== proofId))
+  }
+
+  const handleSend = (e: React.FormEvent) => {
+    e.preventDefault()
+    setLocalError(null)
+    if (stagedProofs.length === 0) {
+      setLocalError(
+        'Ajoutez au moins une photo ou un fichier justificatif pour proposer un avancement.',
+      )
+      return
+    }
+    const res = onSubmitProposal(mission.id, {
+      proposedPercent,
+      proofs: stagedProofs,
+      cdcNote,
+    })
+    if (res.ok) {
+      setStagedProofs([])
+      setCdcNote('')
+      setIsComposerOpen(false)
+    } else if (res.error) {
+      setLocalError(res.error)
+    }
+  }
+
+  const wasAdjustedByQg =
+    entry.validationStatus === 'VALIDEE' &&
+    typeof entry.proposedPercent === 'number' &&
+    entry.proposedPercent !== entry.validatedPercent
+
+  return (
+    <div
+      id={`after-mission-row-${mission.id}`}
+      className="p-5 transition-colors hover:bg-[#f6f7fb]/40 sm:p-6"
+    >
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+        {/* Colonne gauche : infos mission + statut + justificatifs existants */}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-heading text-base font-bold text-[#1c1f2a]">
+              {mission.title}
+            </h3>
+
+            {mission.isCustom && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                <Sparkles className="h-3 w-3 text-[#ff7f00]" />
+                Mission personnalisée
+              </span>
+            )}
+
+            {/* Badge de statut QG clair */}
+            {entry.validationStatus === 'EN_ATTENTE' && (
+              <span
+                data-status="EN_ATTENTE"
+                className="inline-flex items-center gap-1 rounded-full border border-[#f5cfa8] bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#9a4800]"
+              >
+                <Clock className="h-3 w-3 text-[#ff7f00]" />
+                En attente de validation
+              </span>
+            )}
+
+            {entry.validationStatus === 'VALIDEE' && (
+              <span
+                data-status="VALIDEE"
+                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-heading text-[11px] font-bold text-emerald-800"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Validée par le QG
+              </span>
+            )}
+
+            {entry.validationStatus === 'NON_DEMARREE' && (
+              <span
+                data-status="NON_DEMARREE"
+                className="inline-flex items-center rounded-full bg-[#eef0f8] px-2.5 py-0.5 font-heading text-[11px] font-semibold text-[#5a5f70]"
+              >
+                Aucune preuve envoyée
+              </span>
+            )}
+          </div>
+
+          <p className="mt-1.5 text-sm text-[#5a5f70]">{mission.description}</p>
+
+          {/* Encart si demande en attente */}
+          {entry.validationStatus === 'EN_ATTENTE' && (
+            <div className="mt-3 rounded-xl border-l-4 border-[#ff7f00] bg-[#fff3e6] px-3.5 py-2.5 text-xs text-[#9a4800]">
+              <p className="font-heading font-semibold text-[#1c1f2a]">
+                Avancement proposé au QG :{' '}
+                <span className="text-[#b25400]">
+                  {entry.proposedPercent ?? 0} %
+                </span>{' '}
+                (en attente de décision du QG)
+              </p>
+              {entry.cdcNote && (
+                <p className="mt-0.5 text-[#9a4800]">
+                  Votre note : « {entry.cdcNote} »
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Encart si validée par le QG (avec ajustement éventuel + retour QG) */}
+          {entry.validationStatus === 'VALIDEE' &&
+            (wasAdjustedByQg || entry.qgFeedback) && (
+              <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/75 px-3.5 py-2.5 text-xs text-emerald-950">
+                {wasAdjustedByQg && (
+                  <p className="font-heading font-semibold text-emerald-900">
+                    Ajusté par le QG : vous aviez proposé{' '}
+                    <span className="underline">{entry.proposedPercent} %</span>{' '}
+                    → validé officiellement à{' '}
+                    <span className="font-extrabold">
+                      {entry.validatedPercent} %
+                    </span>
+                  </p>
+                )}
+                {entry.qgFeedback && (
+                  <p className="mt-0.5 flex items-start gap-1.5 text-emerald-900/90">
+                    <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
+                    <span>Retour QG : « {entry.qgFeedback} »</span>
+                  </p>
+                )}
+              </div>
+            )}
+
+          {/* Miniatures des preuves déjà transmises */}
+          {entry.proofs.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5a5f70]">
+                <Paperclip className="h-3.5 w-3.5" />
+                {entry.proofs.length} justificatif
+                {entry.proofs.length > 1 ? 's' : ''} :
+              </span>
+              {entry.proofs.map((proof) => {
+                const isImg = Boolean(
+                  proof.mimeType.startsWith('image/') && proof.dataUrl,
+                )
+                return (
+                  <button
+                    key={proof.id}
+                    type="button"
+                    onClick={() => onPreviewProof(proof)}
+                    className="group inline-flex items-center gap-2 rounded-lg border border-[#e2e4ec] bg-white px-2 py-1 text-xs font-medium text-[#1c1f2a] transition-colors hover:border-[#002798]"
+                  >
+                    {isImg ? (
+                      <img
+                        src={proof.dataUrl}
+                        alt={proof.name}
+                        className="h-6 w-8 rounded object-cover"
+                      />
+                    ) : (
+                      <FileText className="h-4 w-4 text-[#002798]" />
+                    )}
+                    <span className="max-w-[140px] truncate">{proof.name}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Colonne droite : jauge officielle validée par le QG + bouton déclarer */}
+        <div className="w-full shrink-0 rounded-xl border border-[#e2e4ec] bg-[#f6f7fb] p-4 lg:w-[320px]">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-heading text-xs font-semibold text-[#5a5f70]">
+              Avancement validé QG
+            </span>
+            <span
+              id={`progress-value-${mission.id}`}
+              className="font-heading text-lg font-extrabold tabular-nums"
+              style={{ color: mod.primaryHex }}
+            >
+              {entry.validatedPercent}%
+            </span>
+          </div>
+
+          {/* Barre officielle en lecture seule */}
+          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#e2e4ec]">
+            <motion.div
+              className="h-full rounded-full"
+              animate={{ width: `${entry.validatedPercent}%` }}
+              transition={{ duration: 0.35 }}
+              style={{ backgroundColor: mod.primaryHex }}
+            />
+          </div>
+
+          {entry.validationStatus === 'EN_ATTENTE' &&
+            typeof entry.proposedPercent === 'number' && (
+              <p className="mt-1.5 text-[11px] font-semibold text-[#9a4800]">
+                En attente QG : {entry.proposedPercent} % proposé
+              </p>
+            )}
+
+          <button
+            type="button"
+            id={`btn-propose-progress-${mission.id}`}
+            onClick={() => {
+              setIsComposerOpen((prev) => !prev)
+              setLocalError(null)
+              setProposedPercent(
+                Math.max(entry.proposedPercent ?? entry.validatedPercent, 25),
+              )
+            }}
+            className={`ei-btn mt-3.5 w-full py-2 text-xs ${
+              isComposerOpen ? 'ei-btn--secondaire' : 'ei-btn--primaire'
+            }`}
+          >
+            {isComposerOpen ? (
+              <>
+                <X className="h-3.5 w-3.5" />
+                Fermer
+              </>
+            ) : (
+              <>
+                <Camera className="h-3.5 w-3.5" />
+                {entry.validationStatus === 'NON_DEMARREE'
+                  ? 'Envoyer une preuve & déclarer'
+                  : 'Mettre à jour avec une preuve'}
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Panneau de soumission avec upload photo/fichier obligatoire */}
+      <AnimatePresence>
+        {isComposerOpen && (
+          <motion.form
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onSubmit={handleSend}
+            className="mt-4 overflow-hidden rounded-xl border border-[#002798]/25 bg-white shadow-xs"
+          >
+            <div className="border-b border-[#e2e4ec] bg-[#e8ecfa]/55 px-4 py-3">
+              <p className="font-heading text-xs font-bold text-[#002798]">
+                Proposer un nouvel avancement au QG (justificatif obligatoire)
+              </p>
+              <p className="mt-0.5 text-[11px] text-[#5a5f70]">
+                Prenez une photo sur le terrain ou importez un fichier : le QG
+                examinera vos preuves pour valider ou ajuster le pourcentage.
+              </p>
+            </div>
+
+            <div className="space-y-4 p-4 sm:p-5">
+              {localError && (
+                <div className="rounded-lg border-l-4 border-[#ff7f00] bg-[#fff3e6] px-3 py-2 text-xs font-medium text-[#9a4800]">
+                  {localError}
+                </div>
+              )}
+
+              {/* Étape 1 : Pourcentage proposé */}
+              <div>
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor={`proposal-slider-${mission.id}`}
+                    className="font-heading text-xs font-bold text-[#1c1f2a]"
+                  >
+                    1. Avancement que vous estimez avoir atteint
+                  </label>
+                  <span
+                    className="font-heading text-base font-extrabold tabular-nums"
+                    style={{ color: mod.primaryHex }}
+                  >
+                    {proposedPercent}%
+                  </span>
+                </div>
+
+                <input
+                  id={`proposal-slider-${mission.id}`}
+                  type="range"
+                  min={5}
+                  max={100}
+                  step={5}
+                  value={proposedPercent}
+                  onChange={(e) => setProposedPercent(Number(e.target.value))}
+                  className="ei-slider mt-2 w-full"
+                  style={
+                    {
+                      '--slider-accent': mod.primaryHex,
+                      background: `linear-gradient(to right, ${mod.primaryHex} 0%, ${mod.primaryHex} ${proposedPercent}%, #dde1ec ${proposedPercent}%, #dde1ec 100%)`,
+                    } as React.CSSProperties
+                  }
+                />
+
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {QUICK_STEPS.map((step) => (
+                    <button
+                      key={step}
+                      type="button"
+                      onClick={() => setProposedPercent(step)}
+                      className={`rounded-md px-3 py-1 font-heading text-xs font-bold transition-colors ${
+                        proposedPercent === step
+                          ? 'text-white'
+                          : 'bg-[#f6f7fb] text-[#5a5f70] ring-1 ring-[#e2e4ec] hover:text-[#1c1f2a]'
+                      }`}
+                      style={
+                        proposedPercent === step
+                          ? { backgroundColor: mod.primaryHex }
+                          : undefined
+                      }
+                    >
+                      {step}%
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Étape 2 : Prise de photo ou import de fichiers (OBLIGATOIRE) */}
+              <div>
+                <p className="font-heading text-xs font-bold text-[#1c1f2a]">
+                  2. Preuve photo ou fichier justificatif{' '}
+                  <span className="text-[#b25400]">(obligatoire)</span>
+                </p>
+
+                <input
+                  ref={cameraInputRef}
+                  id={`camera-input-${mission.id}`}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  onChange={handleFilesSelected}
+                  className="hidden"
+                />
+                <input
+                  ref={fileInputRef}
+                  id={`file-input-${mission.id}`}
+                  type="file"
+                  accept="image/*,.pdf,.doc,.docx,.txt"
+                  multiple
+                  onChange={handleFilesSelected}
+                  className="hidden"
+                />
+
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    disabled={isProcessingFiles}
+                    className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
+                  >
+                    <Camera className="h-4 w-4 text-[#002798]" />
+                    Prendre une photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isProcessingFiles}
+                    className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
+                  >
+                    <Upload className="h-4 w-4 text-[#ff7f00]" />
+                    Importer des fichiers
+                  </button>
+                </div>
+
+                {stagedProofs.length > 0 ? (
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {stagedProofs.map((proof) => {
+                      const isImg = Boolean(
+                        proof.mimeType.startsWith('image/') && proof.dataUrl,
+                      )
+                      return (
+                        <div
+                          key={proof.id}
+                          className="flex items-center justify-between gap-2 rounded-lg border border-[#e2e4ec] bg-[#f6f7fb] p-2"
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            {isImg ? (
+                              <img
+                                src={proof.dataUrl}
+                                alt={proof.name}
+                                className="h-10 w-12 shrink-0 rounded object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[#e8ecfa] text-[#002798]">
+                                <FileText className="h-5 w-5" />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-[#1c1f2a]">
+                                {proof.name}
+                              </p>
+                              <p className="text-[10px] text-[#5a5f70]">
+                                {formatFileSize(proof.size)}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveStaged(proof.id)}
+                            className="rounded p-1 text-[#5a5f70] hover:bg-red-50 hover:text-red-700"
+                            aria-label={`Retirer ${proof.name}`}
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-[11px] text-[#5a5f70]">
+                    {isProcessingFiles
+                      ? 'Traitement du fichier en cours…'
+                      : 'Ajoutez au moins une photo ou un document (bon de commande, facture, photo terrain…) pour activer l’envoi.'}
+                  </p>
+                )}
+              </div>
+
+              {/* Étape 3 : Note terrain optionnelle */}
+              <div>
+                <label
+                  htmlFor={`cdc-note-${mission.id}`}
+                  className="block font-heading text-xs font-bold text-[#1c1f2a]"
+                >
+                  3. Précision pour le QG{' '}
+                  <span className="font-normal text-[#5a5f70]">(optionnel)</span>
+                </label>
+                <input
+                  id={`cdc-note-${mission.id}`}
+                  type="text"
+                  maxLength={240}
+                  placeholder="Ex. Photos prises après le montage des installations des 4 équipes…"
+                  value={cdcNote}
+                  onChange={(e) => setCdcNote(e.target.value)}
+                  className="mt-1.5 w-full rounded-[8px] border border-[#767d93]/55 px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#e2e4ec] pt-3">
+                <button
+                  type="button"
+                  onClick={() => setIsComposerOpen(false)}
+                  className="ei-btn ei-btn--secondaire px-4 py-2 text-xs"
+                >
+                  Annuler
+                </button>
+                <button
+                  type="submit"
+                  id={`btn-send-proposal-${mission.id}`}
+                  disabled={stagedProofs.length === 0 || isProcessingFiles}
+                  className="ei-btn ei-btn--accent px-4 py-2 text-xs"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  Envoyer au QG ({proposedPercent}%)
+                </button>
+              </div>
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
 
 export function AfterCampPage() {
   const {
     user,
     report,
-    updateProgress,
+    submitProgressProposal,
     resetToBeforeCamp,
     setSupportGuideOpen,
   } = useApp()
-  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null)
+
   const [showResetModal, setShowResetModal] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
+  const [previewProof, setPreviewProof] = useState<ProofFile | null>(null)
 
   const resolvedMissions = useMemo(
     () => (report ? resolveReportMissions(report) : []),
@@ -40,31 +572,51 @@ export function AfterCampPage() {
     [report],
   )
 
+  const pendingCount = useMemo(
+    () => (report ? countPendingReviews(report) : 0),
+    [report],
+  )
+
+  const statusCounts = useMemo(() => {
+    if (!report) return { VALIDEE: 0, EN_ATTENTE: 0, NON_DEMARREE: 0 }
+    let validated = 0
+    let pending = 0
+    let notStarted = 0
+    for (const m of resolvedMissions) {
+      const st = getMissionReviewEntry(report, m.id).validationStatus
+      if (st === 'VALIDEE') validated += 1
+      else if (st === 'EN_ATTENTE') pending += 1
+      else notStarted += 1
+    }
+    return {
+      VALIDEE: validated,
+      EN_ATTENTE: pending,
+      NON_DEMARREE: notStarted,
+    }
+  }, [report, resolvedMissions])
+
   const completedCount = useMemo(() => {
     if (!report) return 0
-    return resolvedMissions.filter((m) => (report.progress[m.id] ?? 0) === 100)
-      .length
+    return resolvedMissions.filter(
+      (m) => getMissionReviewEntry(report, m.id).validatedPercent === 100,
+    ).length
   }, [report, resolvedMissions])
 
   const groupedByModule = useMemo(() => {
+    if (!report) return []
     return MODULES.map((mod) => ({
       module: mod,
-      missions: resolvedMissions.filter((m) => m.moduleId === mod.id),
+      missions: resolvedMissions.filter((m) => {
+        if (m.moduleId !== mod.id) return false
+        if (statusFilter === 'ALL') return true
+        return (
+          getMissionReviewEntry(report, m.id).validationStatus === statusFilter
+        )
+      }),
     })).filter((group) => group.missions.length > 0)
-  }, [resolvedMissions])
+  }, [report, resolvedMissions, statusFilter])
 
   if (!report) return null
-
-  const handleProgressChange = (missionId: string, nextValue: number) => {
-    updateProgress(missionId, nextValue)
-    setLastSavedAt(
-      new Date().toLocaleTimeString('fr-FR', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      }),
-    )
-  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -73,7 +625,7 @@ export function AfterCampPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="ei-card mb-8 overflow-hidden"
+        className="ei-card mb-6 overflow-hidden"
       >
         <div className="h-[5px] w-full bg-[#002798]" />
         <div className="p-6 sm:p-8">
@@ -84,10 +636,13 @@ export function AfterCampPage() {
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                   Compte rendu transmis au QG EEIF
                 </span>
-                {lastSavedAt && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0f8] px-2.5 py-1 text-[11px] font-semibold text-[#5a5f70]">
-                    <CloudCheck className="h-3.5 w-3.5 text-[#002798]" />
-                    Sauvegardé à {lastSavedAt}
+                {pendingCount > 0 && (
+                  <span
+                    id="cdc-pending-badge"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#f5cfa8] bg-[#fff3e6] px-3 py-1 font-heading text-xs font-bold text-[#9a4800]"
+                  >
+                    <Clock className="h-3.5 w-3.5 text-[#ff7f00]" />
+                    {pendingCount} en attente de validation QG
                   </span>
                 )}
               </div>
@@ -97,13 +652,13 @@ export function AfterCampPage() {
               </h1>
               <p className="mt-1.5 max-w-2xl text-sm text-[#5a5f70]">
                 {user?.prenom} {user?.nom}
-                {user?.groupeLocal ? ` — ${user.groupeLocal}` : ''} · Ajustez en
-                temps réel la progression de vos{' '}
+                {user?.groupeLocal ? ` — ${user.groupeLocal}` : ''} · Pour
+                faire évoluer la jauge d’une mission,{' '}
                 <strong className="text-[#1c1f2a]">
-                  {resolvedMissions.length} missions
-                </strong>{' '}
-                pendant et après le camp. Chaque modification est enregistrée
-                instantanément et visible par le QG.
+                  prenez une photo ou importez un fichier justificatif
+                </strong>
+                . Le QG examine vos preuves et valide ou ajuste votre avancement
+                officiel.
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
@@ -119,11 +674,11 @@ export function AfterCampPage() {
               </div>
             </div>
 
-            {/* Jauge de progression globale */}
-            <div className="w-full rounded-2xl border border-[#e2e4ec] bg-[#f6f7fb] p-5 lg:w-[330px]">
+            {/* Jauge de progression globale (officielle validée QG) */}
+            <div className="w-full rounded-2xl border border-[#e2e4ec] bg-[#f6f7fb] p-5 lg:w-[340px]">
               <div className="flex items-baseline justify-between">
                 <span className="font-heading text-xs font-bold tracking-wide text-[#5a5f70] uppercase">
-                  Progression globale
+                  Progression validée QG
                 </span>
                 <motion.span
                   key={overallProgress}
@@ -171,175 +726,133 @@ export function AfterCampPage() {
         </div>
       </motion.section>
 
-      {/* Liste des 10 missions regroupées par module */}
-      <div className="space-y-8">
-        {groupedByModule.map(({ module: mod, missions }) => {
-          const moduleAvg = Math.round(
-            missions.reduce(
-              (sum, m) => sum + (report.progress[m.id] ?? 0),
-              0,
-            ) / missions.length,
-          )
+      {/* Filtres de statut pour le CDC */}
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        {(
+          [
+            {
+              id: 'ALL',
+              label: `Toutes (${resolvedMissions.length})`,
+            },
+            {
+              id: 'EN_ATTENTE',
+              label: `En attente de validation (${statusCounts.EN_ATTENTE})`,
+            },
+            {
+              id: 'VALIDEE',
+              label: `Validée par le QG (${statusCounts.VALIDEE})`,
+            },
+            {
+              id: 'NON_DEMARREE',
+              label: `Sans preuve (${statusCounts.NON_DEMARREE})`,
+            },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setStatusFilter(tab.id)}
+            className={`rounded-full px-3.5 py-1.5 font-heading text-xs font-semibold transition-colors ${
+              statusFilter === tab.id
+                ? 'bg-[#002798] text-white'
+                : 'bg-white text-[#5a5f70] ring-1 ring-[#e2e4ec] hover:text-[#1c1f2a]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-          return (
-            <section
-              key={mod.id}
-              aria-labelledby={`after-module-${mod.id}`}
-              className="ei-card overflow-hidden"
-            >
-              <div
-                className="h-[4px] w-full"
-                style={{ backgroundColor: mod.primaryHex }}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e4ec] bg-[#f6f7fb]/65 px-5 py-4 sm:px-6">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="flex h-10 w-10 items-center justify-center rounded-xl"
+      {/* Liste des 10 missions regroupées par module */}
+      {groupedByModule.length === 0 ? (
+        <div className="ei-card p-10 text-center text-sm text-[#5a5f70]">
+          Aucune mission dans ce filtre de validation.
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {groupedByModule.map(({ module: mod, missions }) => {
+            const moduleAvg = Math.round(
+              missions.reduce(
+                (sum, m) =>
+                  sum + getMissionReviewEntry(report, m.id).validatedPercent,
+                0,
+              ) / missions.length,
+            )
+
+            return (
+              <section
+                key={mod.id}
+                aria-labelledby={`after-module-${mod.id}`}
+                className="ei-card overflow-hidden"
+              >
+                <div
+                  className="h-[4px] w-full"
+                  style={{ backgroundColor: mod.primaryHex }}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e4ec] bg-[#f6f7fb]/65 px-5 py-4 sm:px-6">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="flex h-10 w-10 items-center justify-center rounded-xl"
+                      style={{
+                        backgroundColor: mod.softBgHex,
+                        color: mod.primaryHex,
+                      }}
+                    >
+                      <ModuleIcon name={mod.iconName} className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2
+                        id={`after-module-${mod.id}`}
+                        className="font-heading text-base font-bold text-[#1c1f2a] sm:text-lg"
+                      >
+                        {mod.label}
+                      </h2>
+                      <p className="text-xs text-[#5a5f70]">
+                        {missions.length} mission{missions.length > 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className="rounded-full px-3 py-1 font-heading text-xs font-bold tabular-nums"
                     style={{
                       backgroundColor: mod.softBgHex,
-                      color: mod.primaryHex,
+                      color: mod.textHex,
                     }}
                   >
-                    <ModuleIcon name={mod.iconName} className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h2
-                      id={`after-module-${mod.id}`}
-                      className="font-heading text-base font-bold text-[#1c1f2a] sm:text-lg"
-                    >
-                      {mod.label}
-                    </h2>
-                    <p className="text-xs text-[#5a5f70]">
-                      {missions.length} mission{missions.length > 1 ? 's' : ''}{' '}
-                      retenue{missions.length > 1 ? 's' : ''}
-                    </p>
-                  </div>
+                    Validé QG : {moduleAvg}%
+                  </span>
                 </div>
 
-                <span
-                  className="rounded-full px-3 py-1 font-heading text-xs font-bold tabular-nums"
-                  style={{
-                    backgroundColor: mod.softBgHex,
-                    color: mod.textHex,
-                  }}
-                >
-                  Moyenne module : {moduleAvg}%
-                </span>
-              </div>
-
-              <div className="divide-y divide-[#e2e4ec]">
-                {missions.map((mission: Mission) => {
-                  const value = report.progress[mission.id] ?? 0
-                  return (
-                    <div
+                <div className="divide-y divide-[#e2e4ec]">
+                  {missions.map((mission) => (
+                    <MissionProofRow
                       key={mission.id}
-                      className="p-5 transition-colors hover:bg-[#f6f7fb]/40 sm:p-6"
-                    >
-                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                        <div className="max-w-2xl">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-heading text-base font-bold text-[#1c1f2a]">
-                              {mission.title}
-                            </h3>
-                            {mission.isCustom && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
-                                <Sparkles className="h-3 w-3 text-[#ff7f00]" />
-                                Mission personnalisée
-                              </span>
-                            )}
-                            {value === 100 && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 font-heading text-[10px] font-bold text-emerald-800">
-                                <CheckCircle2 className="h-3 w-3 text-emerald-600" />
-                                Réalisée
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-1 text-sm text-[#5a5f70]">
-                            {mission.description}
-                          </p>
-                        </div>
-
-                        {/* Contrôle de jauge individuel (curseur + paliers rapides mobile) */}
-                        <div className="w-full shrink-0 rounded-xl border border-[#e2e4ec] bg-[#f6f7fb] p-3.5 lg:w-[320px]">
-                          <div className="mb-2 flex items-center justify-between">
-                            <label
-                              htmlFor={`slider-${mission.id}`}
-                              className="font-heading text-xs font-semibold text-[#5a5f70]"
-                            >
-                              Avancement terrain
-                            </label>
-                            <span
-                              id={`progress-value-${mission.id}`}
-                              className="font-heading text-base font-extrabold tabular-nums"
-                              style={{ color: mod.primaryHex }}
-                            >
-                              {value}%
-                            </span>
-                          </div>
-
-                          <input
-                            id={`slider-${mission.id}`}
-                            type="range"
-                            min={0}
-                            max={100}
-                            step={5}
-                            value={value}
-                            onChange={(e) =>
-                              handleProgressChange(
-                                mission.id,
-                                Number(e.target.value),
-                              )
-                            }
-                            className="ei-slider w-full"
-                            style={
-                              {
-                                '--slider-accent': mod.primaryHex,
-                                background: `linear-gradient(to right, ${mod.primaryHex} 0%, ${mod.primaryHex} ${value}%, #dde1ec ${value}%, #dde1ec 100%)`,
-                              } as React.CSSProperties
-                            }
-                            aria-label={`Avancement pour ${mission.title}`}
-                          />
-
-                          <div className="mt-2.5 flex items-center justify-between gap-1">
-                            {QUICK_STEPS.map((step) => (
-                              <button
-                                key={step}
-                                type="button"
-                                onClick={() =>
-                                  handleProgressChange(mission.id, step)
-                                }
-                                className={`flex-1 rounded-md py-1 font-heading text-[11px] font-bold transition-colors ${
-                                  value === step
-                                    ? 'text-white'
-                                    : 'bg-white text-[#5a5f70] ring-1 ring-[#e2e4ec] hover:text-[#1c1f2a]'
-                                }`}
-                                style={
-                                  value === step
-                                    ? { backgroundColor: mod.primaryHex }
-                                    : undefined
-                                }
-                              >
-                                {step}%
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            </section>
-          )
-        })}
-      </div>
+                      mission={mission}
+                      mod={mod}
+                      entry={getMissionReviewEntry(report, mission.id)}
+                      onSubmitProposal={submitProgressProposal}
+                      onPreviewProof={setPreviewProof}
+                    />
+                  ))}
+                </div>
+              </section>
+            )
+          })}
+        </div>
+      )}
 
       {/* Note de bas de page */}
       <p className="mt-8 text-center text-xs text-[#5a5f70]">
-        {APP_CONFIG.APP_NAME} · Toutes vos mises à jour d’avancement sont
-        automatiquement synchronisées avec le tableau de bord du QG{' '}
-        {APP_CONFIG.ORGANIZATION_SHORT}.
+        {APP_CONFIG.APP_NAME} · Vos justificatifs sont transmis instantanément
+        au QG {APP_CONFIG.ORGANIZATION_SHORT} pour validation.
       </p>
+
+      {/* Modale d'aperçu d'une preuve photo / document */}
+      <ProofLightboxModal
+        proof={previewProof}
+        onClose={() => setPreviewProof(null)}
+      />
 
       {/* Modale de confirmation de réinitialisation */}
       <AnimatePresence>
@@ -390,8 +903,9 @@ export function AfterCampPage() {
                 <p className="mt-2 text-sm text-[#5a5f70]">
                   Cette action remettra votre compte rendu en statut{' '}
                   <strong className="text-[#1c1f2a]">En cours</strong>,
-                  effacera votre sélection actuelle de 10 missions ainsi que les
-                  jauges d’avancement, et vous renverra au choix des 6 modules.
+                  effacera votre sélection actuelle de 10 missions ainsi que vos
+                  preuves et jauges d’avancement, et vous renverra au choix des
+                  6 modules.
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">

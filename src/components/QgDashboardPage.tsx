@@ -5,21 +5,30 @@ import {
   Download,
   Eye,
   FileText,
+  Paperclip,
   Printer,
   RefreshCw,
   Search,
+  ShieldCheck,
   Sparkles,
   Users,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { MODULE_MAP, MODULES } from '../data/missions'
-import type { CdcWithReport } from '../types'
+import { getMissionReviewEntry } from '../services/db'
+import type {
+  CdcWithReport,
+  Mission,
+  MissionProgressEntry,
+  ProofFile,
+} from '../types'
 import { ModuleIcon } from './ModuleIcon'
+import { ProofLightboxModal } from './ProofLightboxModal'
 
-type StatusFilter = 'ALL' | 'VALIDE' | 'EN_COURS'
+type StatusFilter = 'ALL' | 'PENDING_REVIEWS' | 'VALIDE' | 'EN_COURS'
 
 function formatDateFr(iso?: string): string {
   if (!iso) return '—'
@@ -56,7 +65,8 @@ function buildMarkdownExport(entry: CdcWithReport): string {
     `- **Email** : ${entry.user.email}`,
     `- **Groupe Local / Camp** : ${entry.user.groupeLocal ?? 'Non renseigné'}`,
     `- **Statut** : ${entry.report.status === 'VALIDE' ? 'Validé' : 'En cours'}`,
-    `- **Avancement global** : ${entry.overallProgress}%`,
+    `- **Avancement global validé QG** : ${entry.overallProgress}%`,
+    `- **Demandes en attente QG** : ${entry.pendingReviewsCount}`,
     `- **Date de validation** : ${formatDateFr(entry.report.submittedAt)}`,
     '',
     `## Missions sélectionnées (${entry.resolvedMissions.length}/${APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS})`,
@@ -70,10 +80,21 @@ function buildMarkdownExport(entry: CdcWithReport): string {
     if (modMissions.length === 0) continue
     lines.push(`### ${mod.label}`)
     for (const m of modMissions) {
-      const pct = entry.report.progress[m.id] ?? 0
+      const rev = getMissionReviewEntry(entry.report, m.id)
       const tag = m.isCustom ? ' [Mission personnalisée]' : ''
-      lines.push(`- **${m.title}**${tag} — Avancement : **${pct}%**`)
+      const statusLabel =
+        rev.validationStatus === 'VALIDEE'
+          ? 'Validée par le QG'
+          : rev.validationStatus === 'EN_ATTENTE'
+            ? `En attente de validation (proposé : ${rev.proposedPercent ?? 0}%)`
+            : 'Non démarrée'
+      lines.push(
+        `- **${m.title}**${tag} — Validé QG : **${rev.validatedPercent}%** · _${statusLabel}_ (${rev.proofs.length} justificatif(s))`,
+      )
       lines.push(`  ${m.description}`)
+      if (rev.qgFeedback) {
+        lines.push(`  > Retour QG : ${rev.qgFeedback}`)
+      }
     }
     lines.push('')
   }
@@ -81,12 +102,242 @@ function buildMarkdownExport(entry: CdcWithReport): string {
   return lines.join('\n')
 }
 
+interface QgMissionReviewCardProps {
+  cdcUserId: string
+  mission: Mission
+  review: MissionProgressEntry
+  canReview: boolean
+  onReview: (
+    cdcUserId: string,
+    missionId: string,
+    payload: { validatedPercent: number; qgFeedback?: string },
+  ) => void
+  onPreviewProof: (proof: ProofFile) => void
+}
+
+function QgMissionReviewCard({
+  cdcUserId,
+  mission,
+  review,
+  canReview,
+  onReview,
+  onPreviewProof,
+}: QgMissionReviewCardProps) {
+  const mod = MODULE_MAP[mission.moduleId]
+  const isPending = review.validationStatus === 'EN_ATTENTE'
+
+  // Par défaut, pré-remplir avec le % proposé par le CDC si en attente, sinon le % validé actuel
+  const defaultDecision =
+    isPending && typeof review.proposedPercent === 'number'
+      ? review.proposedPercent
+      : review.validatedPercent
+
+  const [decisionPercent, setDecisionPercent] = useState<number>(defaultDecision)
+  const [feedback, setFeedback] = useState<string>(review.qgFeedback ?? '')
+
+  const isAdjustedFromProposal =
+    typeof review.proposedPercent === 'number' &&
+    decisionPercent !== review.proposedPercent
+
+  const handleValidate = (e: React.FormEvent) => {
+    e.preventDefault()
+    onReview(cdcUserId, mission.id, {
+      validatedPercent: decisionPercent,
+      qgFeedback: feedback,
+    })
+  }
+
+  return (
+    <div
+      id={`qg-mission-card-${mission.id}`}
+      className={`flex flex-col justify-between rounded-xl border p-4 ${
+        isPending
+          ? 'border-[#ff7f00] bg-[#fffaf3]'
+          : 'border-[#e2e4ec] bg-[#f6f7fb]/75'
+      }`}
+    >
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-heading text-[10px] font-bold"
+            style={{
+              backgroundColor: mod.softBgHex,
+              color: mod.textHex,
+            }}
+          >
+            <ModuleIcon name={mod.iconName} className="h-3 w-3" />
+            {mod.label}
+          </span>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {mission.isCustom && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                <Sparkles className="h-2.5 w-2.5 text-[#ff7f00]" />
+                Personnalisée
+              </span>
+            )}
+
+            {review.validationStatus === 'EN_ATTENTE' && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#ff7f00] px-2 py-0.5 font-heading text-[10px] font-bold text-[#1c1f2a]">
+                <Clock className="h-2.5 w-2.5" />
+                En attente ({review.proposedPercent ?? 0}%)
+              </span>
+            )}
+
+            {review.validationStatus === 'VALIDEE' && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-heading text-[10px] font-bold text-emerald-800">
+                <ShieldCheck className="h-2.5 w-2.5" />
+                Validée QG ({review.validatedPercent}%)
+              </span>
+            )}
+          </div>
+        </div>
+
+        <h3 className="mt-2 font-heading text-sm font-bold text-[#1c1f2a]">
+          {mission.title}
+        </h3>
+        <p className="mt-1 text-xs text-[#5a5f70]">{mission.description}</p>
+
+        {/* Note CDC + preuves uploadées */}
+        {review.cdcNote && (
+          <p className="mt-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs text-[#1c1f2a] ring-1 ring-[#e2e4ec]">
+            <strong className="font-heading text-[#002798]">Note CDC :</strong>{' '}
+            « {review.cdcNote} »
+          </p>
+        )}
+
+        {review.proofs.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5a5f70]">
+              <Paperclip className="h-3 w-3" />
+              Preuves ({review.proofs.length}) :
+            </span>
+            {review.proofs.map((proof) => {
+              const isImg = Boolean(
+                proof.mimeType.startsWith('image/') && proof.dataUrl,
+              )
+              return (
+                <button
+                  key={proof.id}
+                  type="button"
+                  onClick={() => onPreviewProof(proof)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e4ec] bg-white px-2 py-1 text-[11px] font-semibold text-[#002798] transition-colors hover:border-[#002798]"
+                >
+                  {isImg ? (
+                    <img
+                      src={proof.dataUrl}
+                      alt={proof.name}
+                      className="h-5 w-7 rounded object-cover"
+                    />
+                  ) : (
+                    <FileText className="h-3.5 w-3.5" />
+                  )}
+                  <span className="max-w-[125px] truncate">{proof.name}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Panneau de décision & ajustement QG */}
+      {canReview && (
+        <form
+          onSubmit={handleValidate}
+          className="mt-3.5 space-y-2.5 border-t border-[#e2e4ec] pt-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-heading font-semibold text-[#1c1f2a]">
+              {isPending
+                ? `Proposé CDC : ${review.proposedPercent ?? 0}% · Décision QG :`
+                : 'Décision / ajustement QG :'}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <input
+                id={`qg-input-percent-${mission.id}`}
+                type="number"
+                min={0}
+                max={100}
+                step={5}
+                value={decisionPercent}
+                onChange={(e) =>
+                  setDecisionPercent(
+                    Math.max(0, Math.min(100, Number(e.target.value) || 0)),
+                  )
+                }
+                aria-label={`Pourcentage validé par le QG pour ${mission.title}`}
+                className="w-16 rounded-md border border-[#767d93]/60 bg-white px-2 py-1 text-right font-heading text-xs font-extrabold text-[#002798] tabular-nums outline-none focus:border-[#002798]"
+              />
+              <span className="font-heading text-xs font-bold text-[#002798]">
+                %
+              </span>
+            </div>
+          </div>
+
+          <input
+            id={`qg-slider-${mission.id}`}
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={decisionPercent}
+            onChange={(e) => setDecisionPercent(Number(e.target.value))}
+            className="ei-slider w-full"
+            style={
+              {
+                '--slider-accent': '#002798',
+                background: `linear-gradient(to right, #002798 0%, #002798 ${decisionPercent}%, #dde1ec ${decisionPercent}%, #dde1ec 100%)`,
+              } as React.CSSProperties
+            }
+          />
+
+          <input
+            id={`qg-feedback-${mission.id}`}
+            type="text"
+            maxLength={200}
+            placeholder="Commentaire QG (ex. Bien progressé, validé à 40 % en attendant la suite)"
+            value={feedback}
+            onChange={(e) => setFeedback(e.target.value)}
+            className="w-full rounded-md border border-[#e2e4ec] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#002798]"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {isPending && isAdjustedFromProposal ? (
+              <span className="text-[11px] font-semibold text-[#9a4800]">
+                Ajusté : {review.proposedPercent}% → {decisionPercent}%
+              </span>
+            ) : (
+              <span className="text-[11px] text-[#5a5f70]">
+                Actuel : {review.validatedPercent}%
+              </span>
+            )}
+
+            <button
+              type="submit"
+              id={`btn-qg-validate-${mission.id}`}
+              className={`ei-btn px-3 py-1.5 text-xs ${
+                isPending ? 'ei-btn--accent' : 'ei-btn--primaire'
+              }`}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {isPending && isAdjustedFromProposal
+                ? `Valider à ${decisionPercent}% (ajusté)`
+                : `Valider à ${decisionPercent}%`}
+            </button>
+          </div>
+        </form>
+      )}
+    </div>
+  )
+}
+
 export function QgDashboardPage() {
-  const { allCdcReports, refreshQgData, notify } = useApp()
+  const { allCdcReports, refreshQgData, reviewMissionByQg, notify } = useApp()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [previewEntry, setPreviewEntry] = useState<CdcWithReport | null>(null)
   const [expandedUserId, setExpandedUserId] = useState<string | null>(null)
+  const [previewProof, setPreviewProof] = useState<ProofFile | null>(null)
 
   useEffect(() => {
     refreshQgData()
@@ -97,9 +348,8 @@ export function QgDashboardPage() {
     const validated = allCdcReports.filter(
       (c) => c.report.status === 'VALIDE',
     ).length
-    const customMissionsTotal = allCdcReports.reduce(
-      (sum, c) =>
-        sum + c.resolvedMissions.filter((m) => Boolean(m.isCustom)).length,
+    const pendingReviewsTotal = allCdcReports.reduce(
+      (sum, c) => sum + c.pendingReviewsCount,
       0,
     )
     const validatedEntries = allCdcReports.filter(
@@ -112,12 +362,21 @@ export function QgDashboardPage() {
               validatedEntries.length,
           )
         : 0
-    return { total, validated, customMissionsTotal, avgProgress }
+    return { total, validated, pendingReviewsTotal, avgProgress }
   }, [allCdcReports])
 
   const filteredReports = useMemo(() => {
     return allCdcReports.filter((entry) => {
-      if (statusFilter !== 'ALL' && entry.report.status !== statusFilter) {
+      if (
+        statusFilter === 'PENDING_REVIEWS' &&
+        entry.pendingReviewsCount === 0
+      ) {
+        return false
+      }
+      if (
+        (statusFilter === 'VALIDE' || statusFilter === 'EN_COURS') &&
+        entry.report.status !== statusFilter
+      ) {
         return false
       }
       if (!search.trim()) return true
@@ -143,16 +402,24 @@ export function QgDashboardPage() {
         groupeLocal: entry.user.groupeLocal ?? null,
       },
       statut: entry.report.status,
-      avancementGlobalPourcent: entry.overallProgress,
+      avancementGlobalValidePourcent: entry.overallProgress,
+      demandesEnAttente: entry.pendingReviewsCount,
       valideLe: entry.report.submittedAt ?? null,
-      missions: entry.resolvedMissions.map((m) => ({
-        id: m.id,
-        module: MODULE_MAP[m.moduleId].label,
-        titre: m.title,
-        description: m.description,
-        personnalisee: Boolean(m.isCustom),
-        avancementPourcent: entry.report.progress[m.id] ?? 0,
-      })),
+      missions: entry.resolvedMissions.map((m) => {
+        const rev = getMissionReviewEntry(entry.report, m.id)
+        return {
+          id: m.id,
+          module: MODULE_MAP[m.moduleId].label,
+          titre: m.title,
+          description: m.description,
+          personnalisee: Boolean(m.isCustom),
+          statutValidation: rev.validationStatus,
+          proposeParCdcPourcent: rev.proposedPercent ?? null,
+          valideParQgPourcent: rev.validatedPercent,
+          nombreJustificatifs: rev.proofs.length,
+          commentaireQg: rev.qgFeedback ?? null,
+        }
+      }),
     }
     const slug = `${entry.user.prenom}-${entry.user.nom}`
       .toLowerCase()
@@ -192,12 +459,12 @@ export function QgDashboardPage() {
             Centre National · Administration QG
           </p>
           <h1 className="ei-section-title mt-1 text-2xl sm:text-3xl">
-            Tableau de bord national des Chefs de Camp
+            Tableau de bord national & validation des preuves
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-[#5a5f70]">
-            Suivez en temps réel l’avancement des formulaires « Avant le camp »,
-            les missions personnalisées et les jauges terrain « Après le camp »
-            de chaque CDC.
+            Consultez les justificatifs photo/fichiers envoyés par chaque Chef
+            de Camp, validez leur progression ou ajustez librement le
+            pourcentage retenu par le QG.
           </p>
         </div>
 
@@ -231,6 +498,22 @@ export function QgDashboardPage() {
         </div>
 
         <div className="ei-card overflow-hidden">
+          <div className="h-[4px] bg-[#ff7f00]" />
+          <div className="p-5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#5a5f70]">
+              <span>Preuves à valider</span>
+              <Clock className="h-4 w-4 text-[#ff7f00]" />
+            </div>
+            <p
+              id="qg-pending-kpi"
+              className="mt-2 font-heading text-3xl font-bold text-[#b25400] tabular-nums"
+            >
+              {stats.pendingReviewsTotal}
+            </p>
+          </div>
+        </div>
+
+        <div className="ei-card overflow-hidden">
           <div className="h-[4px] bg-emerald-600" />
           <div className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-[#5a5f70]">
@@ -247,27 +530,14 @@ export function QgDashboardPage() {
         </div>
 
         <div className="ei-card overflow-hidden">
-          <div className="h-[4px] bg-[#ff7f00]" />
-          <div className="p-5">
-            <div className="flex items-center justify-between text-xs font-semibold text-[#5a5f70]">
-              <span>Avancement moyen</span>
-              <FileText className="h-4 w-4 text-[#ff7f00]" />
-            </div>
-            <p className="mt-2 font-heading text-3xl font-bold text-[#1c1f2a] tabular-nums">
-              {stats.avgProgress}%
-            </p>
-          </div>
-        </div>
-
-        <div className="ei-card overflow-hidden">
           <div className="h-[4px] bg-[#002798]" />
           <div className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-[#5a5f70]">
-              <span>Missions personnalisées</span>
-              <Sparkles className="h-4 w-4 text-[#ff7f00]" />
+              <span>Avancement moyen QG</span>
+              <FileText className="h-4 w-4 text-[#002798]" />
             </div>
-            <p className="mt-2 font-heading text-3xl font-bold text-[#002798] tabular-nums">
-              {stats.customMissionsTotal}
+            <p className="mt-2 font-heading text-3xl font-bold text-[#1c1f2a] tabular-nums">
+              {stats.avgProgress}%
             </p>
           </div>
         </div>
@@ -287,10 +557,14 @@ export function QgDashboardPage() {
           />
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
               { id: 'ALL', label: 'Tous' },
+              {
+                id: 'PENDING_REVIEWS',
+                label: `À valider (${stats.pendingReviewsTotal})`,
+              },
               { id: 'VALIDE', label: 'Validés' },
               { id: 'EN_COURS', label: 'En cours' },
             ] as const
@@ -315,7 +589,7 @@ export function QgDashboardPage() {
       <div className="space-y-4">
         {filteredReports.length === 0 ? (
           <div className="ei-card p-10 text-center text-sm text-[#5a5f70]">
-            Aucun Chef de Camp ne correspond à votre recherche.
+            Aucun Chef de Camp ne correspond à ce filtre.
           </div>
         ) : (
           filteredReports.map((entry) => {
@@ -325,23 +599,44 @@ export function QgDashboardPage() {
               (m) => m.isCustom,
             ).length
 
+            // Affiche en priorité les missions en attente de validation QG
+            const sortedMissions = [...entry.resolvedMissions].sort((a, b) => {
+              const aPending =
+                getMissionReviewEntry(entry.report, a.id).validationStatus ===
+                'EN_ATTENTE'
+                  ? 0
+                  : 1
+              const bPending =
+                getMissionReviewEntry(entry.report, b.id).validationStatus ===
+                'EN_ATTENTE'
+                  ? 0
+                  : 1
+              return aPending - bPending
+            })
+
             return (
               <motion.article
                 key={entry.user.id}
+                id={`qg-cdc-card-${entry.user.id}`}
                 layout
                 className="ei-card overflow-hidden"
               >
                 <div
                   className="h-[4px] w-full"
                   style={{
-                    backgroundColor: isValidated ? '#15803d' : '#ff7f00',
+                    backgroundColor:
+                      entry.pendingReviewsCount > 0
+                        ? '#ff7f00'
+                        : isValidated
+                          ? '#15803d'
+                          : '#767d93',
                   }}
                 />
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     {/* Identité CDC + statut */}
                     <div>
-                      <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h2 className="font-heading text-lg font-bold text-[#002798]">
                           {entry.user.prenom} {entry.user.nom}
                         </h2>
@@ -351,11 +646,19 @@ export function QgDashboardPage() {
                             Validé
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-xs font-bold text-[#9a4800]">
-                            <Clock className="h-3.5 w-3.5 text-[#ff7f00]" />
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0f8] px-2.5 py-0.5 font-heading text-xs font-bold text-[#5a5f70]">
+                            <Clock className="h-3.5 w-3.5" />
                             En cours ({entry.resolvedMissions.length}/10)
                           </span>
                         )}
+
+                        {entry.pendingReviewsCount > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#ff7f00] px-2.5 py-0.5 font-heading text-xs font-bold text-[#1c1f2a]">
+                            <Clock className="h-3 w-3" />
+                            {entry.pendingReviewsCount} à valider
+                          </span>
+                        )}
+
                         {customCount > 0 && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#e8ecfa] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#002798]">
                             <Sparkles className="h-3 w-3 text-[#ff7f00]" />
@@ -371,13 +674,16 @@ export function QgDashboardPage() {
                       </p>
                     </div>
 
-                    {/* Barre d'avancement global */}
+                    {/* Barre d'avancement global validé QG */}
                     <div className="w-full lg:w-64">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-heading font-semibold text-[#5a5f70]">
-                          Avancement terrain
+                          Avancement validé QG
                         </span>
-                        <span className="font-heading font-extrabold text-[#002798] tabular-nums">
+                        <span
+                          id={`qg-cdc-progress-${entry.user.id}`}
+                          className="font-heading font-extrabold text-[#002798] tabular-nums"
+                        >
                           {entry.overallProgress}%
                         </span>
                       </div>
@@ -399,14 +705,21 @@ export function QgDashboardPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
+                        id={`btn-qg-expand-${entry.user.id}`}
                         onClick={() =>
                           setExpandedUserId(isExpanded ? null : entry.user.id)
                         }
-                        className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
+                        className={`ei-btn px-3.5 py-2 text-xs ${
+                          entry.pendingReviewsCount > 0 && !isExpanded
+                            ? 'ei-btn--accent'
+                            : 'ei-btn--secondaire'
+                        }`}
                       >
                         {isExpanded
                           ? 'Masquer les missions'
-                          : `Voir les ${entry.resolvedMissions.length} missions`}
+                          : entry.pendingReviewsCount > 0
+                            ? `Examiner (${entry.pendingReviewsCount} à valider)`
+                            : `Gérer les ${entry.resolvedMissions.length} missions`}
                       </button>
                       <button
                         type="button"
@@ -419,7 +732,7 @@ export function QgDashboardPage() {
                       <button
                         type="button"
                         onClick={() => handleExportJson(entry)}
-                        className="ei-btn ei-btn--accent px-3.5 py-2 text-xs"
+                        className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
                         title="Exporter le compte rendu au format JSON"
                       >
                         <Download className="h-3.5 w-3.5" />
@@ -428,7 +741,7 @@ export function QgDashboardPage() {
                     </div>
                   </div>
 
-                  {/* Résumé détaillé dépliable des missions */}
+                  {/* Résumé détaillé + validation QG dépliable */}
                   <AnimatePresence>
                     {isExpanded && (
                       <motion.div
@@ -439,70 +752,28 @@ export function QgDashboardPage() {
                         className="overflow-hidden"
                       >
                         <div className="mt-5 border-t border-[#e2e4ec] pt-5">
-                          {entry.resolvedMissions.length === 0 ? (
+                          {sortedMissions.length === 0 ? (
                             <p className="text-sm text-[#5a5f70]">
                               Aucune mission sélectionnée pour le moment par ce
                               Chef de Camp.
                             </p>
                           ) : (
-                            <div className="grid gap-3 md:grid-cols-2">
-                              {entry.resolvedMissions.map((mission) => {
-                                const mod = MODULE_MAP[mission.moduleId]
-                                const pct = entry.report.progress[mission.id] ?? 0
+                            <div className="grid gap-4 md:grid-cols-2">
+                              {sortedMissions.map((mission) => {
+                                const rev = getMissionReviewEntry(
+                                  entry.report,
+                                  mission.id,
+                                )
                                 return (
-                                  <div
-                                    key={mission.id}
-                                    className="flex flex-col justify-between rounded-xl border border-[#e2e4ec] bg-[#f6f7fb]/75 p-4"
-                                  >
-                                    <div>
-                                      <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <span
-                                          className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-heading text-[10px] font-bold"
-                                          style={{
-                                            backgroundColor: mod.softBgHex,
-                                            color: mod.textHex,
-                                          }}
-                                        >
-                                          <ModuleIcon
-                                            name={mod.iconName}
-                                            className="h-3 w-3"
-                                          />
-                                          {mod.label}
-                                        </span>
-
-                                        {mission.isCustom && (
-                                          <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
-                                            <Sparkles className="h-2.5 w-2.5 text-[#ff7f00]" />
-                                            Personnalisée
-                                          </span>
-                                        )}
-                                      </div>
-
-                                      <h3 className="mt-2 font-heading text-sm font-bold text-[#1c1f2a]">
-                                        {mission.title}
-                                      </h3>
-                                      <p className="mt-1 text-xs text-[#5a5f70]">
-                                        {mission.description}
-                                      </p>
-                                    </div>
-
-                                    {isValidated && (
-                                      <div className="mt-3 flex items-center gap-2.5">
-                                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#e2e4ec]">
-                                          <div
-                                            className="h-full rounded-full"
-                                            style={{
-                                              width: `${pct}%`,
-                                              backgroundColor: mod.primaryHex,
-                                            }}
-                                          />
-                                        </div>
-                                        <span className="font-heading text-xs font-bold text-[#1c1f2a] tabular-nums">
-                                          {pct}%
-                                        </span>
-                                      </div>
-                                    )}
-                                  </div>
+                                  <QgMissionReviewCard
+                                    key={`${mission.id}-${rev.submittedAt ?? ''}-${rev.reviewedAt ?? ''}`}
+                                    cdcUserId={entry.user.id}
+                                    mission={mission}
+                                    review={rev}
+                                    canReview={isValidated}
+                                    onReview={reviewMissionByQg}
+                                    onPreviewProof={setPreviewProof}
+                                  />
                                 )
                               })}
                             </div>
@@ -517,6 +788,12 @@ export function QgDashboardPage() {
           })
         )}
       </div>
+
+      {/* Modale d'aperçu d'une preuve photo / document */}
+      <ProofLightboxModal
+        proof={previewProof}
+        onClose={() => setPreviewProof(null)}
+      />
 
       {/* Modale d'aperçu & export du compte rendu CDC */}
       <AnimatePresence>
@@ -584,7 +861,7 @@ export function QgDashboardPage() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-[#5a5f70]">
-                      Avancement global
+                      Avancement validé QG
                     </p>
                     <p className="font-heading text-xl font-bold text-[#1c1f2a]">
                       {previewEntry.overallProgress}%
@@ -592,13 +869,10 @@ export function QgDashboardPage() {
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-[#5a5f70]">
-                      Missions personnalisées
+                      En attente QG
                     </p>
                     <p className="font-heading text-xl font-bold text-[#b25400]">
-                      {
-                        previewEntry.resolvedMissions.filter((m) => m.isCustom)
-                          .length
-                      }
+                      {previewEntry.pendingReviewsCount}
                     </p>
                   </div>
                 </div>
@@ -625,7 +899,10 @@ export function QgDashboardPage() {
                           </h3>
                           <div className="space-y-2">
                             {items.map((m) => {
-                              const pct = previewEntry.report.progress[m.id] ?? 0
+                              const rev = getMissionReviewEntry(
+                                previewEntry.report,
+                                m.id,
+                              )
                               return (
                                 <div
                                   key={m.id}
@@ -642,14 +919,29 @@ export function QgDashboardPage() {
                                           Personnalisée
                                         </span>
                                       )}
+                                      {rev.validationStatus === 'EN_ATTENTE' && (
+                                        <span className="rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                                          En attente ({rev.proposedPercent ?? 0}%)
+                                        </span>
+                                      )}
+                                      {rev.validationStatus === 'VALIDEE' && (
+                                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-heading text-[10px] font-bold text-emerald-800">
+                                          Validée QG
+                                        </span>
+                                      )}
                                     </div>
                                     <span className="font-heading text-xs font-extrabold text-[#002798] tabular-nums">
-                                      {pct}%
+                                      {rev.validatedPercent}%
                                     </span>
                                   </div>
                                   <p className="mt-1 text-xs text-[#5a5f70]">
                                     {m.description}
                                   </p>
+                                  {rev.qgFeedback && (
+                                    <p className="mt-1 text-[11px] font-medium text-emerald-800">
+                                      Retour QG : « {rev.qgFeedback} »
+                                    </p>
+                                  )}
                                 </div>
                               )
                             })}

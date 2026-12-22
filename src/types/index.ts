@@ -10,6 +10,8 @@ export type ModuleId =
 
 export type ReportStatus = 'EN_COURS' | 'VALIDE'
 
+export type ValidationStatus = 'NON_DEMARREE' | 'EN_ATTENTE' | 'VALIDEE'
+
 export interface User {
   id: string
   prenom: string
@@ -35,8 +37,39 @@ export interface CustomMissionInput {
   description: string
 }
 
+export interface ProofFile {
+  id: string
+  name: string
+  mimeType: string
+  size: number
+  /** Data URL (image compressée ou document) pour aperçu direct */
+  dataUrl: string
+  uploadedAt: string
+}
+
+export interface MissionProgressEntry {
+  /** Pourcentage officiel validé par le QG (0 à 100) */
+  validatedPercent: number
+  /** Pourcentage proposé par le CDC lors de son dernier envoi */
+  proposedPercent?: number
+  /** Statut de validation visible côté CDC et côté QG */
+  validationStatus: ValidationStatus
+  /** Photos prises ou fichiers uploadés comme justificatifs */
+  proofs: ProofFile[]
+  /** Commentaire facultatif du CDC */
+  cdcNote?: string
+  /** Retour / justification facultative du QG */
+  qgFeedback?: string
+  submittedAt?: string
+  reviewedAt?: string
+}
+
 export interface MissionProgressMap {
-  [missionId: string]: number // 0 to 100
+  [missionId: string]: number // 0 to 100 (miroir du pourcentage validé par le QG)
+}
+
+export interface MissionReviewsMap {
+  [missionId: string]: MissionProgressEntry
 }
 
 export interface CdcReport {
@@ -44,7 +77,10 @@ export interface CdcReport {
   status: ReportStatus
   selectedMissionIds: string[]
   customMissions: Mission[]
+  /** Pourcentages validés (miroir de missionReviews[id].validatedPercent) */
   progress: MissionProgressMap
+  /** Suivi détaillé avec preuves photo/fichiers et validation QG */
+  missionReviews: MissionReviewsMap
   submittedAt?: string
   updatedAt: string
 }
@@ -54,6 +90,7 @@ export interface CdcWithReport {
   report: CdcReport
   resolvedMissions: Mission[]
   overallProgress: number
+  pendingReviewsCount: number
 }
 
 export interface ModuleTheme {
