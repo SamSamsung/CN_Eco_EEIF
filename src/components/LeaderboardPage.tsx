@@ -79,11 +79,13 @@ export function LeaderboardPage() {
     toggleCampEcoLabel,
   } = useApp()
 
-  const [selectedBranch, setSelectedBranch] = useState<CampBranch>(
-    () => camp?.branch ?? 'BC',
-  )
-
   const isQg = user?.role_scout === 'QG_ADMIN'
+
+  // Le QG peut basculer entre BC et BM ; chaque camp ne voit strictement que sa propre branche.
+  const [qgSelectedBranch, setQgSelectedBranch] = useState<CampBranch>('BC')
+  const activeBranch: CampBranch = isQg
+    ? qgSelectedBranch
+    : (camp?.branch ?? 'BC')
 
   const bcRanking = useMemo(
     () => sortBranchLeaderboard(allCampReports, 'BC'),
@@ -95,7 +97,8 @@ export function LeaderboardPage() {
   )
 
   const activeRanking: CampWithReport[] =
-    selectedBranch === 'BC' ? bcRanking : bmRanking
+    activeBranch === 'BC' ? bcRanking : bmRanking
+  const activeBranchInfo = BRANCH_INFO[activeBranch]
   const podium = activeRanking.slice(0, 3)
 
   // Position personnelle du camp connecté dans sa propre branche
@@ -151,20 +154,46 @@ export function LeaderboardPage() {
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 font-heading text-xs font-bold tracking-[0.12em] text-[#e8a33d] uppercase ring-1 ring-white/15">
               <Trophy className="h-3.5 w-3.5" />
-              Compétition nationale {COMPETITION_SEASON_YEAR} ·{' '}
-              {APP_CONFIG.APP_NAME}
+              Compétition {COMPETITION_SEASON_YEAR} ·{' '}
+              {isQg
+                ? APP_CONFIG.APP_NAME
+                : `${activeBranchInfo.code} — ${activeBranchInfo.label}`}
             </span>
             <h1 className="mt-3.5 font-heading text-2xl font-bold text-white sm:text-3xl">
-              Classement éco-responsable des camps par branche
+              {isQg
+                ? 'Classement éco-responsable des camps par branche'
+                : `Classement éco-responsable · ${activeBranchInfo.label} (${activeBranchInfo.code})`}
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-white/85">
-              Chaque camp obtient une{' '}
-              <strong className="text-white">note sur 100</strong> directement
-              calculée à partir de sa progression globale validée par le QG. Les
-              camps sont classés séparément en{' '}
-              <strong className="text-[#a9c0a6]">BC (Branche Cadette)</strong>{' '}
-              et{' '}
-              <strong className="text-[#a9c0a6]">BM (Branche Moyenne)</strong>.
+              {isQg ? (
+                <>
+                  Chaque camp obtient une{' '}
+                  <strong className="text-white">note sur 100</strong> calculée
+                  à partir de sa progression globale validée par le QG. Chaque
+                  branche (
+                  <strong className="text-[#a9c0a6]">BC</strong> et{' '}
+                  <strong className="text-[#a9c0a6]">BM</strong>) ne consulte
+                  que son propre classement :{' '}
+                  <strong className="text-[#e8a33d]">
+                    les 2 premiers des branches (1er BC et 1er BM)
+                  </strong>{' '}
+                  reçoivent le Label Éco QG.
+                </>
+              ) : (
+                <>
+                  Chaque camp de la{' '}
+                  <strong className="text-[#a9c0a6]">
+                    {activeBranchInfo.label} ({activeBranchInfo.code})
+                  </strong>{' '}
+                  obtient une{' '}
+                  <strong className="text-white">note sur 100</strong> basée sur
+                  sa progression globale validée par le QG. Le{' '}
+                  <strong className="text-[#e8a33d]">
+                    1er camp de votre branche
+                  </strong>{' '}
+                  remporte le Label Éco QG (1 gagnant par branche).
+                </>
+              )}
             </p>
           </div>
 
@@ -173,14 +202,17 @@ export function LeaderboardPage() {
             <RoutardBadge year={COMPETITION_SEASON_YEAR} size="md" />
             <div className="text-xs">
               <p className="font-heading text-[11px] font-bold tracking-wide text-[#e8a33d] uppercase">
-                À la clé pour les gagnants
+                {isQg
+                  ? '1er de BC + 1er de BM'
+                  : `À la clé · 1er ${activeBranchInfo.code}`}
               </p>
               <p className="mt-1 font-heading text-sm font-bold text-white">
                 Label Éco QG + Écusson Routard {COMPETITION_SEASON_YEAR}
               </p>
               <p className="mt-0.5 text-white/80">
-                Compte camp labélisé Éco par le QG et écusson remis à tous les
-                animateurs du camp vainqueur.
+                {isQg
+                  ? 'Les 2 camps vainqueurs de branche (BC et BM) sont labélisés Éco et leurs animateurs reçoivent l’écusson.'
+                  : `Le camp 1er en ${activeBranchInfo.code} est labélisé Éco par le QG et tous ses animateurs reçoivent l’écusson.`}
               </p>
             </div>
           </div>
@@ -238,7 +270,7 @@ export function LeaderboardPage() {
                   {myStanding.entry.report.ecoLabeled
                     ? `Félicitations ! Votre camp est labélisé Éco par le QG et toute l’équipe (${myStanding.entry.members.length} membre${myStanding.entry.members.length > 1 ? 's' : ''}) porte l’écusson Routard ${myStanding.entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}.`
                     : myStanding.rank === 1
-                      ? 'Vous êtes actuellement en tête de votre branche ! Continuez à faire valider vos missions par le QG pour décrocher le Label Éco.'
+                      ? 'Vous êtes actuellement 1er de votre branche ! Continuez à faire valider vos missions par le QG pour décrocher le Label Éco.'
                       : `Encore ${myStanding.gapToFirst} point${myStanding.gapToFirst > 1 ? 's' : ''} pour rejoindre la 1re place de votre branche.`}
                 </p>
               </div>
@@ -256,71 +288,80 @@ export function LeaderboardPage() {
         </motion.section>
       )}
 
-      {/* Onglets de branche BC / BM arrondis */}
-      <div
-        role="tablist"
-        aria-label="Classement par branche EEIF"
-        className="mb-7 grid gap-4 sm:grid-cols-2"
-      >
-        {(['BC', 'BM'] as const).map((branch) => {
-          const info = BRANCH_INFO[branch]
-          const list = branch === 'BC' ? bcRanking : bmRanking
-          const leader = list[0]
-          const isActive = selectedBranch === branch
+      {/* Sélecteur de branche BC / BM : visible UNIQUEMENT pour le QG */}
+      {isQg && (
+        <div
+          role="tablist"
+          aria-label="Classement par branche EEIF"
+          className="mb-7 grid gap-4 sm:grid-cols-2"
+        >
+          {(['BC', 'BM'] as const).map((branch) => {
+            const info = BRANCH_INFO[branch]
+            const list = branch === 'BC' ? bcRanking : bmRanking
+            const leader = list[0]
+            const labeledCamp = list.find((item) => item.report.ecoLabeled)
+            const isActive = activeBranch === branch
 
-          return (
-            <button
-              key={branch}
-              id={`tab-leaderboard-${branch.toLowerCase()}`}
-              role="tab"
-              aria-selected={isActive}
-              type="button"
-              onClick={() => setSelectedBranch(branch)}
-              className={`rounded-[26px] border p-5 text-left transition-all ${
-                isActive
-                  ? 'border-[#14274e] bg-white shadow-[0_14px_34px_-16px_rgba(20,39,78,0.22)] ring-2 ring-[#14274e]/10'
-                  : 'border-[#e3e7ee] bg-white/80 hover:border-[#a9c0a6] hover:bg-white'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`rounded-full px-3 py-0.5 font-heading text-xs font-extrabold ${
-                        isActive
-                          ? 'bg-[#14274e] text-[#e8a33d]'
-                          : 'bg-[#edf3ec] text-[#56705b]'
-                      }`}
-                    >
-                      {info.code}
-                    </span>
-                    <span className="font-heading text-base font-bold text-[#14274e]">
-                      {info.label}
-                    </span>
+            return (
+              <button
+                key={branch}
+                id={`tab-leaderboard-${branch.toLowerCase()}`}
+                role="tab"
+                aria-selected={isActive}
+                type="button"
+                onClick={() => setQgSelectedBranch(branch)}
+                className={`rounded-[26px] border p-5 text-left transition-all ${
+                  isActive
+                    ? 'border-[#14274e] bg-white shadow-[0_14px_34px_-16px_rgba(20,39,78,0.22)] ring-2 ring-[#14274e]/10'
+                    : 'border-[#e3e7ee] bg-white/80 hover:border-[#a9c0a6] hover:bg-white'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-3 py-0.5 font-heading text-xs font-extrabold ${
+                          isActive
+                            ? 'bg-[#14274e] text-[#e8a33d]'
+                            : 'bg-[#edf3ec] text-[#56705b]'
+                        }`}
+                      >
+                        {info.code}
+                      </span>
+                      <span className="font-heading text-base font-bold text-[#14274e]">
+                        {info.label}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-[#566376]">{info.ages}</p>
+                    {labeledCamp && (
+                      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#edf3ec] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#56705b]">
+                        <Leaf className="h-3 w-3" />
+                        Labélisé Éco : {labeledCamp.camp.code}
+                      </span>
+                    )}
                   </div>
-                  <p className="mt-1 text-xs text-[#566376]">{info.ages}</p>
-                </div>
 
-                <div className="text-right">
-                  <span className="font-heading text-xs font-bold text-[#14274e]">
-                    {list.length} camp{list.length > 1 ? 's' : ''}
-                  </span>
-                  {leader && (
-                    <p className="mt-0.5 text-[11px] text-[#566376]">
-                      En tête :{' '}
-                      <strong className="text-[#56705b]">
-                        {leader.camp.code} ({leader.overallProgress}/100)
-                      </strong>
-                    </p>
-                  )}
+                  <div className="text-right">
+                    <span className="font-heading text-xs font-bold text-[#14274e]">
+                      {list.length} camp{list.length > 1 ? 's' : ''}
+                    </span>
+                    {leader && (
+                      <p className="mt-0.5 text-[11px] text-[#566376]">
+                        1er :{' '}
+                        <strong className="text-[#56705b]">
+                          {leader.camp.code} ({leader.overallProgress}/100)
+                        </strong>
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </button>
-          )
-        })}
-      </div>
+              </button>
+            )
+          })}
+        </div>
+      )}
 
-      {/* Podium Top 3 de la branche sélectionnée */}
+      {/* Podium Top 3 de la branche affichée */}
       {podium.length > 0 && (
         <section aria-label="Podium de la branche" className="mb-9">
           <div className="grid gap-5 md:grid-cols-3">
@@ -426,11 +467,12 @@ export function LeaderboardPage() {
             id="branch-ranking-heading"
             className="ei-section-title text-lg sm:text-xl"
           >
-            Classement complet · {BRANCH_INFO[selectedBranch].code} (
-            {BRANCH_INFO[selectedBranch].label})
+            Classement complet · {activeBranchInfo.code} (
+            {activeBranchInfo.label})
           </h2>
           <p className="text-xs text-[#566376]">
-            Note sur 100 basée sur la progression validée par le QG
+            Note sur 100 basée sur la progression validée par le QG · 1er de
+            branche labélisé Éco
           </p>
         </div>
 
@@ -555,7 +597,7 @@ export function LeaderboardPage() {
                           <Sparkles className="h-3.5 w-3.5" />
                           {isLabeled
                             ? 'Retirer Label Éco'
-                            : 'Labéliser Éco QG'}
+                            : `Labéliser Éco (${activeBranchInfo.code})`}
                         </button>
                       )}
                     </div>

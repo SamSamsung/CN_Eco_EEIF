@@ -121,7 +121,7 @@ export function Header() {
                   showLeaderboard ? 'text-[#e8a33d]' : 'text-[#e8a33d]'
                 }`}
               />
-              Classement
+              Classement {camp?.branch}
             </button>
 
             <button

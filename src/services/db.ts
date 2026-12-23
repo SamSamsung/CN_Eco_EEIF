@@ -586,6 +586,9 @@ const SEED_REPORTS: Record<string, CampReport> = {
     customMissions: [],
     progress: BM2_SCORES,
     missionReviews: makeValidatedReviews(BM2_SCORES, 'Raphaël Dayan'),
+    ecoLabeled: true,
+    ecoLabeledAt: '2026-07-19T10:30:00.000Z',
+    ecoLabelYear: COMPETITION_SEASON_YEAR,
     lastEditedBy: {
       userId: 'user-anim-ines',
       fullName: 'Inès Fitoussi',
@@ -738,6 +741,30 @@ function ensureSeeded(): void {
     writeJson(STORAGE_KEYS.USERS, SEED_USERS)
     writeJson(STORAGE_KEYS.REPORTS, SEED_REPORTS)
     window.localStorage.setItem(STORAGE_KEYS.SEEDED, 'true')
+    window.localStorage.setItem('cn_eco_eeif_bm_winner_v1', 'true')
+    return
+  }
+
+  // Migration douce : s'assure que le 1er de BM (BM 2) est également labélisé Éco
+  // aux côtés du 1er de BC (BC 1) sur les sessions déjà initialisées.
+  if (!window.localStorage.getItem('cn_eco_eeif_bm_winner_v1')) {
+    const camps = readJson<Camp[]>(STORAGE_KEYS.CAMPS, SEED_CAMPS)
+    const reports = readJson<Record<string, CampReport>>(
+      STORAGE_KEYS.REPORTS,
+      SEED_REPORTS,
+    )
+    const bmCamps = camps.filter((c) => c.branch === 'BM')
+    const hasBmWinner = bmCamps.some((c) => Boolean(reports[c.id]?.ecoLabeled))
+    if (!hasBmWinner && reports['camp-bm-2']) {
+      reports['camp-bm-2'] = {
+        ...reports['camp-bm-2'],
+        ecoLabeled: true,
+        ecoLabeledAt: '2026-07-19T10:30:00.000Z',
+        ecoLabelYear: COMPETITION_SEASON_YEAR,
+      }
+      writeJson(STORAGE_KEYS.REPORTS, reports)
+    }
+    window.localStorage.setItem('cn_eco_eeif_bm_winner_v1', 'true')
   }
 }
 
@@ -1241,13 +1268,43 @@ export const dbService = {
   },
 
   /**
-   * Attribue ou retire le Label Éco QG à un camp (gagnant de sa branche).
+   * Attribue ou retire le Label Éco QG à un camp (gagnant unique de sa branche).
+   * Règle : 1 gagnant labélisé Éco en BC + 1 gagnant labélisé Éco en BM (soit 2 camps au total).
    * Lorsqu'un camp est labélisé Éco par le QG, tous ses animateurs et son CDC
    * débloquent l'écusson « Routard 2026 ».
    */
   toggleCampEcoLabel(campId: string): CampReport {
+    ensureSeeded()
+    const targetCamp = this.getCampById(campId)
     const report = this.getCampReport(campId)
     const nextLabeled = !report.ecoLabeled
+
+    if (nextLabeled && targetCamp) {
+      const camps = this.getCamps()
+      const reports = readJson<Record<string, CampReport>>(
+        STORAGE_KEYS.REPORTS,
+        SEED_REPORTS,
+      )
+      let changedOthers = false
+      for (const other of camps) {
+        if (other.id !== campId && other.branch === targetCamp.branch) {
+          const otherReport = reports[other.id]
+          if (otherReport?.ecoLabeled) {
+            reports[other.id] = {
+              ...otherReport,
+              ecoLabeled: false,
+              ecoLabeledAt: undefined,
+              ecoLabelYear: undefined,
+            }
+            changedOthers = true
+          }
+        }
+      }
+      if (changedOthers) {
+        writeJson(STORAGE_KEYS.REPORTS, reports)
+      }
+    }
+
     return this.saveCampReport({
       ...report,
       ecoLabeled: nextLabeled,
