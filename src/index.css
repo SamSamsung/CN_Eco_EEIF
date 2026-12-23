@@ -1,59 +1,61 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette CN Eco : Blanc, Vert Olive (#4A5D23) & Bleu Marine / Navy (#14274E) */
-  --color-bleu-eeif: #4a5d23;
-  --color-bleu-profond: #39481a;
-  --color-bleu-doux: #eef2e6;
-  --color-orange-eeif: #14274e;
-  --color-orange-survol: #0d1b38;
-  --color-orange-texte: #1c3566;
-  --color-orange-fonce: #14274e;
-  --color-orange-doux: #eaf0f9;
-  --color-fond: #f6f8f4;
-  --color-surface: #ffffff;
-  --color-surface-creuse: #ecefe8;
-  --color-encre: #1c1f2a;
-  --color-encre-douce: #555c53;
-  --color-trait: #dfe4da;
-  --color-trait-fort: #727c69;
+  /* Palette officielle CN Eco :
+     Bleu nuit (#14274E), Brume & blanc (#F5F6F9 / #FFFFFF),
+     Sauge (#56705B), Sauge clair (#A9C0A6), Ocre feu (#E8A33D) */
+  --color-bleu-nuit: #14274e;
+  --color-bleu-nuit-profond: #0d1b38;
+  --color-brume: #f5f6f9;
+  --color-blanc: #ffffff;
+  --color-sauge: #56705b;
+  --color-sauge-profond: #435948;
+  --color-sauge-clair: #a9c0a6;
+  --color-sauge-doux: #edf3ec;
+  --color-ocre-feu: #e8a33d;
+  --color-ocre-survol: #d69029;
+  --color-ocre-doux: #fdf4e4;
+  --color-encre: #14274e;
+  --color-encre-douce: #566376;
+  --color-trait: #e3e7ee;
 
   --font-titre: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-texte: "Nunito Sans", "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
 }
 
 :root {
-  --olive-primary: #4a5d23;
-  --olive-deep: #39481a;
-  --olive-soft: #eef2e6;
-  --navy-accent: #14274e;
-  --navy-hover: #0d1b38;
-  --navy-text: #1c3566;
-  --navy-soft: #eaf0f9;
-  --fond: #f6f8f4;
+  --bleu-nuit: #14274e;
+  --bleu-nuit-profond: #0d1b38;
+  --brume: #f5f6f9;
   --surface: #ffffff;
-  --surface-creuse: #ecefe8;
-  --encre: #1c1f2a;
-  --encre-douce: #555c53;
-  --trait: #dfe4da;
-  --trait-fort: #727c69;
-  --ombre-flottante: 0 4px 14px rgba(20, 39, 78, 0.07);
+  --sauge: #56705b;
+  --sauge-profond: #435948;
+  --sauge-clair: #a9c0a6;
+  --sauge-doux: #edf3ec;
+  --ocre-feu: #e8a33d;
+  --ocre-survol: #d69029;
+  --ocre-doux: #fdf4e4;
+  --encre: #14274e;
+  --encre-douce: #566376;
+  --trait: #e3e7ee;
+  --ombre-douce: 0 12px 32px -14px rgba(20, 39, 78, 0.11), 0 2px 8px -2px rgba(20, 39, 78, 0.05);
+  --ombre-flottante: 0 16px 40px -16px rgba(20, 39, 78, 0.16), 0 4px 12px -4px rgba(20, 39, 78, 0.06);
 }
 
 html {
   scroll-behavior: smooth;
   font-family: var(--font-texte);
   color: var(--encre);
-  background-color: var(--fond);
+  background-color: var(--brume);
   -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--fond);
+  background-color: var(--brume);
   color: var(--encre);
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 h1,
@@ -62,17 +64,17 @@ h3,
 h4,
 .font-heading {
   font-family: var(--font-titre);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
-/* Soulignement accent Navy Blue 3px sous les titres de section Olive */
+/* Titre de section arrondi & raffiné avec pastille Ocre feu */
 .ei-section-title {
   position: relative;
   display: inline-block;
   font-family: var(--font-titre);
   font-weight: 700;
-  color: var(--olive-primary);
-  padding-bottom: 0.45rem;
+  color: var(--bleu-nuit);
+  padding-bottom: 0.6rem;
 }
 
 .ei-section-title::after {
@@ -80,13 +82,13 @@ h4,
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 100%;
-  height: 3px;
+  width: 56px;
+  height: 4px;
   border-radius: 999px;
-  background-color: var(--navy-accent);
+  background: linear-gradient(90deg, var(--ocre-feu) 0%, var(--sauge) 100%);
 }
 
-/* Boutons du système de design (Olive Green, Navy Blue & White) */
+/* Boutons pilules généreusement arrondis & tactiles */
 .ei-btn {
   display: inline-flex;
   align-items: center;
@@ -94,62 +96,102 @@ h4,
   gap: 0.5rem;
   font-family: var(--font-titre);
   font-weight: 600;
-  border-radius: 8px;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease, opacity 160ms ease;
+  border-radius: 999px;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms ease, box-shadow 180ms ease, opacity 160ms ease;
   cursor: pointer;
 }
 
+.ei-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ei-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
 .ei-btn:disabled {
-  opacity: 0.48;
+  opacity: 0.45;
   cursor: not-allowed;
   transform: none;
+  box-shadow: none;
 }
 
 .ei-btn--primaire {
-  background-color: var(--olive-primary);
+  background-color: var(--bleu-nuit);
   color: #ffffff;
+  box-shadow: 0 6px 18px -8px rgba(20, 39, 78, 0.55);
 }
 
 .ei-btn--primaire:hover:not(:disabled) {
-  background-color: var(--olive-deep);
+  background-color: var(--bleu-nuit-profond);
+  box-shadow: 0 10px 22px -8px rgba(20, 39, 78, 0.6);
+}
+
+.ei-btn--sauge {
+  background-color: var(--sauge);
+  color: #ffffff;
+  box-shadow: 0 6px 18px -8px rgba(86, 112, 91, 0.55);
+}
+
+.ei-btn--sauge:hover:not(:disabled) {
+  background-color: var(--sauge-profond);
 }
 
 .ei-btn--accent {
-  background-color: var(--navy-accent);
-  color: #ffffff;
+  background-color: var(--ocre-feu);
+  color: var(--bleu-nuit);
+  box-shadow: 0 8px 20px -10px rgba(232, 163, 61, 0.75);
 }
 
 .ei-btn--accent:hover:not(:disabled) {
-  background-color: var(--navy-hover);
+  background-color: var(--ocre-survol);
 }
 
 .ei-btn--secondaire {
   background-color: #ffffff;
-  color: var(--olive-primary);
-  border: 1px solid var(--trait-fort);
+  color: var(--bleu-nuit);
+  border: 1.5px solid #d5dce7;
 }
 
 .ei-btn--secondaire:hover:not(:disabled) {
-  background-color: var(--olive-soft);
-  border-color: var(--olive-primary);
+  background-color: var(--brume);
+  border-color: var(--sauge);
 }
 
-/* Cartes plates bordurées blanches */
+/* Cartes douces, rondes et lumineuses */
 .ei-card {
   background-color: var(--surface);
-  border: 1px solid var(--trait);
-  border-radius: 14px;
+  border: 1px solid rgba(20, 39, 78, 0.07);
+  border-radius: 26px;
+  box-shadow: var(--ombre-douce);
 }
 
 .ei-floating {
   box-shadow: var(--ombre-flottante);
 }
 
-/* Curseur de jauge personnalisé */
+/* Inputs arrondis & doux */
+.ei-input {
+  width: 100%;
+  border-radius: 16px;
+  border: 1.5px solid #dce2ec;
+  background-color: #f8f9fc;
+  color: var(--bleu-nuit);
+  outline: none;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ei-input:focus {
+  border-color: var(--sauge);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(169, 192, 166, 0.28);
+}
+
+/* Curseur de jauge rond & tactile */
 input[type="range"].ei-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 8px;
+  height: 10px;
   border-radius: 999px;
   outline: none;
   cursor: pointer;
@@ -158,25 +200,25 @@ input[type="range"].ei-slider {
 input[type="range"].ei-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: #ffffff;
-  border: 3px solid var(--slider-accent, #4a5d23);
-  box-shadow: 0 2px 6px rgba(20, 39, 78, 0.22);
-  transition: transform 120ms ease;
+  border: 3.5px solid var(--slider-accent, #56705b);
+  box-shadow: 0 3px 10px rgba(20, 39, 78, 0.22);
+  transition: transform 140ms ease;
 }
 
 input[type="range"].ei-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.1);
+  transform: scale(1.12);
 }
 
 input[type="range"].ei-slider::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: #ffffff;
-  border: 3px solid var(--slider-accent, #4a5d23);
-  box-shadow: 0 2px 6px rgba(20, 39, 78, 0.22);
-  transition: transform 120ms ease;
+  border: 3.5px solid var(--slider-accent, #56705b);
+  box-shadow: 0 3px 10px rgba(20, 39, 78, 0.22);
+  transition: transform 140ms ease;
 }

@@ -30,25 +30,25 @@ export function SupportGuideDrawer() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => setSupportGuideOpen(false)}
-            className="fixed inset-0 bg-[#1c1f2a]/45 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#14274e]/45 backdrop-blur-[3px]"
           />
 
-          {/* Tiroir latéral */}
+          {/* Tiroir latéral arrondi */}
           <motion.aside
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-[#f6f8f4] shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col overflow-hidden bg-[#f5f6f9] shadow-2xl sm:rounded-l-[32px]"
           >
-            {/* En-tête bleu EEIF */}
-            <div className="flex items-start justify-between gap-4 bg-[#4a5d23] px-6 py-5 text-white">
-              <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#14274e] text-white ring-1 ring-white/20">
+            {/* En-tête Bleu nuit */}
+            <div className="flex items-start justify-between gap-4 bg-[#14274e] px-6 py-6 text-white">
+              <div className="flex items-start gap-3.5">
+                <div className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#e8a33d] text-[#14274e]">
                   <BookOpen className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-heading text-[11px] font-bold tracking-widest text-[#dce8ff] uppercase">
+                  <p className="font-heading text-[11px] font-bold tracking-widest text-[#a9c0a6] uppercase">
                     Document de support · {APP_CONFIG.APP_NAME}
                   </p>
                   <h2
@@ -63,23 +63,23 @@ export function SupportGuideDrawer() {
                 type="button"
                 id="btn-close-support-guide"
                 onClick={() => setSupportGuideOpen(false)}
-                className="rounded-lg p-2 text-white/80 transition-colors hover:bg-white/12 hover:text-white"
+                className="rounded-full bg-white/10 p-2 text-white/85 transition-colors hover:bg-white/20 hover:text-white"
                 aria-label="Fermer la fiche-guide"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Filtres rapides par thématique */}
-            <div className="border-b border-[#dfe4da] bg-white px-6 py-3">
-              <div className="flex flex-wrap items-center gap-1.5">
+            {/* Filtres rapides en pilules */}
+            <div className="border-b border-[#e3e7ee] bg-white px-6 py-3.5">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedSectionId('all')}
-                  className={`rounded-full px-3 py-1 font-heading text-xs font-semibold transition-colors ${
+                  className={`rounded-full px-3.5 py-1.5 font-heading text-xs font-semibold transition-all ${
                     selectedSectionId === 'all'
-                      ? 'bg-[#4a5d23] text-white'
-                      : 'bg-[#ecefe8] text-[#1c1f2a] hover:bg-[#eef2e6]'
+                      ? 'bg-[#14274e] text-white shadow-xs'
+                      : 'bg-[#f5f6f9] text-[#566376] hover:bg-[#edf3ec] hover:text-[#14274e]'
                   }`}
                 >
                   Tout voir (6)
@@ -89,10 +89,10 @@ export function SupportGuideDrawer() {
                     key={section.id}
                     type="button"
                     onClick={() => setSelectedSectionId(section.id)}
-                    className={`rounded-full px-3 py-1 font-heading text-xs font-semibold transition-colors ${
+                    className={`rounded-full px-3.5 py-1.5 font-heading text-xs font-semibold transition-all ${
                       selectedSectionId === section.id
-                        ? 'bg-[#4a5d23] text-white'
-                        : 'bg-[#ecefe8] text-[#1c1f2a] hover:bg-[#eef2e6]'
+                        ? 'bg-[#56705b] text-white shadow-xs'
+                        : 'bg-[#f5f6f9] text-[#566376] hover:bg-[#edf3ec] hover:text-[#14274e]'
                     }`}
                   >
                     {section.category.split(/[,\s&]/)[0]}
@@ -102,49 +102,43 @@ export function SupportGuideDrawer() {
             </div>
 
             {/* Contenu scrollable */}
-            <div className="flex-1 overflow-y-auto px-6 py-5">
-              <div className="mb-5 rounded-xl border border-[#dfe4da] bg-white p-4 text-sm text-[#555c53]">
-                <p className="font-heading text-sm font-semibold text-[#4a5d23]">
+            <div className="flex-1 overflow-y-auto px-6 py-6">
+              <div className="mb-5 rounded-3xl border border-[#e3e7ee] bg-white p-5 text-sm text-[#566376]">
+                <p className="font-heading text-sm font-bold text-[#14274e]">
                   {SUPPORT_GUIDE.subtitle}
                 </p>
-                <p className="mt-1.5">{SUPPORT_GUIDE.intro}</p>
+                <p className="mt-1.5 leading-relaxed">{SUPPORT_GUIDE.intro}</p>
               </div>
 
               <div className="space-y-4">
                 {visibleSections.map((section) => (
-                  <article
-                    key={section.id}
-                    className="ei-card overflow-hidden"
-                  >
-                    <div className="h-[4px] w-full bg-[#4a5d23]" />
-                    <div className="p-5">
-                      <span className="inline-block rounded-full bg-[#eef2e6] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#4a5d23]">
-                        {section.category}
-                      </span>
-                      <h3 className="mt-2 font-heading text-base font-bold text-[#1c1f2a]">
-                        {section.title}
-                      </h3>
+                  <article key={section.id} className="ei-card p-5 sm:p-6">
+                    <span className="inline-block rounded-full bg-[#edf3ec] px-3 py-1 font-heading text-[11px] font-bold text-[#56705b]">
+                      {section.category}
+                    </span>
+                    <h3 className="mt-2.5 font-heading text-base font-bold text-[#14274e]">
+                      {section.title}
+                    </h3>
 
-                      <ul className="mt-3 space-y-2.5">
-                        {section.checklist.map((item, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2.5 text-sm text-[#1c1f2a]"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4a5d23]" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
+                    <ul className="mt-3.5 space-y-2.5">
+                      {section.checklist.map((item, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2.5 text-sm text-[#14274e]/90"
+                        >
+                          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#56705b]" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
 
-                      <div className="mt-4 flex items-start gap-2.5 rounded-lg border-l-4 border-[#14274e] bg-[#eaf0f9] p-3 text-xs text-[#14274e]">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#14274e]" />
-                        <div>
-                          <strong className="font-heading text-[#1c1f2a]">
-                            Point de vigilance bon de commande :{' '}
-                          </strong>
-                          {section.vigilancePoint}
-                        </div>
+                    <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#e8a33d]/40 bg-[#fdf4e4] p-3.5 text-xs text-[#14274e]">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#e8a33d]" />
+                      <div>
+                        <strong className="font-heading text-[#14274e]">
+                          Point de vigilance bon de commande :{' '}
+                        </strong>
+                        {section.vigilancePoint}
                       </div>
                     </div>
                   </article>
@@ -153,7 +147,7 @@ export function SupportGuideDrawer() {
             </div>
 
             {/* Pied de tiroir */}
-            <div className="flex items-center justify-between gap-3 border-t border-[#dfe4da] bg-white px-6 py-4">
+            <div className="flex items-center justify-between gap-3 border-t border-[#e3e7ee] bg-white px-6 py-4">
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -165,7 +159,7 @@ export function SupportGuideDrawer() {
               <button
                 type="button"
                 onClick={() => setSupportGuideOpen(false)}
-                className="ei-btn ei-btn--primaire px-5 py-2 text-xs"
+                className="ei-btn ei-btn--primaire px-5 py-2.5 text-xs"
               >
                 Fermer et revenir aux missions
               </button>

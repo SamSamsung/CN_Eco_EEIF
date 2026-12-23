@@ -35,19 +35,19 @@ export function ProofLightboxModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#1c1f2a]/70 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#14274e]/65 backdrop-blur-[3px]"
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
-            className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[14px] bg-white shadow-2xl"
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.22 }}
+            className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3 bg-[#4a5d23] px-5 py-4 text-white">
+            <div className="flex items-center justify-between gap-3 bg-[#14274e] px-6 py-4 text-white">
               <div className="min-w-0">
-                <p className="font-heading text-[10px] font-bold tracking-widest text-[#dce8ff] uppercase">
+                <p className="font-heading text-[10px] font-bold tracking-widest text-[#e8a33d] uppercase">
                   {isVideo ? 'Preuve vidéo' : 'Pièce justificative'}
                 </p>
                 <h2
@@ -60,14 +60,14 @@ export function ProofLightboxModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg p-1.5 text-white/80 hover:bg-white/15 hover:text-white"
+                className="rounded-full bg-white/10 p-2 text-white/85 transition-colors hover:bg-white/20 hover:text-white"
                 aria-label="Fermer l'aperçu"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex flex-1 items-center justify-center overflow-auto bg-[#f6f8f4] p-5">
+            <div className="flex flex-1 items-center justify-center overflow-auto bg-[#f5f6f9] p-6">
               {isVideo ? (
                 playableUrl ? (
                   <video
@@ -75,7 +75,7 @@ export function ProofLightboxModal({
                     poster={proof.thumbnailUrl}
                     controls
                     playsInline
-                    className="max-h-[62vh] w-full rounded-xl border border-[#dfe4da] bg-black shadow-xs"
+                    className="max-h-[62vh] w-full rounded-2xl border border-[#e3e7ee] bg-black shadow-xs"
                   />
                 ) : (
                   <div className="flex flex-col items-center py-6 text-center">
@@ -83,17 +83,17 @@ export function ProofLightboxModal({
                       <img
                         src={proof.thumbnailUrl}
                         alt={proof.name}
-                        className="mb-4 max-h-56 w-auto rounded-xl border border-[#dfe4da] object-contain"
+                        className="mb-4 max-h-56 w-auto rounded-2xl border border-[#e3e7ee] object-contain"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eef2e6] text-[#4a5d23]">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#edf3ec] text-[#56705b]">
                         <Video className="h-8 w-8" />
                       </div>
                     )}
-                    <p className="font-heading text-base font-bold text-[#1c1f2a]">
+                    <p className="font-heading text-base font-bold text-[#14274e]">
                       {proof.name}
                     </p>
-                    <p className="mt-1 max-w-md text-xs text-[#555c53]">
+                    <p className="mt-1 max-w-md text-xs text-[#566376]">
                       Vidéo enregistrée ({formatFileSize(proof.size)}). La
                       lecture directe après rechargement nécessite un stockage
                       cloud (Supabase / Firebase) pour les fichiers dépassant la
@@ -105,24 +105,24 @@ export function ProofLightboxModal({
                 <img
                   src={proof.dataUrl}
                   alt={proof.name}
-                  className="max-h-[62vh] w-auto rounded-xl border border-[#dfe4da] object-contain shadow-xs"
+                  className="max-h-[62vh] w-auto rounded-2xl border border-[#e3e7ee] object-contain shadow-xs"
                 />
               ) : (
                 <div className="flex flex-col items-center py-8 text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eef2e6] text-[#4a5d23]">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#edf3ec] text-[#56705b]">
                     <FileText className="h-8 w-8" />
                   </div>
-                  <p className="mt-4 font-heading text-base font-bold text-[#1c1f2a]">
+                  <p className="mt-4 font-heading text-base font-bold text-[#14274e]">
                     {proof.name}
                   </p>
-                  <p className="mt-1 text-xs text-[#555c53]">
+                  <p className="mt-1 text-xs text-[#566376]">
                     {proof.mimeType || 'Document'} · {formatFileSize(proof.size)}
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-[#dfe4da] bg-white px-5 py-3.5 text-xs text-[#555c53]">
+            <div className="flex items-center justify-between gap-3 border-t border-[#e3e7ee] bg-white px-6 py-4 text-xs text-[#566376]">
               <span>
                 Ajouté le{' '}
                 {new Date(proof.uploadedAt).toLocaleDateString('fr-FR', {
@@ -139,7 +139,7 @@ export function ProofLightboxModal({
                 <a
                   href={playableUrl}
                   download={proof.name}
-                  className="ei-btn ei-btn--primaire px-3.5 py-1.5 text-xs"
+                  className="ei-btn ei-btn--primaire px-4 py-2 text-xs"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Télécharger

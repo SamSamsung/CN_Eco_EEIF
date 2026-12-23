@@ -13,9 +13,8 @@ const SIZE_MAP = {
 } as const
 
 /**
- * Écusson scout brodé « Routard 2026 » aux couleurs Vert Olive (#4A5D23),
- * Bleu Marine (#14274E) et Blanc, attribué à tous les animateurs et CDC
- * d'un camp gagnant labélisé Éco par le QG EEIF.
+ * Écusson scout brodé « Routard 2026 » aux couleurs Bleu nuit (#14274E),
+ * Sauge (#56705B), Sauge clair (#A9C0A6), Ocre feu (#E8A33D) et Blanc.
  */
 export function RoutardBadge({
   year = COMPETITION_SEASON_YEAR,
@@ -31,26 +30,22 @@ export function RoutardBadge({
         viewBox="0 0 120 120"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-full w-full drop-shadow-xs"
+        className="h-full w-full drop-shadow-sm"
       >
-        {/* Bordure extérieure brodée Navy Blue sur fond Vert Olive */}
-        <circle cx="60" cy="60" r="57" fill="#4A5D23" stroke="#14274E" strokeWidth="4.5" />
-        {/* Coutures pointillées style écusson cousu */}
+        <circle cx="60" cy="60" r="57" fill="#14274E" stroke="#E8A33D" strokeWidth="4.5" />
         <circle
           cx="60"
           cy="60"
           r="50"
-          stroke="rgba(255,255,255,0.72)"
+          stroke="#A9C0A6"
           strokeWidth="1.6"
           strokeDasharray="3.5 3"
         />
-
-        {/* Couronne haute : EEIF · CN ECO */}
         <text
           x="60"
           y="25"
           textAnchor="middle"
-          fill="#FFFFFF"
+          fill="#F5F6F9"
           fontFamily="Poppins, sans-serif"
           fontSize="9"
           fontWeight="700"
@@ -58,48 +53,45 @@ export function RoutardBadge({
         >
           EEIF · CN ECO
         </text>
-
-        {/* Montagne scout olive clair + soleil blanc/navy */}
         <path
-          d="M36 66L52 40L64 56L72 45L84 66H36Z"
-          fill="#2D3E16"
+          d="M34 66L51 39L63 55L72 44L86 66H34Z"
+          fill="#56705B"
           stroke="#FFFFFF"
           strokeWidth="2"
           strokeLinejoin="round"
         />
-        <circle cx="77" cy="37" r="6" fill="#14274E" stroke="#FFFFFF" strokeWidth="1.6" />
-        <path d="M52 40L47.5 48L52 46.5L56.5 48L52 40Z" fill="#FFFFFF" />
-
-        {/* Ruban central ROUTARD en Bleu Marine */}
+        <path
+          d="M51 39L46.5 47.5L51 45.8L55.5 47.5L51 39Z"
+          fill="#A9C0A6"
+        />
+        <circle cx="78" cy="36" r="6.5" fill="#E8A33D" />
         <rect
-          x="14"
+          x="13"
           y="63"
-          width="92"
-          height="22"
-          rx="11"
-          fill="#14274E"
+          width="94"
+          height="23"
+          rx="11.5"
+          fill="#E8A33D"
           stroke="#FFFFFF"
           strokeWidth="2"
         />
         <text
           x="60"
-          y="77.5"
+          y="78"
           textAnchor="middle"
-          fill="#FFFFFF"
+          fill="#14274E"
           fontFamily="Poppins, sans-serif"
           fontSize="11.5"
           fontWeight="800"
-          letterSpacing="0.8"
+          letterSpacing="0.7"
         >
           ROUTARD {year}
         </text>
-
-        {/* Mention basse : code du camp ou LABEL ÉCO QG */}
         <text
           x="60"
-          y="101"
+          y="101.5"
           textAnchor="middle"
-          fill="#FFFFFF"
+          fill="#A9C0A6"
           fontFamily="Poppins, sans-serif"
           fontSize="9.5"
           fontWeight="700"

@@ -16,7 +16,7 @@ import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { MODULE_MAP, MODULES } from '../data/missions'
 import type { ModuleId } from '../types'
-import { MissionBadgeArt } from './MissionBadgeArt'
+import { MissionIllustration } from './MissionIllustration'
 import { ModuleIcon } from './ModuleIcon'
 
 export function MissionSelectionPage() {
@@ -80,15 +80,15 @@ export function MissionSelectionPage() {
             type="button"
             id="btn-back-to-hub"
             onClick={returnToHub}
-            className="inline-flex items-center gap-2 rounded-lg bg-white/80 px-3.5 py-2 font-heading text-xs font-semibold text-[#4a5d23] ring-1 ring-[#dfe4da] backdrop-blur-xs transition-colors hover:bg-white"
+            className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 font-heading text-xs font-semibold text-[#14274e] ring-1 ring-[#e3e7ee] backdrop-blur-xs transition-all hover:bg-white hover:ring-[#a9c0a6]"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 text-[#56705b]" />
             Retour aux 6 modules
           </button>
 
           {camp && (
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-2 text-xs text-[#555c53] ring-1 ring-[#dfe4da] backdrop-blur-xs">
-              <strong className="font-heading text-[#4a5d23]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-4 py-2 text-xs text-[#566376] ring-1 ring-[#e3e7ee] backdrop-blur-xs">
+              <strong className="font-heading text-[#14274e]">
                 Camp {camp.code}
               </strong>
               <span>· Sauvegarde partagée</span>
@@ -104,14 +104,14 @@ export function MissionSelectionPage() {
         <button
           type="button"
           onClick={() => setSupportGuideOpen(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#eaf0f9] px-3.5 py-2 font-heading text-xs font-semibold text-[#14274e] ring-1 ring-[#c2d2ea] transition-colors hover:bg-[#dce6f5]"
+          className="inline-flex items-center gap-2 rounded-full bg-[#fdf4e4] px-4 py-2 font-heading text-xs font-bold text-[#14274e] ring-1 ring-[#e8a33d]/45 transition-colors hover:bg-[#e8a33d]"
         >
           <BookOpen className="h-4 w-4 text-[#14274e]" />
           Fiche bons de commande
         </button>
       </div>
 
-      {/* Barre d'onglets des 6 modules */}
+      {/* Barre d'onglets des 6 modules en pilules */}
       <div
         role="tablist"
         aria-label="Modules éco-responsables"
@@ -132,10 +132,10 @@ export function MissionSelectionPage() {
                 setShowCustomForm(false)
                 setFormError(null)
               }}
-              className={`relative flex shrink-0 items-center gap-2 rounded-xl border px-4 py-2.5 font-heading text-sm font-semibold transition-all ${
+              className={`relative flex shrink-0 items-center gap-2 rounded-full border px-4 py-2.5 font-heading text-xs font-semibold transition-all sm:text-sm ${
                 isActive
                   ? 'border-transparent text-white shadow-sm'
-                  : 'border-[#dfe4da] bg-white/85 text-[#1c1f2a] hover:bg-white'
+                  : 'border-[#e3e7ee] bg-white/90 text-[#14274e] hover:border-[#a9c0a6] hover:bg-white'
               }`}
               style={
                 isActive ? { backgroundColor: mod.primaryHex } : undefined
@@ -146,10 +146,10 @@ export function MissionSelectionPage() {
               <span
                 className={`rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                   isActive
-                    ? 'bg-white/20 text-white'
+                    ? 'bg-white/22 text-white'
                     : count > 0
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : 'bg-[#ecefe8] text-[#555c53]'
+                      ? 'bg-[#edf3ec] text-[#56705b]'
+                      : 'bg-[#f5f6f9] text-[#566376]'
                 }`}
               >
                 {count}
@@ -169,15 +169,11 @@ export function MissionSelectionPage() {
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
           {/* En-tête thématique du module */}
-          <div className="ei-card mb-6 overflow-hidden bg-white/92 backdrop-blur-xs">
-            <div
-              className="h-[5px] w-full"
-              style={{ backgroundColor: currentTheme.primaryHex }}
-            />
-            <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="ei-card mb-7 overflow-hidden bg-white/95 backdrop-blur-xs">
+            <div className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
               <div className="flex items-start gap-4">
                 <div
-                  className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
                   style={{
                     backgroundColor: currentTheme.softBgHex,
                     color: currentTheme.primaryHex,
@@ -185,27 +181,28 @@ export function MissionSelectionPage() {
                 >
                   <ModuleIcon
                     name={currentTheme.iconName}
-                    className="h-6 w-6"
+                    className="h-7 w-7"
                   />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="font-heading text-2xl font-bold text-[#1c1f2a]">
+                    <h1 className="font-heading text-2xl font-bold text-[#14274e]">
                       Module {currentTheme.label}
                     </h1>
                     {validation.countsByModule[currentModuleId] >= 1 ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-heading text-xs font-bold text-emerald-800">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                        Minimum respecté ({validation.countsByModule[currentModuleId]})
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#edf3ec] px-3 py-1 font-heading text-xs font-bold text-[#56705b]">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Minimum respecté (
+                        {validation.countsByModule[currentModuleId]})
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#eaf0f9] px-2.5 py-0.5 font-heading text-xs font-bold text-[#14274e]">
-                        <AlertCircle className="h-3.5 w-3.5 text-[#14274e]" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf4e4] px-3 py-1 font-heading text-xs font-bold text-[#14274e]">
+                        <AlertCircle className="h-3.5 w-3.5 text-[#e8a33d]" />
                         Sélectionnez au moins 1 mission ici
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 text-sm text-[#555c53]">
+                  <p className="mt-1 text-sm text-[#566376]">
                     {currentTheme.subtitle}
                   </p>
                 </div>
@@ -218,7 +215,7 @@ export function MissionSelectionPage() {
                   setShowCustomForm((prev) => !prev)
                   setFormError(null)
                 }}
-                className="ei-btn ei-btn--secondaire shrink-0 px-4 py-2.5 text-xs"
+                className="ei-btn ei-btn--secondaire shrink-0 px-5 py-2.5 text-xs"
               >
                 {showCustomForm ? (
                   <>
@@ -227,7 +224,7 @@ export function MissionSelectionPage() {
                   </>
                 ) : (
                   <>
-                    <Plus className="h-4 w-4" />
+                    <Plus className="h-4 w-4 text-[#56705b]" />
                     Ajouter une mission personnalisée
                   </>
                 )}
@@ -242,21 +239,22 @@ export function MissionSelectionPage() {
                   animate={{ height: 'auto', opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.28 }}
-                  className="overflow-hidden border-t border-[#dfe4da] bg-[#f6f8f4]"
+                  className="overflow-hidden border-t border-[#e3e7ee] bg-[#f5f6f9]"
                 >
                   <form
                     onSubmit={handleAddCustom}
-                    className="space-y-4 p-5 sm:p-6"
+                    className="space-y-4 p-6 sm:p-7"
                   >
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-[#14274e]" />
-                      <h2 className="font-heading text-sm font-bold text-[#4a5d23]">
-                        Nouvelle mission personnalisée dans « {currentTheme.label} »
+                      <Sparkles className="h-4 w-4 text-[#e8a33d]" />
+                      <h2 className="font-heading text-sm font-bold text-[#14274e]">
+                        Nouvelle mission personnalisée dans «{' '}
+                        {currentTheme.label} »
                       </h2>
                     </div>
 
                     {formError && (
-                      <p className="rounded-lg border-l-4 border-[#14274e] bg-[#eaf0f9] px-3 py-2 text-xs text-[#14274e]">
+                      <p className="rounded-2xl border border-[#e8a33d]/50 bg-[#fdf4e4] px-4 py-2.5 text-xs font-medium text-[#14274e]">
                         {formError}
                       </p>
                     )}
@@ -265,7 +263,7 @@ export function MissionSelectionPage() {
                       <div>
                         <label
                           htmlFor="custom-mission-title"
-                          className="block font-heading text-xs font-semibold text-[#1c1f2a]"
+                          className="block font-heading text-xs font-semibold text-[#14274e]"
                         >
                           Titre de la mission
                         </label>
@@ -277,13 +275,13 @@ export function MissionSelectionPage() {
                           placeholder="Ex. Récupération de palettes auprès de la ferme locale"
                           value={customTitle}
                           onChange={(e) => setCustomTitle(e.target.value)}
-                          className="mt-1.5 w-full rounded-[8px] border border-[#727c69]/60 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#4a5d23] focus:ring-2 focus:ring-[#4a5d23]/15"
+                          className="ei-input mt-1.5 bg-white px-4 py-2.5 text-sm"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="custom-mission-desc"
-                          className="block font-heading text-xs font-semibold text-[#1c1f2a]"
+                          className="block font-heading text-xs font-semibold text-[#14274e]"
                         >
                           Description courte
                         </label>
@@ -295,12 +293,12 @@ export function MissionSelectionPage() {
                           placeholder="Ex. Contacter la ferme voisine 2 semaines avant le camp pour récupérer des palettes non traitées."
                           value={customDesc}
                           onChange={(e) => setCustomDesc(e.target.value)}
-                          className="mt-1.5 w-full rounded-[8px] border border-[#727c69]/60 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#4a5d23] focus:ring-2 focus:ring-[#4a5d23]/15"
+                          className="ei-input mt-1.5 bg-white px-4 py-2.5 text-sm"
                         />
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-end gap-2">
+                    <div className="flex flex-wrap items-center justify-end gap-2.5">
                       <button
                         type="button"
                         onClick={() => setShowCustomForm(false)}
@@ -311,7 +309,7 @@ export function MissionSelectionPage() {
                       <button
                         type="submit"
                         id="btn-submit-custom-mission"
-                        className="ei-btn ei-btn--accent px-4 py-2 text-xs"
+                        className="ei-btn ei-btn--accent px-5 py-2.5 text-xs"
                       >
                         <Plus className="h-4 w-4" />
                         Ajouter cette mission
@@ -323,8 +321,8 @@ export function MissionSelectionPage() {
             </AnimatePresence>
           </div>
 
-          {/* Liste des missions du module */}
-          <div className="grid gap-4 md:grid-cols-2">
+          {/* Grille 2 colonnes de grandes cartes illustrées */}
+          <div className="grid gap-6 md:grid-cols-2">
             {missions.map((mission) => {
               const isSelected = selectedIds.includes(mission.id)
               const atLimitAndUnselected =
@@ -336,8 +334,8 @@ export function MissionSelectionPage() {
                 <motion.div
                   key={mission.id}
                   layout
-                  whileHover={{ y: -2 }}
-                  transition={{ duration: 0.18 }}
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.2 }}
                   onClick={() => toggleMission(mission.id)}
                   role="checkbox"
                   aria-checked={isSelected}
@@ -349,49 +347,47 @@ export function MissionSelectionPage() {
                       toggleMission(mission.id)
                     }
                   }}
-                  className={`relative flex cursor-pointer flex-col justify-between rounded-[14px] border p-5 transition-all select-none ${
+                  className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border bg-white transition-all select-none ${
                     isSelected
-                      ? 'bg-white shadow-sm'
+                      ? 'shadow-[0_18px_40px_-16px_rgba(20,39,78,0.2)]'
                       : atLimitAndUnselected
-                        ? 'border-[#dfe4da] bg-white/65 opacity-75 hover:opacity-95'
-                        : 'border-[#dfe4da] bg-white/92 hover:border-[#4a5d23]/45 hover:bg-white'
+                        ? 'border-[#e3e7ee] opacity-72 hover:opacity-95'
+                        : 'border-[#14274e]/8 shadow-[0_12px_32px_-16px_rgba(20,39,78,0.1)] hover:border-[#a9c0a6] hover:shadow-[0_18px_40px_-16px_rgba(20,39,78,0.16)]'
                   }`}
                   style={
                     isSelected
                       ? {
                           borderColor: currentTheme.primaryHex,
-                          boxShadow: `0 0 0 2px ${currentTheme.primaryHex}24`,
+                          boxShadow: `0 0 0 2.5px ${currentTheme.primaryHex}30, 0 18px 40px -16px rgba(20, 39, 78, 0.22)`,
                         }
                       : undefined
                   }
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <MissionBadgeArt
-                          missionId={mission.id}
-                          moduleId={mission.moduleId}
-                          isCustom={mission.isCustom}
-                          size="lg"
-                        />
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                          <h3 className="font-heading text-base font-bold text-[#1c1f2a]">
-                            {mission.title}
-                          </h3>
-                          {mission.isCustom && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#eaf0f9] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
-                              <Sparkles className="h-3 w-3 text-[#14274e]" />
-                              Personnalisée
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                    {/* Grande scène illustrée en tête de carte */}
+                    <div className="relative p-3 pb-0">
+                      <MissionIllustration
+                        missionId={mission.id}
+                        moduleId={mission.moduleId}
+                        isCustom={mission.isCustom}
+                        variant="card"
+                        className="transition-transform duration-300 group-hover:scale-[1.01]"
+                      />
 
+                      {/* Pastille mission personnalisée en haut à gauche */}
+                      {mission.isCustom && (
+                        <span className="absolute top-6 left-6 inline-flex items-center gap-1 rounded-full bg-[#e8a33d] px-3 py-1 font-heading text-[10px] font-extrabold text-[#14274e] shadow-sm">
+                          <Sparkles className="h-3 w-3" />
+                          Personnalisée
+                        </span>
+                      )}
+
+                      {/* Coche de sélection ronde flottante en haut à droite */}
                       <div
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+                        className={`absolute top-6 right-6 flex h-9 w-9 items-center justify-center rounded-full border-2 shadow-sm transition-all ${
                           isSelected
-                            ? 'border-transparent text-white'
-                            : 'border-[#727c69]/55 bg-white text-transparent'
+                            ? 'scale-105 border-white text-white'
+                            : 'border-white/90 bg-white/85 text-transparent backdrop-blur-xs group-hover:border-[#56705b]'
                         }`}
                         style={
                           isSelected
@@ -399,29 +395,42 @@ export function MissionSelectionPage() {
                             : undefined
                         }
                       >
-                        <Check className="h-4 w-4" strokeWidth={3} />
+                        <Check className="h-4.5 w-4.5" strokeWidth={3} />
                       </div>
                     </div>
 
-                    <p className="mt-2.5 text-sm leading-relaxed text-[#555c53]">
-                      {mission.description}
-                    </p>
+                    {/* Corps texte généreux */}
+                    <div className="px-6 pt-5 pb-4">
+                      <h3 className="font-heading text-lg font-bold leading-snug text-[#14274e]">
+                        {mission.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-[#566376]">
+                        {mission.description}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[#dfe4da]/75 pt-3 text-xs">
+                  {/* Pied de carte arrondi */}
+                  <div className="mx-6 mb-5 flex items-center justify-between border-t border-[#e3e7ee]/80 pt-3.5 text-xs">
                     <span
-                      className="font-heading font-semibold"
-                      style={{
-                        color: isSelected
-                          ? currentTheme.primaryHex
-                          : '#555c53',
-                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-heading font-semibold transition-colors ${
+                        isSelected
+                          ? 'bg-[#edf3ec] text-[#56705b]'
+                          : atLimitAndUnselected
+                            ? 'bg-[#f5f6f9] text-[#566376]'
+                            : 'bg-[#f5f6f9] text-[#14274e] group-hover:bg-[#14274e] group-hover:text-white'
+                      }`}
                     >
-                      {isSelected
-                        ? 'Mission sélectionnée'
-                        : atLimitAndUnselected
-                          ? 'Quota de 10 atteint'
-                          : 'Cliquer pour sélectionner'}
+                      {isSelected ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Mission sélectionnée
+                        </>
+                      ) : atLimitAndUnselected ? (
+                        'Quota de 10 atteint'
+                      ) : (
+                        'Sélectionner cette mission'
+                      )}
                     </span>
 
                     {mission.isCustom && (
@@ -431,7 +440,7 @@ export function MissionSelectionPage() {
                           e.stopPropagation()
                           deleteCustomMission(mission.id)
                         }}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-heading text-[11px] font-semibold text-red-700 hover:bg-red-50"
+                        className="inline-flex items-center gap-1 rounded-full px-3 py-1 font-heading text-[11px] font-semibold text-red-700 transition-colors hover:bg-red-50"
                         aria-label={`Supprimer ${mission.title}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -447,16 +456,18 @@ export function MissionSelectionPage() {
       </AnimatePresence>
 
       {/* Pied de page récapitulatif & bouton de validation finale */}
-      <section className="ei-card mt-8 overflow-hidden bg-white/95">
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="ei-card mt-9 bg-white/95 p-6 sm:p-7">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-heading text-base font-bold text-[#4a5d23]">
+            <h2 className="font-heading text-base font-bold text-[#14274e]">
               Validation du compte rendu « Avant le camp »
             </h2>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
+            <div className="mt-2.5 flex flex-wrap gap-2.5 text-xs">
               <span
-                className={`inline-flex items-center gap-1.5 font-semibold ${
-                  validation.isExactTotal ? 'text-emerald-700' : 'text-[#555c53]'
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${
+                  validation.isExactTotal
+                    ? 'bg-[#edf3ec] text-[#56705b]'
+                    : 'bg-[#f5f6f9] text-[#566376]'
                 }`}
               >
                 <CheckCircle2 className="h-4 w-4" />
@@ -465,10 +476,10 @@ export function MissionSelectionPage() {
                 {APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS})
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-semibold ${
                   validation.allModulesSatisfied
-                    ? 'text-emerald-700'
-                    : 'text-[#14274e]'
+                    ? 'bg-[#edf3ec] text-[#56705b]'
+                    : 'bg-[#fdf4e4] text-[#14274e]'
                 }`}
               >
                 <CheckCircle2 className="h-4 w-4" />

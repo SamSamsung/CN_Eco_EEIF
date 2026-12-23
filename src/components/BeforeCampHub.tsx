@@ -37,52 +37,52 @@ export function BeforeCampHub() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="mb-7"
+        className="mb-8"
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-heading text-xs font-bold tracking-widest text-[#1c3566] uppercase">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="rounded-full bg-[#edf3ec] px-3.5 py-1 font-heading text-xs font-bold tracking-wider text-[#56705b] uppercase">
             Phase 1 · Avant le camp
           </span>
           {camp && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4a5d23] px-3 py-0.5 font-heading text-xs font-bold text-white">
-              <Tent className="h-3.5 w-3.5 text-[#dce8ff]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#14274e] px-3.5 py-1 font-heading text-xs font-bold text-white">
+              <Tent className="h-3.5 w-3.5 text-[#e8a33d]" />
               Camp {camp.code} · {branchLabel}
             </span>
           )}
         </div>
 
-        <h1 className="mt-2 font-heading text-2xl font-bold text-[#4a5d23] sm:text-3xl">
+        <h1 className="mt-3 font-heading text-2xl font-bold text-[#14274e] sm:text-3xl">
           Bonjour {user?.prenom}, préparons le camp {camp?.code} en équipe
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#555c53] sm:text-base">
+        <p className="mt-2 max-w-3xl text-sm text-[#566376] sm:text-base">
           Choisissez{' '}
-          <strong className="text-[#1c1f2a]">
+          <strong className="text-[#14274e]">
             exactement {APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS} missions
           </strong>{' '}
           réparties sur les 6 thématiques ci-dessous, avec{' '}
-          <strong className="text-[#1c1f2a]">
+          <strong className="text-[#14274e]">
             au minimum 1 mission dans chaque module
           </strong>
           . Toutes vos modifications sont sauvegardées en temps réel pour tous
           les animateurs du camp{' '}
-          <strong className="text-[#4a5d23]">{camp?.code}</strong>.
+          <strong className="text-[#56705b]">{camp?.code}</strong>.
         </p>
 
         {/* Bandeau équipe collaborative du camp + accès Classement */}
         {camp && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfe4da] bg-white px-4 py-3 text-xs">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[22px] border border-[#14274e]/8 bg-white px-5 py-3.5 text-xs shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 font-heading font-bold text-[#4a5d23]">
-                <Users className="h-4 w-4 text-[#14274e]" />
+              <span className="inline-flex items-center gap-1.5 font-heading font-bold text-[#14274e]">
+                <Users className="h-4 w-4 text-[#56705b]" />
                 Équipe {camp.code} ({campMembers.length}) :
               </span>
               {campMembers.map((member) => (
                 <span
                   key={member.id}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#ecefe8] px-2.5 py-0.5 font-medium text-[#1c1f2a]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f6f9] px-3 py-1 font-medium text-[#14274e]"
                 >
                   {member.prenom} {member.nom}
-                  <span className="font-heading text-[10px] font-bold text-[#4a5d23]">
+                  <span className="rounded-full bg-[#edf3ec] px-1.5 py-0.5 font-heading text-[10px] font-bold text-[#56705b]">
                     {member.role_scout === 'CDC' ? 'CDC' : 'Anim'}
                   </span>
                 </span>
@@ -91,9 +91,9 @@ export function BeforeCampHub() {
 
             <div className="flex flex-wrap items-center gap-3">
               {report?.lastEditedBy && (
-                <span className="text-[#555c53]">
+                <span className="text-[#566376]">
                   Dernière modif. par{' '}
-                  <strong className="text-[#1c1f2a]">
+                  <strong className="text-[#14274e]">
                     {report.lastEditedBy.fullName}
                   </strong>
                 </span>
@@ -101,9 +101,9 @@ export function BeforeCampHub() {
               <button
                 type="button"
                 onClick={openLeaderboard}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf0f9] px-3 py-1 font-heading text-xs font-bold text-[#14274e] ring-1 ring-[#c2d2ea] transition-colors hover:bg-[#dce6f5]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#fdf4e4] px-3.5 py-1.5 font-heading text-xs font-bold text-[#14274e] ring-1 ring-[#e8a33d]/45 transition-colors hover:bg-[#e8a33d]"
               >
-                <Trophy className="h-3.5 w-3.5 text-[#14274e]" />
+                <Trophy className="h-3.5 w-3.5 text-[#e8a33d]" />
                 Classement {camp.branch}
               </button>
             </div>
@@ -117,24 +117,26 @@ export function BeforeCampHub() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.05 }}
         aria-label="Document de support pédagogique"
-        className="mb-10 overflow-hidden rounded-[14px] border border-[#c2d2ea] border-l-4 border-l-[#14274e] bg-[#eaf0f9] p-5 sm:p-6"
+        className="mb-10 rounded-[28px] border border-[#e8a33d]/40 bg-[#fdf4e4] p-6 shadow-[0_12px_30px_-18px_rgba(232,163,61,0.45)] sm:p-7"
       >
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#14274e] text-white">
+            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-[#e8a33d] text-[#14274e] shadow-xs">
               <BookOpen className="h-6 w-6" />
             </div>
             <div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#14274e]">
-                <ClipboardList className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-0.5 font-heading text-[11px] font-bold text-[#14274e]">
+                <ClipboardList className="h-3 w-3 text-[#56705b]" />
                 Document de support pédagogique
               </span>
-              <h2 className="mt-1 font-heading text-base font-bold text-[#1c1f2a] sm:text-lg">
-                Fiche-guide : tout ce qu’il faut regarder sur vos bons de commande
+              <h2 className="mt-1.5 font-heading text-base font-bold text-[#14274e] sm:text-lg">
+                Fiche-guide : tout ce qu’il faut regarder sur vos bons de
+                commande
               </h2>
-              <p className="mt-1 text-sm text-[#14274e]">
-                Bois local, gaz consigné, savons biodégradables, circuits courts,
-                zéro jetable et gestion du tri — vérifiez chaque poste avant vos achats.
+              <p className="mt-1 text-sm text-[#14274e]/80">
+                Bois local, gaz consigné, savons biodégradables, circuits
+                courts, zéro jetable et gestion du tri — vérifiez chaque poste
+                avant vos achats.
               </p>
             </div>
           </div>
@@ -143,10 +145,10 @@ export function BeforeCampHub() {
             type="button"
             id="btn-open-support-guide"
             onClick={() => setSupportGuideOpen(true)}
-            className="ei-btn ei-btn--accent shrink-0 px-5 py-2.5 text-sm"
+            className="ei-btn ei-btn--primaire shrink-0 px-5 py-3 text-sm"
           >
             Consulter la fiche-guide
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 text-[#e8a33d]" />
           </button>
         </div>
       </motion.section>
@@ -154,11 +156,14 @@ export function BeforeCampHub() {
       {/* Grille interactive des 6 modules */}
       <section aria-labelledby="hub-modules-heading">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <h2 id="hub-modules-heading" className="ei-section-title text-xl sm:text-2xl">
+          <h2
+            id="hub-modules-heading"
+            className="ei-section-title text-xl sm:text-2xl"
+          >
             Les 6 modules éco-responsables
           </h2>
-          <p className="text-xs font-medium text-[#555c53]">
-            Cliquez sur un module pour explorer et sélectionner vos missions
+          <p className="text-xs font-medium text-[#566376]">
+            Cliquez sur un module pour découvrir les missions illustrées
           </p>
         </div>
 
@@ -178,64 +183,56 @@ export function BeforeCampHub() {
                 type="button"
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.06 + index * 0.04 }}
-                whileHover={{ y: -3 }}
+                transition={{ duration: 0.35, delay: 0.05 + index * 0.04 }}
+                whileHover={{ y: -4 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={() => openModuleSelection(mod.id)}
-                className="ei-card group relative flex flex-col overflow-hidden text-left transition-colors hover:border-[#4a5d23]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a5d23]"
+                className="ei-card group relative flex flex-col p-6 text-left transition-all hover:border-[#a9c0a6] hover:shadow-[0_18px_40px_-16px_rgba(20,39,78,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#56705b]"
               >
-                {/* Bande supérieure colorée style eeif.org */}
-                <div
-                  className="h-[5px] w-full"
-                  style={{ backgroundColor: mod.primaryHex }}
-                />
+                <div className="flex items-start justify-between gap-3">
+                  <div
+                    className="flex h-13 w-13 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-105"
+                    style={{
+                      backgroundColor: mod.softBgHex,
+                      color: mod.primaryHex,
+                    }}
+                  >
+                    <ModuleIcon name={mod.iconName} className="h-6 w-6" />
+                  </div>
 
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-start justify-between gap-3">
-                    <div
-                      className="flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105"
-                      style={{
-                        backgroundColor: mod.softBgHex,
-                        color: mod.primaryHex,
-                      }}
-                    >
-                      <ModuleIcon name={mod.iconName} className="h-6 w-6" />
-                    </div>
+                  {satisfied ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#edf3ec] px-3 py-1 font-heading text-xs font-bold text-[#56705b]">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      {count} choisie{count > 1 ? 's' : ''}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full bg-[#f5f6f9] px-3 py-1 font-heading text-xs font-semibold text-[#566376]">
+                      Min. 1 requise
+                    </span>
+                  )}
+                </div>
 
-                    {satisfied ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 font-heading text-xs font-bold text-emerald-800">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                        {count} choisie{count > 1 ? 's' : ''}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center rounded-full bg-[#ecefe8] px-2.5 py-1 font-heading text-xs font-semibold text-[#555c53]">
-                        Min. 1 requise
+                <h3 className="mt-5 font-heading text-lg font-bold text-[#14274e] transition-colors group-hover:text-[#56705b]">
+                  {mod.label}
+                </h3>
+                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-[#566376]">
+                  {mod.subtitle}
+                </p>
+
+                <div className="mt-6 flex items-center justify-between border-t border-[#e3e7ee] pt-4 text-xs">
+                  <span className="flex items-center gap-1.5 text-[#566376]">
+                    <span>{totalAvailable} missions</span>
+                    {customCount > 0 && (
+                      <span className="inline-flex items-center gap-0.5 rounded-full bg-[#fdf4e4] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
+                        <Sparkles className="h-2.5 w-2.5 text-[#e8a33d]" />+
+                        {customCount} perso
                       </span>
                     )}
-                  </div>
-
-                  <h3 className="mt-4 font-heading text-lg font-bold text-[#4a5d23] group-hover:text-[#39481a]">
-                    {mod.label}
-                  </h3>
-                  <p className="mt-1.5 flex-1 text-sm text-[#555c53]">
-                    {mod.subtitle}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-[#dfe4da] pt-4 text-xs">
-                    <span className="flex items-center gap-1.5 text-[#555c53]">
-                      <span>{totalAvailable} missions</span>
-                      {customCount > 0 && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[#eaf0f9] px-2 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
-                          <Sparkles className="h-2.5 w-2.5" />+{customCount}{' '}
-                          perso
-                        </span>
-                      )}
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-heading font-bold text-[#4a5d23] transition-transform group-hover:translate-x-0.5">
-                      Ouvrir
-                      <ArrowRight className="h-3.5 w-3.5 text-[#14274e]" />
-                    </span>
-                  </div>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f5f6f9] px-3 py-1 font-heading font-bold text-[#14274e] transition-all group-hover:bg-[#14274e] group-hover:text-white">
+                    Ouvrir
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </div>
               </motion.button>
             )

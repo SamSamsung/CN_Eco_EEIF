@@ -7,79 +7,76 @@ export function RestrictedAccessPage() {
   const { user, logout } = useApp()
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-2xl items-center justify-center px-4 py-12">
+    <div className="mx-auto flex min-h-[calc(100vh-160px)] max-w-2xl items-center justify-center px-4 py-12">
       <motion.section
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="ei-card w-full overflow-hidden"
+        className="ei-card w-full p-7 sm:p-10"
       >
-        <div className="h-[5px] w-full bg-[#14274e]" />
-        <div className="p-6 sm:p-10">
-          <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eaf0f9] text-[#1c3566]">
-            <ShieldAlert className="h-7 w-7" />
-          </div>
+        <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fdf4e4] text-[#e8a33d]">
+          <ShieldAlert className="h-7 w-7" />
+        </div>
 
-          <p className="font-heading text-xs font-bold tracking-widest text-[#1c3566] uppercase">
-            Accès restreint · Passeport EI · {APP_CONFIG.APP_NAME}
+        <p className="font-heading text-xs font-bold tracking-widest text-[#56705b] uppercase">
+          Accès restreint · Passeport EI · {APP_CONFIG.APP_NAME}
+        </p>
+        <h1 className="mt-1.5 font-heading text-2xl font-bold text-[#14274e] sm:text-3xl">
+          Cet espace est réservé aux équipes de camp et au QG
+        </h1>
+
+        <p className="mt-4 text-base text-[#566376]">
+          Bonjour{' '}
+          <strong className="font-semibold text-[#14274e]">
+            {user?.prenom} {user?.nom}
+          </strong>{' '}
+          ({user?.passeportEiId}). Votre compte Passeport EI est enregistré avec
+          le rôle{' '}
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f6f9] px-3 py-0.5 font-heading text-xs font-bold text-[#14274e]">
+            <Lock className="h-3 w-3 text-[#56705b]" />
+            {user?.role_scout ?? 'AUTRE'}
+          </span>{' '}
+          sans camp rattaché.
+        </p>
+
+        <div className="mt-6 rounded-2xl border border-[#e8a33d]/40 bg-[#fdf4e4] p-5 text-sm text-[#14274e]">
+          <p className="font-heading font-bold text-[#14274e]">
+            Pourquoi cet accès est-il limité ?
           </p>
-          <h1 className="mt-1 font-heading text-2xl font-bold text-[#4a5d23] sm:text-3xl">
-            Cet espace est réservé aux équipes de camp et au QG
-          </h1>
-
-          <p className="mt-4 text-base text-[#555c53]">
-            Bonjour{' '}
-            <strong className="font-semibold text-[#1c1f2a]">
-              {user?.prenom} {user?.nom}
-            </strong>{' '}
-            ({user?.passeportEiId}). Votre compte Passeport EI est enregistré
-            avec le rôle{' '}
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#ecefe8] px-2.5 py-0.5 font-heading text-xs font-bold text-[#1c1f2a]">
-              <Lock className="h-3 w-3 text-[#555c53]" />
-              {user?.role_scout ?? 'AUTRE'}
-            </span>{' '}
-            sans camp rattaché.
+          <p className="mt-1.5 text-[#14274e]/85">
+            L’application <strong>{APP_CONFIG.APP_NAME}</strong> centralise les
+            engagements éco-responsables des camps (<strong>BC</strong> /{' '}
+            <strong>BM</strong>) des {APP_CONFIG.ORGANIZATION_FULL}. Seuls les{' '}
+            <strong>Chefs de Camp (CDC)</strong>, les{' '}
+            <strong>Animateurs reliés à un camp</strong> et les administrateurs
+            du <strong>Centre National (QG)</strong> peuvent y accéder via
+            Passeport EI.
           </p>
+        </div>
 
-          <div className="mt-6 rounded-xl border-l-4 border-[#14274e] bg-[#eaf0f9] p-4 text-sm text-[#14274e]">
-            <p className="font-heading font-semibold text-[#1c1f2a]">
-              Pourquoi cet accès est-il limité ?
-            </p>
-            <p className="mt-1">
-              L’application <strong>{APP_CONFIG.APP_NAME}</strong> centralise
-              les engagements éco-responsables des camps (<strong>BC</strong> /{' '}
-              <strong>BM</strong>) des {APP_CONFIG.ORGANIZATION_FULL}. Seuls les{' '}
-              <strong>Chefs de Camp (CDC)</strong>, les{' '}
-              <strong>Animateurs reliés à un camp</strong> et les
-              administrateurs du <strong>Centre National (QG)</strong> peuvent y
-              accéder via Passeport EI.
-            </p>
-          </div>
+        <p className="mt-5 text-sm text-[#566376]">
+          Si vous encadrez un camp cette saison, reconnectez-vous avec votre
+          compte Passeport EI rattaché à votre camp BC ou BM.
+        </p>
 
-          <p className="mt-5 text-sm text-[#555c53]">
-            Si vous encadrez un camp cette saison, reconnectez-vous avec votre
-            compte Passeport EI rattaché à votre camp BC ou BM.
-          </p>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              id="btn-restricted-logout"
-              onClick={logout}
-              className="ei-btn ei-btn--primaire px-5 py-2.5 text-sm"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Changer de compte Passeport EI
-            </button>
-            <a
-              href={APP_CONFIG.ORGANIZATION_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="ei-btn ei-btn--secondaire px-5 py-2.5 text-sm"
-            >
-              Retourner sur eeif.org
-            </a>
-          </div>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            id="btn-restricted-logout"
+            onClick={logout}
+            className="ei-btn ei-btn--primaire px-6 py-3 text-sm"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Changer de compte Passeport EI
+          </button>
+          <a
+            href={APP_CONFIG.ORGANIZATION_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="ei-btn ei-btn--secondaire px-6 py-3 text-sm"
+          >
+            Retourner sur eeif.org
+          </a>
         </div>
       </motion.section>
     </div>
