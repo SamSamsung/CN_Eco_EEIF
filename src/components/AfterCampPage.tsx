@@ -22,7 +22,7 @@ import {
 import React, { useMemo, useRef, useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
-import { MODULES } from '../data/missions'
+import { getModulesForBranch } from '../data/missions'
 import {
   COMPETITION_SEASON_YEAR,
   calculateOverallProgress,
@@ -687,19 +687,27 @@ export function AfterCampPage() {
     ).length
   }, [report, resolvedMissions])
 
+  const branchModules = useMemo(
+    () => getModulesForBranch(camp?.branch),
+    [camp],
+  )
+
   const groupedByModule = useMemo(() => {
     if (!report) return []
-    return MODULES.map((mod) => ({
-      module: mod,
-      missions: resolvedMissions.filter((m) => {
-        if (m.moduleId !== mod.id) return false
-        if (statusFilter === 'ALL') return true
-        return (
-          getMissionReviewEntry(report, m.id).validationStatus === statusFilter
-        )
-      }),
-    })).filter((group) => group.missions.length > 0)
-  }, [report, resolvedMissions, statusFilter])
+    return branchModules
+      .map((mod) => ({
+        module: mod,
+        missions: resolvedMissions.filter((m) => {
+          if (m.moduleId !== mod.id) return false
+          if (statusFilter === 'ALL') return true
+          return (
+            getMissionReviewEntry(report, m.id).validationStatus ===
+            statusFilter
+          )
+        }),
+      }))
+      .filter((group) => group.missions.length > 0)
+  }, [report, branchModules, resolvedMissions, statusFilter])
 
   if (!report) return null
 
@@ -1051,7 +1059,8 @@ export function AfterCampPage() {
                 Cette action remettra votre compte rendu en statut{' '}
                 <strong className="text-[#14274e]">En cours</strong>, effacera
                 votre sélection actuelle de 10 missions ainsi que vos preuves et
-                jauges d’avancement, et vous renverra au choix des 6 modules.
+                jauges d’avancement, et vous renverra au choix des{' '}
+                {branchModules.length} modules.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">

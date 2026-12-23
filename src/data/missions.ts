@@ -1,4 +1,4 @@
-import type { Mission, ModuleId, ModuleTheme } from '../types'
+import type { CampBranch, Mission, ModuleId, ModuleTheme } from '../types'
 
 /**
  * Définition des 6 modules thématiques et de leurs palettes d'ambiance
@@ -122,6 +122,18 @@ export const MODULE_MAP: Record<ModuleId, ModuleTheme> = MODULES.reduce(
   },
   {} as Record<ModuleId, ModuleTheme>,
 )
+
+/**
+ * Retourne les modules actifs selon la branche du camp :
+ * - BM (Branche Moyenne) & QG : les 6 modules complets.
+ * - BC (Branche Cadette) : 5 modules (sans « Feu / Gaz »).
+ */
+export function getModulesForBranch(branch?: CampBranch): ModuleTheme[] {
+  if (branch === 'BC') {
+    return MODULES.filter((mod) => mod.id !== 'feu_gaz')
+  }
+  return MODULES
+}
 
 /**
  * Catalogue des missions par module.

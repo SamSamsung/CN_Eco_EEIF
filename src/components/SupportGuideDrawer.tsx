@@ -6,13 +6,24 @@ import { useApp } from '../context/appContextDef'
 import { SUPPORT_GUIDE } from '../data/supportGuide'
 
 export function SupportGuideDrawer() {
-  const { supportGuideOpen, setSupportGuideOpen } = useApp()
+  const { camp, supportGuideOpen, setSupportGuideOpen } = useApp()
   const [selectedSectionId, setSelectedSectionId] = useState<string>('all')
 
+  const availableSections =
+    camp?.branch === 'BC'
+      ? SUPPORT_GUIDE.sections.filter((s) => s.id !== 'feu_gaz')
+      : SUPPORT_GUIDE.sections
+
+  const effectiveSelectedId =
+    selectedSectionId !== 'all' &&
+    !availableSections.some((s) => s.id === selectedSectionId)
+      ? 'all'
+      : selectedSectionId
+
   const visibleSections =
-    selectedSectionId === 'all'
-      ? SUPPORT_GUIDE.sections
-      : SUPPORT_GUIDE.sections.filter((s) => s.id === selectedSectionId)
+    effectiveSelectedId === 'all'
+      ? availableSections
+      : availableSections.filter((s) => s.id === effectiveSelectedId)
 
   return (
     <AnimatePresence>
@@ -77,20 +88,20 @@ export function SupportGuideDrawer() {
                   type="button"
                   onClick={() => setSelectedSectionId('all')}
                   className={`rounded-full px-3.5 py-1.5 font-heading text-xs font-semibold transition-all ${
-                    selectedSectionId === 'all'
+                    effectiveSelectedId === 'all'
                       ? 'bg-[#14274e] text-white shadow-xs'
                       : 'bg-[#f5f6f9] text-[#566376] hover:bg-[#edf3ec] hover:text-[#14274e]'
                   }`}
                 >
-                  Tout voir (6)
+                  Tout voir ({availableSections.length})
                 </button>
-                {SUPPORT_GUIDE.sections.map((section) => (
+                {availableSections.map((section) => (
                   <button
                     key={section.id}
                     type="button"
                     onClick={() => setSelectedSectionId(section.id)}
                     className={`rounded-full px-3.5 py-1.5 font-heading text-xs font-semibold transition-all ${
-                      selectedSectionId === section.id
+                      effectiveSelectedId === section.id
                         ? 'bg-[#56705b] text-white shadow-xs'
                         : 'bg-[#f5f6f9] text-[#566376] hover:bg-[#edf3ec] hover:text-[#14274e]'
                     }`}

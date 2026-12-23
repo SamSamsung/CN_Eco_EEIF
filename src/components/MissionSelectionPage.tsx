@@ -14,7 +14,7 @@ import {
 import React, { useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
-import { MODULE_MAP, MODULES } from '../data/missions'
+import { MODULE_MAP, getModulesForBranch } from '../data/missions'
 import type { ModuleId } from '../types'
 import { MissionIllustration } from './MissionIllustration'
 import { ModuleIcon } from './ModuleIcon'
@@ -35,7 +35,11 @@ export function MissionSelectionPage() {
     setSupportGuideOpen,
   } = useApp()
 
-  const currentModuleId: ModuleId = activeModuleId ?? 'bois'
+  const branchModules = getModulesForBranch(camp?.branch)
+  const currentModuleId: ModuleId =
+    !activeModuleId || (camp?.branch === 'BC' && activeModuleId === 'feu_gaz')
+      ? 'bois'
+      : activeModuleId
   const currentTheme = MODULE_MAP[currentModuleId]
   const missions = getMissionsForModule(currentModuleId)
   const selectedIds = report?.selectedMissionIds ?? []
@@ -83,7 +87,7 @@ export function MissionSelectionPage() {
             className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 font-heading text-xs font-semibold text-[#14274e] ring-1 ring-[#e3e7ee] backdrop-blur-xs transition-all hover:bg-white hover:ring-[#a9c0a6]"
           >
             <ArrowLeft className="h-4 w-4 text-[#56705b]" />
-            Retour aux 6 modules
+            Retour aux {branchModules.length} modules
           </button>
 
           {camp && (
@@ -111,13 +115,13 @@ export function MissionSelectionPage() {
         </button>
       </div>
 
-      {/* Barre d'onglets des 6 modules en pilules */}
+      {/* Barre d'onglets des modules de la branche en pilules */}
       <div
         role="tablist"
         aria-label="Modules éco-responsables"
         className="mb-6 flex gap-2 overflow-x-auto pb-2"
       >
-        {MODULES.map((mod) => {
+        {branchModules.map((mod) => {
           const isActive = mod.id === currentModuleId
           const count = validation.countsByModule[mod.id]
           return (
@@ -484,7 +488,7 @@ export function MissionSelectionPage() {
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {validation.allModulesSatisfied
-                  ? 'Minimum 1 mission respecté dans les 6 modules'
+                  ? `Minimum 1 mission respecté dans les ${branchModules.length} modules`
                   : `Manque min. 1 mission dans : ${missingModuleLabels.join(', ')}`}
               </span>
             </div>

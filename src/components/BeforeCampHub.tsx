@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
-import { MODULES } from '../data/missions'
+import { getModulesForBranch } from '../data/missions'
 import { ModuleIcon } from './ModuleIcon'
 
 export function BeforeCampHub() {
@@ -27,8 +27,9 @@ export function BeforeCampHub() {
     setSupportGuideOpen,
   } = useApp()
 
-  const branchLabel =
-    camp?.branch === 'BC' ? 'Branche Cadette' : 'Branche Moyenne'
+  const branchModules = getModulesForBranch(camp?.branch)
+  const isBc = camp?.branch === 'BC'
+  const branchLabel = isBc ? 'Branche Cadette' : 'Branche Moyenne'
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
@@ -59,7 +60,7 @@ export function BeforeCampHub() {
           <strong className="text-[#14274e]">
             exactement {APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS} missions
           </strong>{' '}
-          réparties sur les 6 thématiques ci-dessous, avec{' '}
+          réparties sur les {branchModules.length} thématiques ci-dessous, avec{' '}
           <strong className="text-[#14274e]">
             au minimum 1 mission dans chaque module
           </strong>
@@ -134,9 +135,9 @@ export function BeforeCampHub() {
                 commande
               </h2>
               <p className="mt-1 text-sm text-[#14274e]/80">
-                Bois local, gaz consigné, savons biodégradables, circuits
-                courts, zéro jetable et gestion du tri — vérifiez chaque poste
-                avant vos achats.
+                {isBc
+                  ? 'Bois local, savons biodégradables, circuits courts, zéro jetable et gestion du tri — vérifiez chaque poste avant vos achats.'
+                  : 'Bois local, gaz consigné, savons biodégradables, circuits courts, zéro jetable et gestion du tri — vérifiez chaque poste avant vos achats.'}
               </p>
             </div>
           </div>
@@ -153,14 +154,14 @@ export function BeforeCampHub() {
         </div>
       </motion.section>
 
-      {/* Grille interactive des 6 modules */}
+      {/* Grille interactive des modules de la branche */}
       <section aria-labelledby="hub-modules-heading">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <h2
             id="hub-modules-heading"
             className="ei-section-title text-xl sm:text-2xl"
           >
-            Les 6 modules éco-responsables
+            Les {branchModules.length} modules éco-responsables
           </h2>
           <p className="text-xs font-medium text-[#566376]">
             Cliquez sur un module pour découvrir les missions illustrées
@@ -168,7 +169,7 @@ export function BeforeCampHub() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {MODULES.map((mod, index) => {
+          {branchModules.map((mod, index) => {
             const count = validation.countsByModule[mod.id]
             const totalAvailable = getMissionsForModule(mod.id).length
             const customCount = getMissionsForModule(mod.id).filter(

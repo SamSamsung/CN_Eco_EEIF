@@ -366,21 +366,21 @@ const BC1_SEED_REVIEWS: MissionReviewsMap = {
     submittedByName: 'Noam Lévy',
     submittedAt: '2026-07-18T11:20:00.000Z',
   },
-  'feu-couvercles-cuisson': {
+  'alim-gouters-maison': {
     validatedPercent: 100,
     proposedPercent: 100,
     validationStatus: 'VALIDEE',
     proofs: [
       makeDemoProof(
-        'seed-proof-gaz',
-        'cuisine-couvercles.jpg',
-        'Cuisson économe en gaz',
-        'Toutes les marmites équipées de couvercles sur les réchauds',
-        '#C65122',
+        'seed-proof-gouters',
+        'gouters-maison-equipe.jpg',
+        'Goûters maison sans emballages',
+        'Pain frais, chocolat en tablette et fruits de saison pour les goûters',
+        '#56705b',
         '2026-07-13T12:40:00.000Z',
       ),
     ],
-    cdcNote: 'Couvercles systématiques sur chaque marmite dès J1.',
+    cdcNote: 'Zéro biscuit individuel sur tout le camp, goûters préparés avec les enfants.',
     submittedByName: 'Maya Azoulay',
     qgFeedback: 'Parfait, conforme aux consignes.',
     submittedAt: '2026-07-13T12:40:00.000Z',
@@ -537,7 +537,7 @@ const BM3_SCORES: Record<string, number> = {
 const BC2_SCORES: Record<string, number> = {
   'bois-local': 70,
   'bois-auto-recyclage': 60,
-  'feu-bois-mort-ramassage': 80,
+  'alim-gouters-maison': 80,
   'eau-gourdes-zero-bouteille': 90,
   'alim-circuits-courts-saison': 50,
   'alim-pesee-antigaspi': 40,
@@ -549,8 +549,8 @@ const BC2_SCORES: Record<string, number> = {
 
 const BC3_SCORES: Record<string, number> = {
   'bois-eco-visu': 50,
-  'feu-mutualisation-bouteilles': 40,
-  'feu-foyers-centralises': 60,
+  'bois-local': 40,
+  'eau-gourdes-zero-bouteille': 60,
   'eau-recuperation-eaux-grises': 30,
   'eau-savons-biodegradables': 70,
   'alim-repas-vegetariens': 50,
@@ -629,7 +629,7 @@ const SEED_REPORTS: Record<string, CampReport> = {
       'bois-eco-visu',
       'bois-methodes-construction',
       'bois-nique-veillee-finale',
-      'feu-couvercles-cuisson',
+      'alim-gouters-maison',
       'eau-savons-biodegradables',
       'eau-vaisselle-trois-bacs',
       'alim-repas-vegetariens',
@@ -742,6 +742,7 @@ function ensureSeeded(): void {
     writeJson(STORAGE_KEYS.REPORTS, SEED_REPORTS)
     window.localStorage.setItem(STORAGE_KEYS.SEEDED, 'true')
     window.localStorage.setItem('cn_eco_eeif_bm_winner_v1', 'true')
+    window.localStorage.setItem('cn_eco_eeif_bc_no_feu_gaz_v1', 'true')
     return
   }
 
@@ -765,6 +766,76 @@ function ensureSeeded(): void {
       writeJson(STORAGE_KEYS.REPORTS, reports)
     }
     window.localStorage.setItem('cn_eco_eeif_bm_winner_v1', 'true')
+  }
+
+  // Migration douce : retire les missions « Feu / Gaz » des camps BC existants
+  // (les camps BC disposent désormais de 5 modules sans Feu / Gaz).
+  if (!window.localStorage.getItem('cn_eco_eeif_bc_no_feu_gaz_v1')) {
+    const camps = readJson<Camp[]>(STORAGE_KEYS.CAMPS, SEED_CAMPS)
+    const reports = readJson<Record<string, CampReport>>(
+      STORAGE_KEYS.REPORTS,
+      SEED_REPORTS,
+    )
+    const feuCatalogIds = new Set(
+      CATALOG_MISSIONS.filter((m) => m.moduleId === 'feu_gaz').map((m) => m.id),
+    )
+    let changed = false
+
+    for (const camp of camps) {
+      if (camp.branch !== 'BC') continue
+      const existing = reports[camp.id]
+      if (!existing) continue
+
+      const feuCustomIds = new Set(
+        (existing.customMissions ?? [])
+          .filter((m) => m.moduleId === 'feu_gaz')
+          .map((m) => m.id),
+      )
+      const isFeuId = (id: string) =>
+        feuCatalogIds.has(id) || feuCustomIds.has(id)
+
+      const hasFeu =
+        existing.selectedMissionIds.some(isFeuId) || feuCustomIds.size > 0
+      if (!hasFeu) continue
+
+      const seedReplacement = SEED_REPORTS[camp.id]
+      if (seedReplacement && existing.status === 'VALIDE') {
+        reports[camp.id] = {
+          ...seedReplacement,
+          ecoLabeled: existing.ecoLabeled ?? seedReplacement.ecoLabeled,
+          ecoLabeledAt: existing.ecoLabeledAt ?? seedReplacement.ecoLabeledAt,
+          ecoLabelYear: existing.ecoLabelYear ?? seedReplacement.ecoLabelYear,
+        }
+      } else {
+        const cleanedSelected = existing.selectedMissionIds.filter(
+          (id) => !isFeuId(id),
+        )
+        const cleanedCustom = (existing.customMissions ?? []).filter(
+          (m) => m.moduleId !== 'feu_gaz',
+        )
+        const cleanedProgress: Record<string, number> = {}
+        for (const [k, v] of Object.entries(existing.progress ?? {})) {
+          if (!isFeuId(k)) cleanedProgress[k] = v
+        }
+        const cleanedReviews: MissionReviewsMap = {}
+        for (const [k, v] of Object.entries(existing.missionReviews ?? {})) {
+          if (!isFeuId(k)) cleanedReviews[k] = v
+        }
+        reports[camp.id] = {
+          ...existing,
+          selectedMissionIds: cleanedSelected,
+          customMissions: cleanedCustom,
+          progress: cleanedProgress,
+          missionReviews: cleanedReviews,
+        }
+      }
+      changed = true
+    }
+
+    if (changed) {
+      writeJson(STORAGE_KEYS.REPORTS, reports)
+    }
+    window.localStorage.setItem('cn_eco_eeif_bc_no_feu_gaz_v1', 'true')
   }
 }
 

@@ -2,23 +2,25 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Check, CheckCircle2, Send } from 'lucide-react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
-import { MODULES } from '../data/missions'
+import { getModulesForBranch } from '../data/missions'
 import { ModuleIcon } from './ModuleIcon'
 
 /**
  * Jauge persistante flottante affichée sur toute la phase « Avant le camp ».
  * - Décompte en temps réel de 10 jusqu'à 0 missions restantes.
- * - 6 pastilles visuelles indiquant quels modules respectent la règle du minimum 1 mission.
+ * - Pastilles visuelles indiquant quels modules respectent la règle du minimum 1 mission (5 en BC, 6 en BM).
  * - Bouton de validation strictement désactivé tant que les 2 règles ne sont pas remplies.
  */
 export function GlobalMissionGauge() {
   const {
+    camp,
     validation,
     activeModuleId,
     openModuleSelection,
     submitBeforeCampReport,
   } = useApp()
 
+  const branchModules = getModulesForBranch(camp?.branch)
   const totalRequired = APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS
   const progressPercent = Math.min(
     100,
@@ -97,9 +99,9 @@ export function GlobalMissionGauge() {
             </div>
           </div>
 
-          {/* 6 pastilles modules (règle min 1 par module) */}
+          {/* Pastilles modules (5 en BC, 6 en BM) */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {MODULES.map((mod) => {
+            {branchModules.map((mod) => {
               const count = validation.countsByModule[mod.id]
               const satisfied = count >= APP_CONFIG.RULES.MIN_MISSIONS_PER_MODULE
               const isCurrent = activeModuleId === mod.id

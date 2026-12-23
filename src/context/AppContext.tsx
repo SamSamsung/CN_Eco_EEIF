@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { APP_CONFIG } from '../config'
-import { CATALOG_MISSIONS, MODULES } from '../data/missions'
+import { CATALOG_MISSIONS, getModulesForBranch } from '../data/missions'
 import { dbService, userToEditor } from '../services/db'
 import type {
   Camp,
@@ -240,12 +240,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSupportGuideOpen(false)
   }, [syncUserState])
 
-  const openModuleSelection = useCallback((moduleId: ModuleId) => {
-    setShowLeaderboard(false)
-    setActiveModuleId(moduleId)
-    setActiveCdcView('missions')
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }, [])
+  const openModuleSelection = useCallback(
+    (moduleId: ModuleId) => {
+      const safeModuleId =
+        camp?.branch === 'BC' && moduleId === 'feu_gaz' ? 'bois' : moduleId
+      setShowLeaderboard(false)
+      setActiveModuleId(safeModuleId)
+      setActiveCdcView('missions')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+    [camp],
+  )
 
   const returnToHub = useCallback(() => {
     setShowLeaderboard(false)
@@ -274,39 +279,46 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const getMissionsForModule = useCallback(
     (moduleId: ModuleId): Mission[] => {
+      if (camp?.branch === 'BC' && moduleId === 'feu_gaz') {
+        return []
+      }
       const base = CATALOG_MISSIONS.filter((m) => m.moduleId === moduleId)
       const custom = (report?.customMissions ?? []).filter(
         (m) => m.moduleId === moduleId,
       )
       return [...base, ...custom]
     },
-    [report],
+    [report, camp],
   )
 
   const validation = useMemo<ValidationSummary>(() => {
     const counts = emptyCounts()
+    const allowedModules = getModulesForBranch(camp?.branch)
+    const allowedModuleIds = new Set(allowedModules.map((m) => m.id))
     const selectedIds = report?.selectedMissionIds ?? []
     const allMissionsById = new Map<string, Mission>()
     for (const m of CATALOG_MISSIONS) allMissionsById.set(m.id, m)
     for (const cm of report?.customMissions ?? []) allMissionsById.set(cm.id, cm)
 
+    let validSelectedCount = 0
     for (const id of selectedIds) {
       const mission = allMissionsById.get(id)
-      if (mission) {
+      if (mission && allowedModuleIds.has(mission.moduleId)) {
         counts[mission.moduleId] += 1
+        validSelectedCount += 1
       }
     }
 
-    const totalSelected = selectedIds.length
+    const totalSelected = validSelectedCount
     const remaining = Math.max(
       0,
       APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS - totalSelected,
     )
     const isExactTotal =
       totalSelected === APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS
-    const missingModules = MODULES.map((m) => m.id).filter(
-      (id) => counts[id] < APP_CONFIG.RULES.MIN_MISSIONS_PER_MODULE,
-    )
+    const missingModules = allowedModules
+      .map((m) => m.id)
+      .filter((id) => counts[id] < APP_CONFIG.RULES.MIN_MISSIONS_PER_MODULE)
     const allModulesSatisfied = missingModules.length === 0
     const canSubmit = isExactTotal && allModulesSatisfied
 
@@ -319,11 +331,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       allModulesSatisfied,
       canSubmit,
     }
-  }, [report])
+  }, [report, camp])
 
   const toggleMission = useCallback(
     (missionId: string) => {
       if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return
+      if (camp?.branch === 'BC') {
+        const mission =
+          CATALOG_MISSIONS.find((m) => m.id === missionId) ??
+          report?.customMissions.find((m) => m.id === missionId)
+        if (mission?.moduleId === 'feu_gaz') return
+      }
       const res = dbService.toggleMissionSelection(
         user.campId,
         missionId,
@@ -339,12 +357,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setReport(res.report)
       syncAllCampSnapshots()
     },
-    [user, notify, syncAllCampSnapshots],
+    [user, camp, report, notify, syncAllCampSnapshots],
   )
 
   const addCustomMission = useCallback(
     (input: CustomMissionInput) => {
       if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return
+      if (camp?.branch === 'BC' && input.moduleId === 'feu_gaz') return
       const currentCount = report?.selectedMissionIds.length ?? 0
       const willAutoSelect =
         currentCount < APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS
@@ -383,9 +402,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const submitBeforeCampReport = useCallback(() => {
     if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return false
+    const moduleCount = getModulesForBranch(camp?.branch).length
     if (!validation.canSubmit) {
       notify(
-        'Sélectionnez exactement 10 missions et au moins 1 mission dans chacun des 6 modules avant de valider.',
+        `Sélectionnez exactement 10 missions et au moins 1 mission dans chacun des ${moduleCount} modules avant de valider.`,
         'warning',
       )
       return false
