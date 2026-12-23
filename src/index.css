@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette officielle CN Eco :
+  /* Palette officielle Nevet :
      Bleu nuit (#14274E), Brume & blanc (#F5F6F9 / #FFFFFF),
      Sauge (#56705B), Sauge clair (#A9C0A6), Ocre feu (#E8A33D) */
   --color-bleu-nuit: #14274e;

@@ -57,7 +57,7 @@ export function Header() {
             }
           }}
           className="rounded-2xl p-1 text-left transition-opacity hover:opacity-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#e8a33d] focus-visible:ring-offset-2 focus-visible:ring-offset-[#14274e]"
-          aria-label="Retour à l'accueil CN Eco"
+          aria-label="Retour à l'accueil Nevet"
         >
           <EeifBrandMark />
         </button>

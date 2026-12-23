@@ -1,4 +1,4 @@
-# CN Eco — EEIF (Camps éco-responsables)
+# Nevet — EEIF (Camps éco-responsables)
 
 Application web de préparation et de suivi des engagements éco-responsables pour les camps des **Éclaireuses Éclaireurs Israélites de France (EEIF)**.
 

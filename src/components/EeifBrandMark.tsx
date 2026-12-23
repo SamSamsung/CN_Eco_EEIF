@@ -5,14 +5,15 @@ interface EeifBrandMarkProps {
 }
 
 /**
- * Emblème circulaire CN Eco — EEIF aux couleurs Bleu nuit (#14274E),
+ * Logo officiel Nevet (« pousse » en hébreu) — EEIF :
+ * Petite pousse naissante aux couleurs Bleu nuit (#14274E), Sauge (#56705B),
  * Sauge clair (#A9C0A6), Ocre feu (#E8A33D) et Blanc.
  */
 export function EeifBrandMark({ compact = false }: EeifBrandMarkProps) {
   return (
     <div className="flex items-center gap-3 select-none">
       <div
-        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-[#A9C0A6]/75 bg-[#0D1B38] shadow-xs"
+        className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#A9C0A6]/45 bg-[#0D1B38] shadow-[0_6px_16px_-6px_rgba(0,0,0,0.45)]"
         aria-hidden="true"
       >
         <svg
@@ -21,40 +22,58 @@ export function EeifBrandMark({ compact = false }: EeifBrandMarkProps) {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
-          <circle
-            cx="24"
-            cy="24"
-            r="20.5"
-            stroke="rgba(169,192,166,0.4)"
-            strokeWidth="1.2"
-            strokeDasharray="2.5 2.5"
-          />
+          {/* Halo & soleil Ocre feu */}
+          <circle cx="35" cy="12" r="6" fill="#E8A33D" fillOpacity="0.2" />
+          <circle cx="35" cy="12" r="2.8" fill="#E8A33D" />
+
+          {/* Terre / graine arrondie en Ocre feu */}
           <path
-            d="M16 15.5C16 13.6 17.6 12 19.5 12H23V31H16V15.5Z"
-            fill="#FFFFFF"
+            d="M11.5 37.2C16.2 33.4 31.8 33.4 36.5 37.2"
+            stroke="#E8A33D"
+            strokeWidth="2.8"
+            strokeLinecap="round"
           />
+          <ellipse cx="24" cy="36.4" rx="4.4" ry="2.2" fill="#E8A33D" />
+
+          {/* Tige centrale souple */}
           <path
-            d="M25 12H28.5C30.4 12 32 13.6 32 15.5V31H25V12Z"
-            fill="#FFFFFF"
+            d="M24 35.2C24 29.8 24 26 24 22"
+            stroke="#FFFFFF"
+            strokeWidth="2.6"
+            strokeLinecap="round"
           />
+
+          {/* Jeune feuille gauche en Sauge clair */}
           <path
-            d="M11.5 26.5C11.5 22 13.5 18.8 15.5 17.5C15.1 21 15.6 24.4 16.5 28.5C13.6 29.2 11.5 28.4 11.5 26.5Z"
+            d="M24 28.2C16 28.2 11 23.6 11.7 16.9C18.3 16.4 23.4 20.9 24 28.2Z"
             fill="#A9C0A6"
           />
           <path
-            d="M36.5 26.5C36.5 22 34.5 18.8 32.5 17.5C32.9 21 32.4 24.4 31.5 28.5C34.4 29.2 36.5 28.4 36.5 26.5Z"
-            fill="#A9C0A6"
+            d="M15.6 20.5C18.5 22.3 21.3 24.8 23.4 27.5"
+            stroke="#14274E"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+            strokeOpacity="0.55"
+          />
+
+          {/* Feuille principale droite en Blanc + nervure Sauge */}
+          <path
+            d="M24 24C24.4 15.8 30 11 36.8 11.9C36.4 19.2 31.6 24.4 24 24Z"
+            fill="#FFFFFF"
           />
           <path
-            d="M18.5 34.5C21.5 32.2 26.5 32.2 29.5 34.5C26.5 37.2 21.5 37.2 18.5 34.5Z"
-            fill="#E8A33D"
+            d="M32.6 15.6C29.5 18.1 26.8 20.7 24.5 23.5"
+            stroke="#56705B"
+            strokeWidth="1.5"
+            strokeLinecap="round"
           />
         </svg>
       </div>
+
       {!compact && (
         <div className="flex flex-col leading-tight">
           <div className="flex items-center gap-2">
-            <span className="font-heading text-lg font-bold tracking-tight text-white">
+            <span className="font-heading text-xl font-extrabold tracking-tight text-white">
               {APP_CONFIG.APP_NAME}
             </span>
             <span className="rounded-full bg-[#E8A33D] px-2.5 py-0.5 font-heading text-[10px] font-extrabold tracking-wider text-[#14274E] uppercase">

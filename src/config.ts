@@ -1,10 +1,10 @@
 /**
- * Configuration centrale de l'application.
+ * Configuration centrale de l'application Nevet (« pousse » en hébreu).
  * Modifiez `APP_NAME` ci-dessous pour renommer le site dans toute l'interface.
  */
 export const APP_CONFIG = {
-  /** Nom provisoire du site — modifiable en une ligne */
-  APP_NAME: 'CN Eco',
+  /** Nom officiel du site (« pousse » en hébreu) */
+  APP_NAME: 'Nevet',
   /** Sous-titre institutionnel */
   APP_TAGLINE: 'Camps éco-responsables',
   /** Mouvement scout */

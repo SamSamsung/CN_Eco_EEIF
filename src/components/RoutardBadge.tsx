@@ -51,7 +51,7 @@ export function RoutardBadge({
           fontWeight="700"
           letterSpacing="1.6"
         >
-          EEIF · CN ECO
+          EEIF · NEVET
         </text>
         <path
           d="M34 66L51 39L63 55L72 44L86 66H34Z"

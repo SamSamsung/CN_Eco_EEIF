@@ -191,7 +191,7 @@ export function createDemoPhotoDataUrl(
     <text x="136" y="66" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#14274e">PREUVE TERRAIN EEIF</text>
     <text x="44" y="210" font-family="sans-serif" font-size="28" font-weight="700" fill="#ffffff">${safeTitle}</text>
     <text x="44" y="248" font-family="sans-serif" font-size="17" fill="rgba(255,255,255,0.88)">${safeSub}</text>
-    <text x="44" y="352" font-family="sans-serif" font-size="13" fill="#a9c0a6">Camp d’été · Pièce transmise au QG CN Eco</text>
+    <text x="44" y="352" font-family="sans-serif" font-size="13" fill="#a9c0a6">Camp d’été · Pièce transmise au QG Nevet</text>
   </svg>`
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }

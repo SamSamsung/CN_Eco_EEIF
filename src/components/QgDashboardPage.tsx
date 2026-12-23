@@ -490,7 +490,7 @@ export function QgDashboardPage() {
     }
     const slug = entry.camp.code.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     downloadFile(
-      `compte-rendu-cn-eco-${slug}.json`,
+      `compte-rendu-nevet-${slug}.json`,
       JSON.stringify(payload, null, 2),
       'application/json;charset=utf-8',
     )
@@ -500,7 +500,7 @@ export function QgDashboardPage() {
   const handleExportMarkdown = (entry: CampWithReport) => {
     const slug = entry.camp.code.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     downloadFile(
-      `compte-rendu-cn-eco-${slug}.md`,
+      `compte-rendu-nevet-${slug}.md`,
       buildMarkdownExport(entry),
       'text/markdown;charset=utf-8',
     )
