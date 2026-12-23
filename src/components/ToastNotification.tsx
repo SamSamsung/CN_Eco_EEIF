@@ -22,16 +22,16 @@ export function ToastNotification() {
               toastMessage.tone === 'success'
                 ? 'border-emerald-200 bg-emerald-950 text-white'
                 : toastMessage.tone === 'warning'
-                  ? 'border-[#ff7f00] bg-[#fff3e6] text-[#9a4800]'
-                  : 'border-[#002798]/20 bg-[#002798] text-white'
+                  ? 'border-[#14274e] bg-[#eaf0f9] text-[#14274e]'
+                  : 'border-[#4a5d23]/20 bg-[#4a5d23] text-white'
             }`}
           >
             {toastMessage.tone === 'success' ? (
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
             ) : toastMessage.tone === 'warning' ? (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff7f00]" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#14274e]" />
             ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ff7f00]" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#dce8ff]" />
             )}
             <span className="font-medium leading-snug">{toastMessage.text}</span>
           </motion.div>

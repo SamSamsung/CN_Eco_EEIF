@@ -40,21 +40,21 @@ export function BeforeCampHub() {
         className="mb-7"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-heading text-xs font-bold tracking-widest text-[#b25400] uppercase">
+          <span className="font-heading text-xs font-bold tracking-widest text-[#1c3566] uppercase">
             Phase 1 · Avant le camp
           </span>
           {camp && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#002798] px-3 py-0.5 font-heading text-xs font-bold text-white">
-              <Tent className="h-3.5 w-3.5 text-[#ff7f00]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#4a5d23] px-3 py-0.5 font-heading text-xs font-bold text-white">
+              <Tent className="h-3.5 w-3.5 text-[#dce8ff]" />
               Camp {camp.code} · {branchLabel}
             </span>
           )}
         </div>
 
-        <h1 className="mt-2 font-heading text-2xl font-bold text-[#002798] sm:text-3xl">
+        <h1 className="mt-2 font-heading text-2xl font-bold text-[#4a5d23] sm:text-3xl">
           Bonjour {user?.prenom}, préparons le camp {camp?.code} en équipe
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#5a5f70] sm:text-base">
+        <p className="mt-2 max-w-3xl text-sm text-[#555c53] sm:text-base">
           Choisissez{' '}
           <strong className="text-[#1c1f2a]">
             exactement {APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS} missions
@@ -65,24 +65,24 @@ export function BeforeCampHub() {
           </strong>
           . Toutes vos modifications sont sauvegardées en temps réel pour tous
           les animateurs du camp{' '}
-          <strong className="text-[#002798]">{camp?.code}</strong>.
+          <strong className="text-[#4a5d23]">{camp?.code}</strong>.
         </p>
 
         {/* Bandeau équipe collaborative du camp + accès Classement */}
         {camp && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e2e4ec] bg-white px-4 py-3 text-xs">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#dfe4da] bg-white px-4 py-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 font-heading font-bold text-[#002798]">
-                <Users className="h-4 w-4 text-[#ff7f00]" />
+              <span className="inline-flex items-center gap-1.5 font-heading font-bold text-[#4a5d23]">
+                <Users className="h-4 w-4 text-[#14274e]" />
                 Équipe {camp.code} ({campMembers.length}) :
               </span>
               {campMembers.map((member) => (
                 <span
                   key={member.id}
-                  className="inline-flex items-center gap-1 rounded-full bg-[#eef0f8] px-2.5 py-0.5 font-medium text-[#1c1f2a]"
+                  className="inline-flex items-center gap-1 rounded-full bg-[#ecefe8] px-2.5 py-0.5 font-medium text-[#1c1f2a]"
                 >
                   {member.prenom} {member.nom}
-                  <span className="font-heading text-[10px] font-bold text-[#002798]">
+                  <span className="font-heading text-[10px] font-bold text-[#4a5d23]">
                     {member.role_scout === 'CDC' ? 'CDC' : 'Anim'}
                   </span>
                 </span>
@@ -91,7 +91,7 @@ export function BeforeCampHub() {
 
             <div className="flex flex-wrap items-center gap-3">
               {report?.lastEditedBy && (
-                <span className="text-[#5a5f70]">
+                <span className="text-[#555c53]">
                   Dernière modif. par{' '}
                   <strong className="text-[#1c1f2a]">
                     {report.lastEditedBy.fullName}
@@ -101,9 +101,9 @@ export function BeforeCampHub() {
               <button
                 type="button"
                 onClick={openLeaderboard}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#fff3e6] px-3 py-1 font-heading text-xs font-bold text-[#9a4800] ring-1 ring-[#f5cfa8] transition-colors hover:bg-[#ffe7cc]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf0f9] px-3 py-1 font-heading text-xs font-bold text-[#14274e] ring-1 ring-[#c2d2ea] transition-colors hover:bg-[#dce6f5]"
               >
-                <Trophy className="h-3.5 w-3.5 text-[#ff7f00]" />
+                <Trophy className="h-3.5 w-3.5 text-[#14274e]" />
                 Classement {camp.branch}
               </button>
             </div>
@@ -117,22 +117,22 @@ export function BeforeCampHub() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, delay: 0.05 }}
         aria-label="Document de support pédagogique"
-        className="mb-10 overflow-hidden rounded-[14px] border border-[#f5cfa8] border-l-4 border-l-[#ff7f00] bg-[#fff3e6] p-5 sm:p-6"
+        className="mb-10 overflow-hidden rounded-[14px] border border-[#c2d2ea] border-l-4 border-l-[#14274e] bg-[#eaf0f9] p-5 sm:p-6"
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#ff7f00] text-[#1c1f2a]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#14274e] text-white">
               <BookOpen className="h-6 w-6" />
             </div>
             <div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#9a4800]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#14274e]">
                 <ClipboardList className="h-3 w-3" />
                 Document de support pédagogique
               </span>
               <h2 className="mt-1 font-heading text-base font-bold text-[#1c1f2a] sm:text-lg">
                 Fiche-guide : tout ce qu’il faut regarder sur vos bons de commande
               </h2>
-              <p className="mt-1 text-sm text-[#9a4800]">
+              <p className="mt-1 text-sm text-[#14274e]">
                 Bois local, gaz consigné, savons biodégradables, circuits courts,
                 zéro jetable et gestion du tri — vérifiez chaque poste avant vos achats.
               </p>
@@ -157,7 +157,7 @@ export function BeforeCampHub() {
           <h2 id="hub-modules-heading" className="ei-section-title text-xl sm:text-2xl">
             Les 6 modules éco-responsables
           </h2>
-          <p className="text-xs font-medium text-[#5a5f70]">
+          <p className="text-xs font-medium text-[#555c53]">
             Cliquez sur un module pour explorer et sélectionner vos missions
           </p>
         </div>
@@ -182,7 +182,7 @@ export function BeforeCampHub() {
                 whileHover={{ y: -3 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={() => openModuleSelection(mod.id)}
-                className="ei-card group relative flex flex-col overflow-hidden text-left transition-colors hover:border-[#002798]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#002798]"
+                className="ei-card group relative flex flex-col overflow-hidden text-left transition-colors hover:border-[#4a5d23]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4a5d23]"
               >
                 {/* Bande supérieure colorée style eeif.org */}
                 <div
@@ -208,32 +208,32 @@ export function BeforeCampHub() {
                         {count} choisie{count > 1 ? 's' : ''}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center rounded-full bg-[#eef0f8] px-2.5 py-1 font-heading text-xs font-semibold text-[#5a5f70]">
+                      <span className="inline-flex items-center rounded-full bg-[#ecefe8] px-2.5 py-1 font-heading text-xs font-semibold text-[#555c53]">
                         Min. 1 requise
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-4 font-heading text-lg font-bold text-[#002798] group-hover:text-[#001a6b]">
+                  <h3 className="mt-4 font-heading text-lg font-bold text-[#4a5d23] group-hover:text-[#39481a]">
                     {mod.label}
                   </h3>
-                  <p className="mt-1.5 flex-1 text-sm text-[#5a5f70]">
+                  <p className="mt-1.5 flex-1 text-sm text-[#555c53]">
                     {mod.subtitle}
                   </p>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[#e2e4ec] pt-4 text-xs">
-                    <span className="flex items-center gap-1.5 text-[#5a5f70]">
+                  <div className="mt-5 flex items-center justify-between border-t border-[#dfe4da] pt-4 text-xs">
+                    <span className="flex items-center gap-1.5 text-[#555c53]">
                       <span>{totalAvailable} missions</span>
                       {customCount > 0 && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                        <span className="inline-flex items-center gap-0.5 rounded-full bg-[#eaf0f9] px-2 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
                           <Sparkles className="h-2.5 w-2.5" />+{customCount}{' '}
                           perso
                         </span>
                       )}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-heading font-bold text-[#002798] transition-transform group-hover:translate-x-0.5">
+                    <span className="inline-flex items-center gap-1 font-heading font-bold text-[#4a5d23] transition-transform group-hover:translate-x-0.5">
                       Ouvrir
-                      <ArrowRight className="h-3.5 w-3.5 text-[#ff7f00]" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#14274e]" />
                     </span>
                   </div>
                 </div>

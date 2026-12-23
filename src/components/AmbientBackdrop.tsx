@@ -8,7 +8,7 @@ interface AmbientBackdropProps {
 
 /**
  * Arrière-plan immersif à transition lente (Framer Motion).
- * Passe progressivement du fond neutre eeif.org (#f6f7fb) à une ambiance
+ * Passe progressivement du fond neutre blanc-sauge (#f6f8f4) à une ambiance
  * chromatique dédiée à chacun des 6 modules lors de leur ouverture ou changement d'onglet.
  */
 export function AmbientBackdrop({ activeModuleId }: AmbientBackdropProps) {
@@ -16,7 +16,7 @@ export function AmbientBackdrop({ activeModuleId }: AmbientBackdropProps) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f6f7fb]"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#f6f8f4]"
       aria-hidden="true"
     >
       <AnimatePresence mode="sync">
@@ -55,15 +55,15 @@ export function AmbientBackdrop({ activeModuleId }: AmbientBackdropProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 bg-[#f6f7fb]"
+            className="absolute inset-0 bg-[#f6f8f4]"
           >
             <div
               className="absolute -top-28 right-0 h-[420px] w-[420px] rounded-full blur-3xl"
-              style={{ backgroundColor: 'rgba(0, 39, 152, 0.05)' }}
+              style={{ backgroundColor: 'rgba(74, 93, 35, 0.06)' }}
             />
             <div
               className="absolute bottom-0 left-0 h-[360px] w-[360px] rounded-full blur-3xl"
-              style={{ backgroundColor: 'rgba(255, 127, 0, 0.05)' }}
+              style={{ backgroundColor: 'rgba(20, 39, 78, 0.06)' }}
             />
           </motion.div>
         )}

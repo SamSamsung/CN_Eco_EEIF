@@ -180,15 +180,15 @@ export function createDemoPhotoDataUrl(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
     <defs>
       <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#002798"/>
+        <stop offset="0%" stop-color="#4a5d23"/>
         <stop offset="100%" stop-color="${accentHex}"/>
       </linearGradient>
     </defs>
     <rect width="640" height="400" fill="url(#bg)"/>
     <circle cx="540" cy="80" r="110" fill="rgba(255,255,255,0.09)"/>
     <circle cx="95" cy="340" r="130" fill="rgba(255,127,0,0.16)"/>
-    <rect x="44" y="44" width="170" height="32" rx="16" fill="#ff7f00"/>
-    <text x="129" y="65" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#1c1f2a">PREUVE TERRAIN EEIF</text>
+    <rect x="44" y="44" width="170" height="32" rx="16" fill="#14274e"/>
+    <text x="129" y="65" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffffff">PREUVE TERRAIN EEIF</text>
     <text x="44" y="210" font-family="sans-serif" font-size="28" font-weight="700" fill="#ffffff">${safeTitle}</text>
     <text x="44" y="248" font-family="sans-serif" font-size="17" fill="rgba(255,255,255,0.88)">${safeSub}</text>
     <text x="44" y="352" font-family="sans-serif" font-size="13" fill="rgba(255,255,255,0.7)">Camp d’été · Pièce transmise au QG CN Eco</text>

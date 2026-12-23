@@ -13,7 +13,8 @@ const SIZE_MAP = {
 } as const
 
 /**
- * Écusson scout brodé « Routard 2026 » attribué à tous les animateurs et CDC
+ * Écusson scout brodé « Routard 2026 » aux couleurs Vert Olive (#4A5D23),
+ * Bleu Marine (#14274E) et Blanc, attribué à tous les animateurs et CDC
  * d'un camp gagnant labélisé Éco par le QG EEIF.
  */
 export function RoutardBadge({
@@ -32,19 +33,19 @@ export function RoutardBadge({
         xmlns="http://www.w3.org/2000/svg"
         className="h-full w-full drop-shadow-xs"
       >
-        {/* Bordure extérieure brodée orange EEIF */}
-        <circle cx="60" cy="60" r="57" fill="#002798" stroke="#FF7F00" strokeWidth="4" />
+        {/* Bordure extérieure brodée Navy Blue sur fond Vert Olive */}
+        <circle cx="60" cy="60" r="57" fill="#4A5D23" stroke="#14274E" strokeWidth="4.5" />
         {/* Coutures pointillées style écusson cousu */}
         <circle
           cx="60"
           cy="60"
           r="50"
-          stroke="rgba(255,255,255,0.65)"
+          stroke="rgba(255,255,255,0.72)"
           strokeWidth="1.6"
           strokeDasharray="3.5 3"
         />
 
-        {/* Couronne haute : EEIF · ECO */}
+        {/* Couronne haute : EEIF · CN ECO */}
         <text
           x="60"
           y="25"
@@ -58,29 +59,25 @@ export function RoutardBadge({
           EEIF · CN ECO
         </text>
 
-        {/* Montagne / sapin scout + soleil boussole */}
+        {/* Montagne scout olive clair + soleil blanc/navy */}
         <path
           d="M36 66L52 40L64 56L72 45L84 66H36Z"
-          fill="#1B8A5A"
+          fill="#2D3E16"
           stroke="#FFFFFF"
           strokeWidth="2"
           strokeLinejoin="round"
         />
-        {/* Sommet enneigé / étoile boussole orange */}
-        <circle cx="77" cy="37" r="6" fill="#FF7F00" />
-        <path
-          d="M52 40L47.5 48L52 46.5L56.5 48L52 40Z"
-          fill="#FFFFFF"
-        />
+        <circle cx="77" cy="37" r="6" fill="#14274E" stroke="#FFFFFF" strokeWidth="1.6" />
+        <path d="M52 40L47.5 48L52 46.5L56.5 48L52 40Z" fill="#FFFFFF" />
 
-        {/* Ruban central ROUTARD */}
+        {/* Ruban central ROUTARD en Bleu Marine */}
         <rect
           x="14"
           y="63"
           width="92"
           height="22"
           rx="11"
-          fill="#FF7F00"
+          fill="#14274E"
           stroke="#FFFFFF"
           strokeWidth="2"
         />
@@ -88,7 +85,7 @@ export function RoutardBadge({
           x="60"
           y="77.5"
           textAnchor="middle"
-          fill="#1C1F2A"
+          fill="#FFFFFF"
           fontFamily="Poppins, sans-serif"
           fontSize="11.5"
           fontWeight="800"
@@ -97,7 +94,7 @@ export function RoutardBadge({
           ROUTARD {year}
         </text>
 
-        {/* Mention basse : code du camp ou ÉCO LABEL */}
+        {/* Mention basse : code du camp ou LABEL ÉCO QG */}
         <text
           x="60"
           y="101"

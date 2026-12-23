@@ -39,16 +39,16 @@ export function SupportGuideDrawer() {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-[#f6f7fb] shadow-2xl"
+            className="relative z-10 flex h-full w-full max-w-2xl flex-col bg-[#f6f8f4] shadow-2xl"
           >
             {/* En-tête bleu EEIF */}
-            <div className="flex items-start justify-between gap-4 bg-[#002798] px-6 py-5 text-white">
+            <div className="flex items-start justify-between gap-4 bg-[#4a5d23] px-6 py-5 text-white">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/12 text-[#ff7f00]">
+                <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#14274e] text-white ring-1 ring-white/20">
                   <BookOpen className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-heading text-[11px] font-bold tracking-widest text-[#ff7f00] uppercase">
+                  <p className="font-heading text-[11px] font-bold tracking-widest text-[#dce8ff] uppercase">
                     Document de support · {APP_CONFIG.APP_NAME}
                   </p>
                   <h2
@@ -71,15 +71,15 @@ export function SupportGuideDrawer() {
             </div>
 
             {/* Filtres rapides par thématique */}
-            <div className="border-b border-[#e2e4ec] bg-white px-6 py-3">
+            <div className="border-b border-[#dfe4da] bg-white px-6 py-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setSelectedSectionId('all')}
                   className={`rounded-full px-3 py-1 font-heading text-xs font-semibold transition-colors ${
                     selectedSectionId === 'all'
-                      ? 'bg-[#002798] text-white'
-                      : 'bg-[#eef0f8] text-[#1c1f2a] hover:bg-[#e8ecfa]'
+                      ? 'bg-[#4a5d23] text-white'
+                      : 'bg-[#ecefe8] text-[#1c1f2a] hover:bg-[#eef2e6]'
                   }`}
                 >
                   Tout voir (6)
@@ -91,8 +91,8 @@ export function SupportGuideDrawer() {
                     onClick={() => setSelectedSectionId(section.id)}
                     className={`rounded-full px-3 py-1 font-heading text-xs font-semibold transition-colors ${
                       selectedSectionId === section.id
-                        ? 'bg-[#002798] text-white'
-                        : 'bg-[#eef0f8] text-[#1c1f2a] hover:bg-[#e8ecfa]'
+                        ? 'bg-[#4a5d23] text-white'
+                        : 'bg-[#ecefe8] text-[#1c1f2a] hover:bg-[#eef2e6]'
                     }`}
                   >
                     {section.category.split(/[,\s&]/)[0]}
@@ -103,8 +103,8 @@ export function SupportGuideDrawer() {
 
             {/* Contenu scrollable */}
             <div className="flex-1 overflow-y-auto px-6 py-5">
-              <div className="mb-5 rounded-xl border border-[#e2e4ec] bg-white p-4 text-sm text-[#5a5f70]">
-                <p className="font-heading text-sm font-semibold text-[#002798]">
+              <div className="mb-5 rounded-xl border border-[#dfe4da] bg-white p-4 text-sm text-[#555c53]">
+                <p className="font-heading text-sm font-semibold text-[#4a5d23]">
                   {SUPPORT_GUIDE.subtitle}
                 </p>
                 <p className="mt-1.5">{SUPPORT_GUIDE.intro}</p>
@@ -116,9 +116,9 @@ export function SupportGuideDrawer() {
                     key={section.id}
                     className="ei-card overflow-hidden"
                   >
-                    <div className="h-[4px] w-full bg-[#002798]" />
+                    <div className="h-[4px] w-full bg-[#4a5d23]" />
                     <div className="p-5">
-                      <span className="inline-block rounded-full bg-[#e8ecfa] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#002798]">
+                      <span className="inline-block rounded-full bg-[#eef2e6] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#4a5d23]">
                         {section.category}
                       </span>
                       <h3 className="mt-2 font-heading text-base font-bold text-[#1c1f2a]">
@@ -131,14 +131,14 @@ export function SupportGuideDrawer() {
                             key={idx}
                             className="flex items-start gap-2.5 text-sm text-[#1c1f2a]"
                           >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#002798]" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4a5d23]" />
                             <span>{item}</span>
                           </li>
                         ))}
                       </ul>
 
-                      <div className="mt-4 flex items-start gap-2.5 rounded-lg border-l-4 border-[#ff7f00] bg-[#fff3e6] p-3 text-xs text-[#9a4800]">
-                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff7f00]" />
+                      <div className="mt-4 flex items-start gap-2.5 rounded-lg border-l-4 border-[#14274e] bg-[#eaf0f9] p-3 text-xs text-[#14274e]">
+                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#14274e]" />
                         <div>
                           <strong className="font-heading text-[#1c1f2a]">
                             Point de vigilance bon de commande :{' '}
@@ -153,7 +153,7 @@ export function SupportGuideDrawer() {
             </div>
 
             {/* Pied de tiroir */}
-            <div className="flex items-center justify-between gap-3 border-t border-[#e2e4ec] bg-white px-6 py-4">
+            <div className="flex items-center justify-between gap-3 border-t border-[#dfe4da] bg-white px-6 py-4">
               <button
                 type="button"
                 onClick={() => window.print()}

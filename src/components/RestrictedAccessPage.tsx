@@ -14,34 +14,34 @@ export function RestrictedAccessPage() {
         transition={{ duration: 0.35 }}
         className="ei-card w-full overflow-hidden"
       >
-        <div className="h-[5px] w-full bg-[#ff7f00]" />
+        <div className="h-[5px] w-full bg-[#14274e]" />
         <div className="p-6 sm:p-10">
-          <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fff3e6] text-[#b25400]">
+          <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eaf0f9] text-[#1c3566]">
             <ShieldAlert className="h-7 w-7" />
           </div>
 
-          <p className="font-heading text-xs font-bold tracking-widest text-[#b25400] uppercase">
+          <p className="font-heading text-xs font-bold tracking-widest text-[#1c3566] uppercase">
             Accès restreint · Passeport EI · {APP_CONFIG.APP_NAME}
           </p>
-          <h1 className="mt-1 font-heading text-2xl font-bold text-[#002798] sm:text-3xl">
+          <h1 className="mt-1 font-heading text-2xl font-bold text-[#4a5d23] sm:text-3xl">
             Cet espace est réservé aux équipes de camp et au QG
           </h1>
 
-          <p className="mt-4 text-base text-[#5a5f70]">
+          <p className="mt-4 text-base text-[#555c53]">
             Bonjour{' '}
             <strong className="font-semibold text-[#1c1f2a]">
               {user?.prenom} {user?.nom}
             </strong>{' '}
             ({user?.passeportEiId}). Votre compte Passeport EI est enregistré
             avec le rôle{' '}
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0f8] px-2.5 py-0.5 font-heading text-xs font-bold text-[#1c1f2a]">
-              <Lock className="h-3 w-3 text-[#5a5f70]" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#ecefe8] px-2.5 py-0.5 font-heading text-xs font-bold text-[#1c1f2a]">
+              <Lock className="h-3 w-3 text-[#555c53]" />
               {user?.role_scout ?? 'AUTRE'}
             </span>{' '}
             sans camp rattaché.
           </p>
 
-          <div className="mt-6 rounded-xl border-l-4 border-[#ff7f00] bg-[#fff3e6] p-4 text-sm text-[#9a4800]">
+          <div className="mt-6 rounded-xl border-l-4 border-[#14274e] bg-[#eaf0f9] p-4 text-sm text-[#14274e]">
             <p className="font-heading font-semibold text-[#1c1f2a]">
               Pourquoi cet accès est-il limité ?
             </p>
@@ -56,7 +56,7 @@ export function RestrictedAccessPage() {
             </p>
           </div>
 
-          <p className="mt-5 text-sm text-[#5a5f70]">
+          <p className="mt-5 text-sm text-[#555c53]">
             Si vous encadrez un camp cette saison, reconnectez-vous avec votre
             compte Passeport EI rattaché à votre camp BC ou BM.
           </p>

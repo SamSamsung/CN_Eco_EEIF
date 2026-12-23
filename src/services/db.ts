@@ -290,7 +290,7 @@ function makeValidatedReviews(
                 `preuve-${missionId}.jpg`,
                 'Justificatif terrain',
                 `Validé par le QG à ${pct} %`,
-                '#002798',
+                '#4a5d23',
                 '2026-07-15T12:00:00.000Z',
               ),
             ]

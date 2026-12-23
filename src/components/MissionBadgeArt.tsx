@@ -32,7 +32,7 @@ export function MissionBadgeArt({
 }: MissionBadgeArtProps) {
   const theme = MODULE_MAP[moduleId]
   const stroke = theme.primaryHex
-  const accent = '#ff7f00'
+  const accent = '#14274e'
   const soft = theme.softBgHex
 
   const renderGlyph = () => {

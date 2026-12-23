@@ -1,44 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette officielle inspirée de https://eeif.org */
-  --color-bleu-eeif: #002798;
-  --color-bleu-profond: #001a6b;
-  --color-bleu-doux: #e8ecfa;
-  --color-orange-eeif: #ff7f00;
-  --color-orange-survol: #e67200;
-  --color-orange-texte: #b25400;
-  --color-orange-fonce: #9a4800;
-  --color-orange-doux: #fff3e6;
-  --color-fond: #f6f7fb;
+  /* Palette CN Eco : Blanc, Vert Olive (#4A5D23) & Bleu Marine / Navy (#14274E) */
+  --color-bleu-eeif: #4a5d23;
+  --color-bleu-profond: #39481a;
+  --color-bleu-doux: #eef2e6;
+  --color-orange-eeif: #14274e;
+  --color-orange-survol: #0d1b38;
+  --color-orange-texte: #1c3566;
+  --color-orange-fonce: #14274e;
+  --color-orange-doux: #eaf0f9;
+  --color-fond: #f6f8f4;
   --color-surface: #ffffff;
-  --color-surface-creuse: #eef0f8;
+  --color-surface-creuse: #ecefe8;
   --color-encre: #1c1f2a;
-  --color-encre-douce: #5a5f70;
-  --color-trait: #e2e4ec;
-  --color-trait-fort: #767d93;
+  --color-encre-douce: #555c53;
+  --color-trait: #dfe4da;
+  --color-trait-fort: #727c69;
 
   --font-titre: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-texte: "Nunito Sans", "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
 }
 
 :root {
-  --bleu-eeif: #002798;
-  --bleu-profond: #001a6b;
-  --bleu-doux: #e8ecfa;
-  --orange-eeif: #ff7f00;
-  --orange-survol: #e67200;
-  --orange-texte: #b25400;
-  --orange-fonce: #9a4800;
-  --orange-doux: #fff3e6;
-  --fond: #f6f7fb;
+  --olive-primary: #4a5d23;
+  --olive-deep: #39481a;
+  --olive-soft: #eef2e6;
+  --navy-accent: #14274e;
+  --navy-hover: #0d1b38;
+  --navy-text: #1c3566;
+  --navy-soft: #eaf0f9;
+  --fond: #f6f8f4;
   --surface: #ffffff;
-  --surface-creuse: #eef0f8;
+  --surface-creuse: #ecefe8;
   --encre: #1c1f2a;
-  --encre-douce: #5a5f70;
-  --trait: #e2e4ec;
-  --trait-fort: #767d93;
-  --ombre-flottante: 0 4px 14px rgba(0, 0, 0, 0.06);
+  --encre-douce: #555c53;
+  --trait: #dfe4da;
+  --trait-fort: #727c69;
+  --ombre-flottante: 0 4px 14px rgba(20, 39, 78, 0.07);
 }
 
 html {
@@ -66,13 +65,13 @@ h4,
   letter-spacing: -0.015em;
 }
 
-/* Signature EEIF : soulignement orange 3px sous les titres de section */
+/* Soulignement accent Navy Blue 3px sous les titres de section Olive */
 .ei-section-title {
   position: relative;
   display: inline-block;
   font-family: var(--font-titre);
   font-weight: 700;
-  color: var(--bleu-eeif);
+  color: var(--olive-primary);
   padding-bottom: 0.45rem;
 }
 
@@ -84,10 +83,10 @@ h4,
   width: 100%;
   height: 3px;
   border-radius: 999px;
-  background-color: var(--orange-eeif);
+  background-color: var(--navy-accent);
 }
 
-/* Boutons fidèles au système de design eeif.org */
+/* Boutons du système de design (Olive Green, Navy Blue & White) */
 .ei-btn {
   display: inline-flex;
   align-items: center;
@@ -107,35 +106,35 @@ h4,
 }
 
 .ei-btn--primaire {
-  background-color: var(--bleu-eeif);
+  background-color: var(--olive-primary);
   color: #ffffff;
 }
 
 .ei-btn--primaire:hover:not(:disabled) {
-  background-color: var(--bleu-profond);
+  background-color: var(--olive-deep);
 }
 
 .ei-btn--accent {
-  background-color: var(--orange-eeif);
-  color: var(--encre);
+  background-color: var(--navy-accent);
+  color: #ffffff;
 }
 
 .ei-btn--accent:hover:not(:disabled) {
-  background-color: var(--orange-survol);
+  background-color: var(--navy-hover);
 }
 
 .ei-btn--secondaire {
   background-color: #ffffff;
-  color: var(--bleu-eeif);
+  color: var(--olive-primary);
   border: 1px solid var(--trait-fort);
 }
 
 .ei-btn--secondaire:hover:not(:disabled) {
-  background-color: var(--bleu-doux);
-  border-color: var(--bleu-eeif);
+  background-color: var(--olive-soft);
+  border-color: var(--olive-primary);
 }
 
-/* Cartes plates bordurées style eeif.org */
+/* Cartes plates bordurées blanches */
 .ei-card {
   background-color: var(--surface);
   border: 1px solid var(--trait);
@@ -146,7 +145,7 @@ h4,
   box-shadow: var(--ombre-flottante);
 }
 
-/* Curseur de jauge personnalisé pour la page Après le camp */
+/* Curseur de jauge personnalisé */
 input[type="range"].ei-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -163,8 +162,8 @@ input[type="range"].ei-slider::-webkit-slider-thumb {
   height: 22px;
   border-radius: 999px;
   background: #ffffff;
-  border: 3px solid var(--slider-accent, #002798);
-  box-shadow: 0 2px 6px rgba(0, 39, 152, 0.2);
+  border: 3px solid var(--slider-accent, #4a5d23);
+  box-shadow: 0 2px 6px rgba(20, 39, 78, 0.22);
   transition: transform 120ms ease;
 }
 
@@ -177,7 +176,7 @@ input[type="range"].ei-slider::-moz-range-thumb {
   height: 22px;
   border-radius: 999px;
   background: #ffffff;
-  border: 3px solid var(--slider-accent, #002798);
-  box-shadow: 0 2px 6px rgba(0, 39, 152, 0.2);
+  border: 3px solid var(--slider-accent, #4a5d23);
+  box-shadow: 0 2px 6px rgba(20, 39, 78, 0.22);
   transition: transform 120ms ease;
 }

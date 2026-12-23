@@ -28,13 +28,13 @@ export function GlobalMissionGauge() {
   return (
     <div
       id="global-mission-gauge"
-      className="sticky top-[72px] z-30 border-b border-[#e2e4ec] bg-white/95 backdrop-blur-md ei-floating"
+      className="sticky top-[72px] z-30 border-b border-[#dfe4da] bg-white/95 backdrop-blur-md ei-floating"
     >
       <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Compteur principal (10 → 0) + barre de progression */}
           <div className="flex items-center gap-3.5">
-            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#002798] text-white">
+            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#4a5d23] text-white">
               <AnimatePresence mode="popLayout">
                 <motion.span
                   key={validation.remaining}
@@ -54,13 +54,13 @@ export function GlobalMissionGauge() {
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <p className="font-heading text-sm font-bold text-[#1c1f2a]">
                   {validation.remaining === 0 ? (
-                    <span className="text-[#002798]">
+                    <span className="text-[#4a5d23]">
                       0 mission restante — quota de {totalRequired} atteint
                     </span>
                   ) : (
                     <>
                       Encore{' '}
-                      <span className="text-[#002798]">
+                      <span className="text-[#4a5d23]">
                         {validation.remaining} mission
                         {validation.remaining > 1 ? 's' : ''}
                       </span>{' '}
@@ -68,13 +68,13 @@ export function GlobalMissionGauge() {
                     </>
                   )}
                 </p>
-                <span className="rounded-full bg-[#e8ecfa] px-2 py-0.5 font-heading text-[11px] font-bold text-[#002798] tabular-nums">
+                <span className="rounded-full bg-[#eef2e6] px-2 py-0.5 font-heading text-[11px] font-bold text-[#4a5d23] tabular-nums">
                   {validation.totalSelected} / {totalRequired}
                 </span>
               </div>
 
               {/* Barre de progression animée */}
-              <div className="mt-1.5 h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#eef0f8]">
+              <div className="mt-1.5 h-2 w-full max-w-[260px] overflow-hidden rounded-full bg-[#ecefe8]">
                 <motion.div
                   className="h-full rounded-full"
                   animate={{
@@ -82,8 +82,8 @@ export function GlobalMissionGauge() {
                     backgroundColor: validation.canSubmit
                       ? '#15803d'
                       : validation.isExactTotal
-                        ? '#ff7f00'
-                        : '#002798',
+                        ? '#14274e'
+                        : '#4a5d23',
                   }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 />
@@ -105,10 +105,10 @@ export function GlobalMissionGauge() {
                   title={`${mod.label} : ${count} mission${count > 1 ? 's' : ''} sélectionnée${count > 1 ? 's' : ''} (minimum 1 requise)`}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-heading text-[11px] font-semibold transition-all ${
                     isCurrent
-                      ? 'border-[#002798] bg-[#002798] text-white'
+                      ? 'border-[#4a5d23] bg-[#4a5d23] text-white'
                       : satisfied
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:border-emerald-500'
-                        : 'border-[#e2e4ec] bg-[#f6f7fb] text-[#5a5f70] hover:border-[#002798]/50 hover:text-[#1c1f2a]'
+                        : 'border-[#dfe4da] bg-[#f6f8f4] text-[#555c53] hover:border-[#4a5d23]/50 hover:text-[#1c1f2a]'
                   }`}
                 >
                   <span
@@ -117,7 +117,7 @@ export function GlobalMissionGauge() {
                         ? 'bg-white/20 text-white'
                         : satisfied
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-[#e2e4ec] text-[#5a5f70]'
+                          : 'bg-[#dfe4da] text-[#555c53]'
                     }`}
                   >
                     {satisfied ? (
@@ -133,7 +133,7 @@ export function GlobalMissionGauge() {
                         ? 'text-white/90'
                         : satisfied
                           ? 'text-emerald-700'
-                          : 'text-[#5a5f70]'
+                          : 'text-[#555c53]'
                     }`}
                   >
                     {count}

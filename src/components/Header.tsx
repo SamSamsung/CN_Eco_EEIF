@@ -41,7 +41,7 @@ export function Header() {
           : 'Autre'
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#002798] text-white shadow-xs">
+    <header className="sticky top-0 z-40 w-full bg-[#4a5d23] text-white shadow-xs">
       <div className="mx-auto flex min-h-[72px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <button
           type="button"
@@ -56,7 +56,7 @@ export function Header() {
               closeLeaderboard()
             }
           }}
-          className="rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7f00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#002798]"
+          className="rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#14274e] focus-visible:ring-offset-2 focus-visible:ring-offset-[#4a5d23]"
           aria-label="Retour à l'accueil CN Eco"
         >
           <EeifBrandMark />
@@ -81,7 +81,7 @@ export function Header() {
                 <Home className="h-4 w-4" />
                 Avant le camp
                 {!showLeaderboard && activeCdcView === 'hub' && (
-                  <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-[#ff7f00]" />
+                  <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-white" />
                 )}
               </button>
             ) : (
@@ -94,10 +94,10 @@ export function Header() {
                     : 'text-white/80 hover:text-white'
                 }`}
               >
-                <ClipboardCheck className="h-4 w-4 text-[#ff7f00]" />
+                <ClipboardCheck className="h-4 w-4 text-[#dce8ff]" />
                 Après le camp
                 {!showLeaderboard && (
-                  <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-[#ff7f00]" />
+                  <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-white" />
                 )}
               </button>
             )}
@@ -112,10 +112,10 @@ export function Header() {
                   : 'text-white/85 hover:text-white'
               }`}
             >
-              <Trophy className="h-4 w-4 text-[#ff7f00]" />
+              <Trophy className="h-4 w-4 text-[#dce8ff]" />
               Classement
               {showLeaderboard && (
-                <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-[#ff7f00]" />
+                <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-white" />
               )}
             </button>
 
@@ -144,10 +144,10 @@ export function Header() {
                   : 'text-white/80 hover:text-white'
               }`}
             >
-              <ShieldCheck className="h-4 w-4 text-[#ff7f00]" />
+              <ShieldCheck className="h-4 w-4 text-[#dce8ff]" />
               Dashboard QG
               {!showLeaderboard && (
-                <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-[#ff7f00]" />
+                <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-white" />
               )}
             </button>
             <button
@@ -160,30 +160,30 @@ export function Header() {
                   : 'text-white/80 hover:text-white'
               }`}
             >
-              <Trophy className="h-4 w-4 text-[#ff7f00]" />
+              <Trophy className="h-4 w-4 text-[#dce8ff]" />
               Classement BC / BM
               {showLeaderboard && (
-                <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-[#ff7f00]" />
+                <span className="absolute right-3 bottom-0 left-3 h-[3px] rounded-full bg-white" />
               )}
             </button>
           </nav>
         )}
 
-        {/* Groupe pilule signature eeif.org + badge Camp BC/BM + Label Éco */}
+        {/* Groupe pilule signature + badge Camp BC/BM + Label Éco */}
         <div className="flex items-center gap-2">
           {user ? (
             <div className="flex items-center rounded-full border border-white/35 bg-white/5 p-1">
               {camp && (
                 <span
                   id="header-camp-badge"
-                  className="ml-1 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-heading text-[11px] font-extrabold text-[#002798]"
+                  className="ml-1 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-heading text-[11px] font-extrabold text-[#4a5d23]"
                 >
-                  <Tent className="h-3 w-3 text-[#ff7f00]" />
+                  <Tent className="h-3 w-3 text-[#14274e]" />
                   {camp.code}
                   {isEcoLabeled && (
                     <span
                       title="Camp Labélisé Éco par le QG · Écusson Routard 2026"
-                      className="inline-flex items-center gap-0.5 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-bold text-white"
+                      className="inline-flex items-center gap-0.5 rounded-full bg-[#14274e] px-1.5 py-0.5 text-[9px] font-bold text-white"
                     >
                       <Award className="h-2.5 w-2.5" />
                       ÉCO
@@ -203,7 +203,7 @@ export function Header() {
                 type="button"
                 id="btn-logout"
                 onClick={logout}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#ff7f00] px-3.5 py-1.5 font-heading text-xs font-bold text-[#1c1f2a] transition-colors hover:bg-[#e67200]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#14274e] px-3.5 py-1.5 font-heading text-xs font-bold text-white ring-1 ring-white/25 transition-colors hover:bg-[#0d1b38]"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden xs:inline sm:inline">Déconnexion</span>
@@ -224,7 +224,7 @@ export function Header() {
 
       {/* Barre de navigation mobile compacte */}
       {(isCampTeam || isQg) && (
-        <div className="flex items-center justify-around border-t border-white/15 bg-[#001a6b] px-2 py-1.5 text-xs md:hidden">
+        <div className="flex items-center justify-around border-t border-white/15 bg-[#39481a] px-2 py-1.5 text-xs md:hidden">
           {isCampTeam ? (
             <>
               <button
@@ -235,9 +235,9 @@ export function Header() {
                 }`}
               >
                 {isValidated ? (
-                  <ClipboardCheck className="h-3.5 w-3.5 text-[#ff7f00]" />
+                  <ClipboardCheck className="h-3.5 w-3.5 text-[#dce8ff]" />
                 ) : (
-                  <Home className="h-3.5 w-3.5 text-[#ff7f00]" />
+                  <Home className="h-3.5 w-3.5 text-[#dce8ff]" />
                 )}
                 <span>Mon camp</span>
               </button>
@@ -248,7 +248,7 @@ export function Header() {
                   showLeaderboard ? 'bg-white/15 text-white' : 'text-white/80'
                 }`}
               >
-                <Trophy className="h-3.5 w-3.5 text-[#ff7f00]" />
+                <Trophy className="h-3.5 w-3.5 text-[#dce8ff]" />
                 <span>Classement</span>
               </button>
               <button
@@ -269,7 +269,7 @@ export function Header() {
                   !showLeaderboard ? 'bg-white/15 text-white' : 'text-white/80'
                 }`}
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-[#ff7f00]" />
+                <ShieldCheck className="h-3.5 w-3.5 text-[#dce8ff]" />
                 <span>Dashboard QG</span>
               </button>
               <button
@@ -279,7 +279,7 @@ export function Header() {
                   showLeaderboard ? 'bg-white/15 text-white' : 'text-white/80'
                 }`}
               >
-                <Trophy className="h-3.5 w-3.5 text-[#ff7f00]" />
+                <Trophy className="h-3.5 w-3.5 text-[#dce8ff]" />
                 <span>Classement</span>
               </button>
             </>
