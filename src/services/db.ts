@@ -1,9 +1,12 @@
 import { APP_CONFIG } from '../config'
 import { CATALOG_MISSIONS } from '../data/missions'
 import type {
-  CdcReport,
-  CdcWithReport,
+  Camp,
+  CampBranch,
+  CampReport,
+  CampWithReport,
   CustomMissionInput,
+  EditorAttribution,
   Mission,
   MissionProgressEntry,
   MissionReviewsMap,
@@ -16,24 +19,27 @@ import { createDemoPhotoDataUrl } from '../utils/fileProof'
 /**
  * Couche d'abstraction de persistance (`services/db.ts`).
  *
- * Actuellement adossée à `localStorage` pour le prototype, cette interface
- * claire est prête à être branchée sur Supabase, Firebase ou une API REST
- * sans modifier les composants UI.
+ * Modèle collaboratif par Camp (`BC 1`, `BM 1`, etc.) accessible via Passeport EI :
+ * tous les CDC et Animateurs rattachés à un même camp modifient le même dossier
+ * partagé (`CampReport` indexé par `campId`), prêt à être branché sur Supabase
+ * ou Firebase + SSO Passeport EI.
  */
 
 const STORAGE_KEYS = {
-  USERS: 'cn_eco_eeif_users_v2',
-  REPORTS: 'cn_eco_eeif_reports_v2',
-  SESSION_USER_ID: 'cn_eco_eeif_session_user_v2',
-  SEEDED: 'cn_eco_eeif_seeded_v2',
+  CAMPS: 'cn_eco_eeif_camps_v3',
+  USERS: 'cn_eco_eeif_users_v3',
+  REPORTS: 'cn_eco_eeif_reports_v3',
+  SESSION_USER_ID: 'cn_eco_eeif_session_user_v3',
+  SEEDED: 'cn_eco_eeif_seeded_v3',
 } as const
 
 export interface DemoAccountInfo {
   id: string
   label: string
   roleBadge: string
+  campCode?: string
   email: string
-  passwordHint: string
+  passeportEiId: string
   role: ScoutRole
   description: string
   phase?: 'avant' | 'apres'
@@ -41,33 +47,73 @@ export interface DemoAccountInfo {
 
 export const DEMO_ACCOUNTS: DemoAccountInfo[] = [
   {
-    id: 'cdc-avant',
+    id: 'cdc-bm1',
     label: 'Sarah Cohen',
-    roleBadge: 'CDC · Avant',
+    roleBadge: 'CDC · BM 1',
+    campCode: 'BM 1',
     email: 'sarah.cohen@eeif.org',
-    passwordHint: 'demo-cdc',
+    passeportEiId: 'EI-2026-1042',
     role: 'CDC',
     phase: 'avant',
-    description: 'Hub Avant le camp — sélection des 10 missions',
+    description: 'Avant le camp BM 1 (partagé avec Yohann)',
   },
   {
-    id: 'cdc-apres',
+    id: 'anim-bm1',
+    label: 'Yohann Sebban',
+    roleBadge: 'Animateur · BM 1',
+    campCode: 'BM 1',
+    email: 'yohann.sebban@eeif.org',
+    passeportEiId: 'EI-2026-1089',
+    role: 'ANIMATEUR',
+    phase: 'avant',
+    description: 'Même camp BM 1 — continuer les modifs de Sarah',
+  },
+  {
+    id: 'cdc-bc1',
     label: 'Noam Lévy',
-    roleBadge: 'CDC · Après',
+    roleBadge: 'CDC · BC 1',
+    campCode: 'BC 1',
     email: 'noam.levy@eeif.org',
-    passwordHint: 'demo-cdc-apres',
+    passeportEiId: 'EI-2026-1120',
     role: 'CDC',
     phase: 'apres',
-    description: 'Preuves photo, validations QG & demandes en attente',
+    description: 'Après le camp BC 1 — preuves & validations QG',
   },
   {
     id: 'qg-admin',
     label: 'Admin QG EEIF',
     roleBadge: 'QG_ADMIN',
     email: 'qg.admin@eeif.org',
-    passwordHint: 'demo-qg',
+    passeportEiId: 'EI-2026-0001',
     role: 'QG_ADMIN',
-    description: 'Vue nationale QG, validation des preuves & exports',
+    description: 'Vue nationale QG par camp (BC / BM) & validations',
+  },
+]
+
+const SEED_CAMPS: Camp[] = [
+  {
+    id: 'camp-bm-1',
+    branch: 'BM',
+    number: 1,
+    code: 'BM 1',
+    groupeLocal: 'GL Robert Gamzon — Paris',
+    createdAt: '2026-05-10T09:00:00.000Z',
+  },
+  {
+    id: 'camp-bc-1',
+    branch: 'BC',
+    number: 1,
+    code: 'BC 1',
+    groupeLocal: 'GL Marianne Cohn — Lyon',
+    createdAt: '2026-05-12T14:00:00.000Z',
+  },
+  {
+    id: 'camp-bc-2',
+    branch: 'BC',
+    number: 2,
+    code: 'BC 2',
+    groupeLocal: 'GL Edmond Fleg — Marseille',
+    createdAt: '2026-05-15T11:00:00.000Z',
   },
 ]
 
@@ -77,15 +123,29 @@ const SEED_USERS: User[] = [
     prenom: 'Sarah',
     nom: 'Cohen',
     email: 'sarah.cohen@eeif.org',
+    passeportEiId: 'EI-2026-1042',
     role_scout: 'CDC',
+    campId: 'camp-bm-1',
     groupeLocal: 'GL Robert Gamzon — Paris',
     createdAt: '2026-05-10T09:00:00.000Z',
+  },
+  {
+    id: 'user-anim-yohann',
+    prenom: 'Yohann',
+    nom: 'Sebban',
+    email: 'yohann.sebban@eeif.org',
+    passeportEiId: 'EI-2026-1089',
+    role_scout: 'ANIMATEUR',
+    campId: 'camp-bm-1',
+    groupeLocal: 'GL Robert Gamzon — Paris',
+    createdAt: '2026-05-11T10:20:00.000Z',
   },
   {
     id: 'user-qg-admin',
     prenom: 'Admin',
     nom: 'QG EEIF',
     email: 'qg.admin@eeif.org',
+    passeportEiId: 'EI-2026-0001',
     role_scout: 'QG_ADMIN',
     groupeLocal: 'Centre National — 27 av. de Ségur',
     createdAt: '2026-05-01T08:00:00.000Z',
@@ -95,16 +155,31 @@ const SEED_USERS: User[] = [
     prenom: 'Noam',
     nom: 'Lévy',
     email: 'noam.levy@eeif.org',
+    passeportEiId: 'EI-2026-1120',
     role_scout: 'CDC',
+    campId: 'camp-bc-1',
     groupeLocal: 'GL Marianne Cohn — Lyon',
     createdAt: '2026-05-12T14:30:00.000Z',
+  },
+  {
+    id: 'user-anim-maya',
+    prenom: 'Maya',
+    nom: 'Azoulay',
+    email: 'maya.azoulay@eeif.org',
+    passeportEiId: 'EI-2026-1154',
+    role_scout: 'ANIMATEUR',
+    campId: 'camp-bc-1',
+    groupeLocal: 'GL Marianne Cohn — Lyon',
+    createdAt: '2026-05-13T09:45:00.000Z',
   },
   {
     id: 'user-cdc-lea',
     prenom: 'Léa',
     nom: 'Benhamou',
     email: 'lea.benhamou@eeif.org',
+    passeportEiId: 'EI-2026-1208',
     role_scout: 'CDC',
+    campId: 'camp-bc-2',
     groupeLocal: 'GL Edmond Fleg — Marseille',
     createdAt: '2026-05-15T11:15:00.000Z',
   },
@@ -128,7 +203,7 @@ function makeDemoProof(
   }
 }
 
-const NOAM_SEED_REVIEWS: MissionReviewsMap = {
+const BC1_SEED_REVIEWS: MissionReviewsMap = {
   'bois-eco-visu': {
     validatedPercent: 100,
     proposedPercent: 100,
@@ -145,6 +220,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
     ],
     cdcNote:
       'Tous les panneaux d’équipes réalisés directement sur écorces avec peinture biodégradable.',
+    submittedByName: 'Noam Lévy',
     qgFeedback: 'Superbe réalisation, zéro planche gaspillée ! Validé à 100 %.',
     submittedAt: '2026-07-12T10:15:00.000Z',
     reviewedAt: '2026-07-12T16:30:00.000Z',
@@ -164,6 +240,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
       ),
     ],
     cdcNote: 'Tables et portique assemblés avec des vis, reste le coin cuisine.',
+    submittedByName: 'Maya Azoulay',
     qgFeedback:
       'Très bon avancement ! Validé à 60 % en attendant la photo du coin cuisine terminé.',
     submittedAt: '2026-07-14T15:00:00.000Z',
@@ -185,6 +262,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
     ],
     cdcNote:
       'Accord validé avec la scierie voisine pour déposer tout le bois démonté en fin de camp.',
+    submittedByName: 'Noam Lévy',
     submittedAt: '2026-07-18T11:20:00.000Z',
   },
   'feu-couvercles-cuisson': {
@@ -202,6 +280,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
       ),
     ],
     cdcNote: 'Couvercles systématiques sur chaque marmite dès J1.',
+    submittedByName: 'Maya Azoulay',
     qgFeedback: 'Parfait, conforme aux consignes.',
     submittedAt: '2026-07-13T12:40:00.000Z',
     reviewedAt: '2026-07-13T17:00:00.000Z',
@@ -221,6 +300,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
       ),
     ],
     cdcNote: 'Facture intendance et photo des bidons Écolabel distribués.',
+    submittedByName: 'Noam Lévy',
     qgFeedback: 'Validé à 100 %.',
     submittedAt: '2026-07-10T09:30:00.000Z',
     reviewedAt: '2026-07-11T08:45:00.000Z',
@@ -240,6 +320,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
       ),
     ],
     cdcNote: '3 bacs en place et affichages collés pour les jeunes.',
+    submittedByName: 'Maya Azoulay',
     qgFeedback: 'Très clair, validé à 75 %.',
     submittedAt: '2026-07-15T14:00:00.000Z',
     reviewedAt: '2026-07-15T19:00:00.000Z',
@@ -259,6 +340,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
       ),
     ],
     cdcNote: 'Grille des 2 premières semaines : 60 % de repas végé.',
+    submittedByName: 'Noam Lévy',
     qgFeedback: 'Objectif dépassé, bravo !',
     submittedAt: '2026-07-16T09:00:00.000Z',
     reviewedAt: '2026-07-16T11:30:00.000Z',
@@ -278,6 +360,7 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
       ),
     ],
     cdcNote: 'Inventaire complet effectué avec le GL voisin.',
+    submittedByName: 'Noam Lévy',
     qgFeedback: 'Validé à 100 %.',
     submittedAt: '2026-07-05T16:00:00.000Z',
     reviewedAt: '2026-07-06T10:00:00.000Z',
@@ -298,10 +381,11 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
     ],
     cdcNote:
       'Le composteur tourne bien depuis 10 jours avec le broyat de feuilles mortes.',
+    submittedByName: 'Maya Azoulay',
     submittedAt: '2026-07-18T17:45:00.000Z',
     reviewedAt: '2026-07-12T10:00:00.000Z',
   },
-  'custom-noam-1': {
+  'custom-bc1-1': {
     validatedPercent: 90,
     proposedPercent: 90,
     validationStatus: 'VALIDEE',
@@ -316,24 +400,34 @@ const NOAM_SEED_REVIEWS: MissionReviewsMap = {
       ),
     ],
     cdcNote: 'Chaque équipe est passée au moins une fois, gros succès au quiz.',
+    submittedByName: 'Maya Azoulay',
     qgFeedback: 'Excellente initiative pédagogique, validée à 90 % !',
     submittedAt: '2026-07-17T18:00:00.000Z',
     reviewedAt: '2026-07-17T20:15:00.000Z',
   },
 }
 
-const SEED_REPORTS: Record<string, CdcReport> = {
-  'user-cdc-sarah': {
-    userId: 'user-cdc-sarah',
+const SEED_REPORTS: Record<string, CampReport> = {
+  'camp-bm-1': {
+    campId: 'camp-bm-1',
     status: 'EN_COURS',
-    selectedMissionIds: [],
+    selectedMissionIds: [
+      'bois-eco-visu',
+      'feu-couvercles-cuisson',
+      'eau-gourdes-zero-bouteille',
+    ],
     customMissions: [],
     progress: {},
     missionReviews: {},
-    updatedAt: '2026-05-18T10:00:00.000Z',
+    lastEditedBy: {
+      userId: 'user-cdc-sarah',
+      fullName: 'Sarah Cohen',
+      role: 'CDC',
+    },
+    updatedAt: '2026-06-18T10:15:00.000Z',
   },
-  'user-cdc-noam': {
-    userId: 'user-cdc-noam',
+  'camp-bc-1': {
+    campId: 'camp-bc-1',
     status: 'VALIDE',
     selectedMissionIds: [
       'bois-eco-visu',
@@ -345,31 +439,42 @@ const SEED_REPORTS: Record<string, CdcReport> = {
       'alim-repas-vegetariens',
       'matos-inventaire-reemploi',
       'dechets-compost-camp',
-      'custom-noam-1',
+      'custom-bc1-1',
     ],
     customMissions: [
       {
-        id: 'custom-noam-1',
+        id: 'custom-bc1-1',
         moduleId: 'dechets',
         title: 'Brigade Verte tournante par équipe',
         description:
           'Chaque jour, une équipe différente vérifie la station de tri, le compost et anime un quiz éco de 5 minutes après le repas.',
         isCustom: true,
-        createdByUserId: 'user-cdc-noam',
+        createdByUserId: 'user-anim-maya',
+        createdByName: 'Maya Azoulay',
       },
     ],
     progress: Object.fromEntries(
-      Object.entries(NOAM_SEED_REVIEWS).map(([id, entry]) => [
+      Object.entries(BC1_SEED_REVIEWS).map(([id, entry]) => [
         id,
         entry.validatedPercent,
       ]),
     ),
-    missionReviews: NOAM_SEED_REVIEWS,
+    missionReviews: BC1_SEED_REVIEWS,
+    lastEditedBy: {
+      userId: 'user-anim-maya',
+      fullName: 'Maya Azoulay',
+      role: 'ANIMATEUR',
+    },
+    submittedBy: {
+      userId: 'user-cdc-noam',
+      fullName: 'Noam Lévy',
+      role: 'CDC',
+    },
     submittedAt: '2026-06-02T16:45:00.000Z',
     updatedAt: '2026-07-18T19:20:00.000Z',
   },
-  'user-cdc-lea': {
-    userId: 'user-cdc-lea',
+  'camp-bc-2': {
+    campId: 'camp-bc-2',
     status: 'EN_COURS',
     selectedMissionIds: [
       'bois-local',
@@ -382,6 +487,11 @@ const SEED_REPORTS: Record<string, CdcReport> = {
     customMissions: [],
     progress: {},
     missionReviews: {},
+    lastEditedBy: {
+      userId: 'user-cdc-lea',
+      fullName: 'Léa Benhamou',
+      role: 'CDC',
+    },
     updatedAt: '2026-06-05T09:10:00.000Z',
   },
 }
@@ -409,26 +519,39 @@ function ensureSeeded(): void {
   if (typeof window === 'undefined') return
   const alreadySeeded = window.localStorage.getItem(STORAGE_KEYS.SEEDED)
   if (!alreadySeeded) {
+    writeJson(STORAGE_KEYS.CAMPS, SEED_CAMPS)
     writeJson(STORAGE_KEYS.USERS, SEED_USERS)
     writeJson(STORAGE_KEYS.REPORTS, SEED_REPORTS)
     window.localStorage.setItem(STORAGE_KEYS.SEEDED, 'true')
   }
 }
 
-function createEmptyReport(userId: string): CdcReport {
+function createEmptyCampReport(
+  campId: string,
+  editor?: EditorAttribution,
+): CampReport {
   return {
-    userId,
+    campId,
     status: 'EN_COURS',
     selectedMissionIds: [],
     customMissions: [],
     progress: {},
     missionReviews: {},
+    lastEditedBy: editor,
     updatedAt: new Date().toISOString(),
   }
 }
 
+export function userToEditor(user: User): EditorAttribution {
+  return {
+    userId: user.id,
+    fullName: `${user.prenom} ${user.nom}`.trim(),
+    role: user.role_scout,
+  }
+}
+
 export function getMissionReviewEntry(
-  report: CdcReport,
+  report: CampReport,
   missionId: string,
 ): MissionProgressEntry {
   const existing = report.missionReviews?.[missionId]
@@ -441,7 +564,7 @@ export function getMissionReviewEntry(
   }
 }
 
-function normalizeReport(raw: CdcReport): CdcReport {
+function normalizeReport(raw: CampReport): CampReport {
   const reviews: MissionReviewsMap = { ...(raw.missionReviews ?? {}) }
   const syncedProgress: Record<string, number> = { ...(raw.progress ?? {}) }
 
@@ -464,7 +587,7 @@ function normalizeReport(raw: CdcReport): CdcReport {
   }
 }
 
-export function resolveReportMissions(report: CdcReport): Mission[] {
+export function resolveReportMissions(report: CampReport): Mission[] {
   const allById = new Map<string, Mission>()
   for (const m of CATALOG_MISSIONS) {
     allById.set(m.id, m)
@@ -480,7 +603,7 @@ export function resolveReportMissions(report: CdcReport): Mission[] {
 /**
  * Calcule la progression officielle globale (moyenne des pourcentages validés par le QG).
  */
-export function calculateOverallProgress(report: CdcReport): number {
+export function calculateOverallProgress(report: CampReport): number {
   if (report.selectedMissionIds.length === 0) return 0
   const total = report.selectedMissionIds.reduce((sum, id) => {
     const entry = getMissionReviewEntry(report, id)
@@ -489,11 +612,16 @@ export function calculateOverallProgress(report: CdcReport): number {
   return Math.round(total / report.selectedMissionIds.length)
 }
 
-export function countPendingReviews(report: CdcReport): number {
+export function countPendingReviews(report: CampReport): number {
   if (report.status !== 'VALIDE') return 0
   return report.selectedMissionIds.filter(
     (id) => getMissionReviewEntry(report, id).validationStatus === 'EN_ATTENTE',
   ).length
+}
+
+function generatePasseportEiId(): string {
+  const randomDigits = Math.floor(2000 + Math.random() * 7999)
+  return `EI-${new Date().getFullYear()}-${randomDigits}`
 }
 
 export const dbService = {
@@ -501,9 +629,60 @@ export const dbService = {
     ensureSeeded()
   },
 
+  getCamps(): Camp[] {
+    ensureSeeded()
+    return readJson<Camp[]>(STORAGE_KEYS.CAMPS, SEED_CAMPS)
+  },
+
+  getCampById(campId?: string): Camp | null {
+    if (!campId) return null
+    return this.getCamps().find((c) => c.id === campId) ?? null
+  },
+
+  getNextCampNumber(branch: CampBranch): number {
+    const sameBranch = this.getCamps().filter((c) => c.branch === branch)
+    const maxNum = sameBranch.reduce((max, c) => Math.max(max, c.number), 0)
+    return Math.max(sameBranch.length, maxNum) + 1
+  },
+
+  getNextCampCode(branch: CampBranch): string {
+    return `${branch} ${this.getNextCampNumber(branch)}`
+  },
+
+  createCamp(branch: CampBranch, groupeLocal?: string): Camp {
+    ensureSeeded()
+    const camps = this.getCamps()
+    const number = this.getNextCampNumber(branch)
+    const code = `${branch} ${number}`
+    const newCamp: Camp = {
+      id: `camp-${branch.toLowerCase()}-${number}-${Date.now().toString(36).slice(-3)}`,
+      branch,
+      number,
+      code,
+      groupeLocal: groupeLocal?.trim() || undefined,
+      createdAt: new Date().toISOString(),
+    }
+
+    writeJson(STORAGE_KEYS.CAMPS, [...camps, newCamp])
+
+    const reports = readJson<Record<string, CampReport>>(
+      STORAGE_KEYS.REPORTS,
+      SEED_REPORTS,
+    )
+    reports[newCamp.id] = createEmptyCampReport(newCamp.id)
+    writeJson(STORAGE_KEYS.REPORTS, reports)
+
+    return newCamp
+  },
+
   getUsers(): User[] {
     ensureSeeded()
     return readJson<User[]>(STORAGE_KEYS.USERS, SEED_USERS)
+  },
+
+  getCampMembers(campId?: string): User[] {
+    if (!campId) return []
+    return this.getUsers().filter((u) => u.campId === campId)
   },
 
   getCurrentUser(): User | null {
@@ -513,16 +692,21 @@ export const dbService = {
     return this.getUsers().find((u) => u.id === userId) ?? null
   },
 
-  loginByEmail(email: string): { user?: User; error?: string } {
+  /**
+   * Connexion via Passeport EI (adresse email EEIF ou identifiant Passeport EI).
+   */
+  loginWithPasseportEi(identifier: string): { user?: User; error?: string } {
     ensureSeeded()
-    const normalized = email.trim().toLowerCase()
+    const normalized = identifier.trim().toLowerCase()
     const user = this.getUsers().find(
-      (u) => u.email.trim().toLowerCase() === normalized,
+      (u) =>
+        u.email.trim().toLowerCase() === normalized ||
+        u.passeportEiId.trim().toLowerCase() === normalized,
     )
     if (!user) {
       return {
         error:
-          'Aucun compte trouvé avec cette adresse email. Utilisez un compte de démonstration ou créez un compte.',
+          'Aucun compte Passeport EI trouvé avec cet email ou identifiant. Utilisez un compte de démonstration ou créez votre accès.',
       }
     }
     window.localStorage.setItem(STORAGE_KEYS.SESSION_USER_ID, user.id)
@@ -533,16 +717,40 @@ export const dbService = {
     prenom: string
     nom: string
     email: string
+    passeportEiId?: string
     role_scout: ScoutRole
+    campMode?: 'existing' | 'new'
+    campId?: string
+    newCampBranch?: CampBranch
     groupeLocal?: string
-  }): { user?: User; error?: string } {
+  }): { user?: User; camp?: Camp; error?: string } {
     ensureSeeded()
     const normalizedEmail = input.email.trim().toLowerCase()
     const users = this.getUsers()
     if (users.some((u) => u.email.trim().toLowerCase() === normalizedEmail)) {
       return {
         error:
-          'Un compte existe déjà avec cette adresse email. Essayez de vous connecter.',
+          'Un compte Passeport EI existe déjà avec cette adresse email. Essayez de vous connecter.',
+      }
+    }
+
+    const needsCamp =
+      input.role_scout === 'CDC' || input.role_scout === 'ANIMATEUR'
+    let linkedCamp: Camp | undefined
+
+    if (needsCamp) {
+      if (input.campMode === 'new') {
+        const branch: CampBranch = input.newCampBranch ?? 'BM'
+        linkedCamp = this.createCamp(branch, input.groupeLocal)
+      } else {
+        const found = this.getCampById(input.campId)
+        if (!found) {
+          return {
+            error:
+              'Veuillez sélectionner un camp existant (BC / BM) ou créer un nouveau camp.',
+          }
+        }
+        linkedCamp = found
       }
     }
 
@@ -551,49 +759,41 @@ export const dbService = {
       prenom: input.prenom.trim(),
       nom: input.nom.trim(),
       email: normalizedEmail,
+      passeportEiId: input.passeportEiId?.trim() || generatePasseportEiId(),
       role_scout: input.role_scout,
-      groupeLocal: input.groupeLocal?.trim() || undefined,
+      campId: linkedCamp?.id,
+      groupeLocal:
+        input.groupeLocal?.trim() || linkedCamp?.groupeLocal || undefined,
       createdAt: new Date().toISOString(),
     }
 
-    const updatedUsers = [...users, newUser]
-    writeJson(STORAGE_KEYS.USERS, updatedUsers)
-
-    if (newUser.role_scout === 'CDC') {
-      const reports = readJson<Record<string, CdcReport>>(
-        STORAGE_KEYS.REPORTS,
-        SEED_REPORTS,
-      )
-      reports[newUser.id] = createEmptyReport(newUser.id)
-      writeJson(STORAGE_KEYS.REPORTS, reports)
-    }
-
+    writeJson(STORAGE_KEYS.USERS, [...users, newUser])
     window.localStorage.setItem(STORAGE_KEYS.SESSION_USER_ID, newUser.id)
-    return { user: newUser }
+    return { user: newUser, camp: linkedCamp }
   },
 
   logout(): void {
     window.localStorage.removeItem(STORAGE_KEYS.SESSION_USER_ID)
   },
 
-  getReport(userId: string): CdcReport {
+  getCampReport(campId: string): CampReport {
     ensureSeeded()
-    const reports = readJson<Record<string, CdcReport>>(
+    const reports = readJson<Record<string, CampReport>>(
       STORAGE_KEYS.REPORTS,
       SEED_REPORTS,
     )
-    if (!reports[userId]) {
-      const empty = createEmptyReport(userId)
-      reports[userId] = empty
+    if (!reports[campId]) {
+      const empty = createEmptyCampReport(campId)
+      reports[campId] = empty
       writeJson(STORAGE_KEYS.REPORTS, reports)
       return empty
     }
-    return normalizeReport(reports[userId])
+    return normalizeReport(reports[campId])
   },
 
-  saveReport(report: CdcReport): CdcReport {
+  saveCampReport(report: CampReport): CampReport {
     ensureSeeded()
-    const reports = readJson<Record<string, CdcReport>>(
+    const reports = readJson<Record<string, CampReport>>(
       STORAGE_KEYS.REPORTS,
       SEED_REPORTS,
     )
@@ -601,27 +801,29 @@ export const dbService = {
       ...report,
       updatedAt: new Date().toISOString(),
     })
-    reports[report.userId] = nextReport
+    reports[report.campId] = nextReport
     writeJson(STORAGE_KEYS.REPORTS, reports)
     return nextReport
   },
 
   toggleMissionSelection(
-    userId: string,
+    campId: string,
     missionId: string,
-  ): { report: CdcReport; limitReached?: boolean } {
-    const report = this.getReport(userId)
+    editor: EditorAttribution,
+  ): { report: CampReport; limitReached?: boolean } {
+    const report = this.getCampReport(campId)
     if (report.status === 'VALIDE') {
       return { report }
     }
 
     const exists = report.selectedMissionIds.includes(missionId)
     if (exists) {
-      const next = this.saveReport({
+      const next = this.saveCampReport({
         ...report,
         selectedMissionIds: report.selectedMissionIds.filter(
           (id) => id !== missionId,
         ),
+        lastEditedBy: editor,
       })
       return { report: next }
     }
@@ -632,26 +834,29 @@ export const dbService = {
       return { report, limitReached: true }
     }
 
-    const next = this.saveReport({
+    const next = this.saveCampReport({
       ...report,
       selectedMissionIds: [...report.selectedMissionIds, missionId],
+      lastEditedBy: editor,
     })
     return { report: next }
   },
 
   addCustomMission(
-    userId: string,
+    campId: string,
     input: CustomMissionInput,
+    editor: EditorAttribution,
     autoSelect = true,
-  ): { report: CdcReport; mission: Mission } {
-    const report = this.getReport(userId)
+  ): { report: CampReport; mission: Mission } {
+    const report = this.getCampReport(campId)
     const mission: Mission = {
       id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       moduleId: input.moduleId,
       title: input.title.trim(),
       description: input.description.trim(),
       isCustom: true,
-      createdByUserId: userId,
+      createdByUserId: editor.userId,
+      createdByName: editor.fullName,
     }
 
     const canSelect =
@@ -659,31 +864,37 @@ export const dbService = {
       report.status === 'EN_COURS' &&
       report.selectedMissionIds.length < APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS
 
-    const next = this.saveReport({
+    const next = this.saveCampReport({
       ...report,
       customMissions: [...report.customMissions, mission],
       selectedMissionIds: canSelect
         ? [...report.selectedMissionIds, mission.id]
         : report.selectedMissionIds,
+      lastEditedBy: editor,
     })
 
     return { report: next, mission }
   },
 
-  deleteCustomMission(userId: string, missionId: string): CdcReport {
-    const report = this.getReport(userId)
+  deleteCustomMission(
+    campId: string,
+    missionId: string,
+    editor: EditorAttribution,
+  ): CampReport {
+    const report = this.getCampReport(campId)
     if (report.status === 'VALIDE') return report
-    return this.saveReport({
+    return this.saveCampReport({
       ...report,
       customMissions: report.customMissions.filter((m) => m.id !== missionId),
       selectedMissionIds: report.selectedMissionIds.filter(
         (id) => id !== missionId,
       ),
+      lastEditedBy: editor,
     })
   },
 
-  submitReport(userId: string): CdcReport {
-    const report = this.getReport(userId)
+  submitCampReport(campId: string, editor: EditorAttribution): CampReport {
+    const report = this.getCampReport(campId)
     const initialProgress = { ...report.progress }
     const initialReviews: MissionReviewsMap = { ...report.missionReviews }
 
@@ -700,29 +911,31 @@ export const dbService = {
       }
     }
 
-    return this.saveReport({
+    return this.saveCampReport({
       ...report,
       status: 'VALIDE',
       progress: initialProgress,
       missionReviews: initialReviews,
+      lastEditedBy: editor,
+      submittedBy: editor,
       submittedAt: new Date().toISOString(),
     })
   },
 
   /**
-   * Soumission d'une proposition d'avancement par le CDC.
-   * Exige impérativement au moins une photo ou un fichier justificatif.
-   * Le statut passe à `EN_ATTENTE` jusqu'à validation / décision du QG.
+   * Soumission d'une proposition d'avancement par un CDC ou Animateur du camp.
+   * Exige impérativement au moins une photo, vidéo ou fichier justificatif.
    */
   submitMissionProgressProposal(
-    userId: string,
+    campId: string,
     missionId: string,
     payload: {
       proposedPercent: number
       proofs: ProofFile[]
       cdcNote?: string
     },
-  ): { report?: CdcReport; error?: string } {
+    editor: EditorAttribution,
+  ): { report?: CampReport; error?: string } {
     if (!payload.proofs || payload.proofs.length === 0) {
       return {
         error:
@@ -730,7 +943,7 @@ export const dbService = {
       }
     }
 
-    const report = this.getReport(userId)
+    const report = this.getCampReport(campId)
     const prev = getMissionReviewEntry(report, missionId)
     const clampedProposed = Math.max(
       0,
@@ -743,11 +956,13 @@ export const dbService = {
       validationStatus: 'EN_ATTENTE',
       proofs: [...prev.proofs, ...payload.proofs],
       cdcNote: payload.cdcNote?.trim() || prev.cdcNote,
+      submittedByName: editor.fullName,
       submittedAt: new Date().toISOString(),
     }
 
-    const next = this.saveReport({
+    const next = this.saveCampReport({
       ...report,
+      lastEditedBy: editor,
       missionReviews: {
         ...report.missionReviews,
         [missionId]: updatedEntry,
@@ -758,19 +973,17 @@ export const dbService = {
   },
 
   /**
-   * Validation ou ajustement de l'avancement par le QG.
-   * Le QG peut accepter le % proposé par le CDC ou décider librement d'un autre %
-   * (ex. CDC propose 50 %, le QG valide 40 %).
+   * Validation ou ajustement de l'avancement par le QG pour un camp donné.
    */
   reviewMissionProgressByQg(
-    cdcUserId: string,
+    campId: string,
     missionId: string,
     payload: {
       validatedPercent: number
       qgFeedback?: string
     },
-  ): CdcReport {
-    const report = this.getReport(cdcUserId)
+  ): CampReport {
+    const report = this.getCampReport(campId)
     const prev = getMissionReviewEntry(report, missionId)
     const clampedValidated = Math.max(
       0,
@@ -785,7 +998,7 @@ export const dbService = {
       reviewedAt: new Date().toISOString(),
     }
 
-    return this.saveReport({
+    return this.saveCampReport({
       ...report,
       progress: {
         ...report.progress,
@@ -798,17 +1011,25 @@ export const dbService = {
     })
   },
 
-  resetReportToBeforeCamp(userId: string): CdcReport {
-    return this.saveReport(createEmptyReport(userId))
+  resetReportToBeforeCamp(
+    campId: string,
+    editor: EditorAttribution,
+  ): CampReport {
+    return this.saveCampReport(createEmptyCampReport(campId, editor))
   },
 
-  getAllCdcReports(): CdcWithReport[] {
+  getAllCampReports(): CampWithReport[] {
     ensureSeeded()
-    const users = this.getUsers().filter((u) => u.role_scout === 'CDC')
-    return users.map((user) => {
-      const report = this.getReport(user.id)
+    const camps = this.getCamps()
+    const users = this.getUsers()
+    return camps.map((camp) => {
+      const members = users.filter((u) => u.campId === camp.id)
+      const cdc = members.find((u) => u.role_scout === 'CDC') ?? members[0]
+      const report = this.getCampReport(camp.id)
       return {
-        user,
+        camp,
+        members,
+        cdc,
         report,
         resolvedMissions: resolveReportMissions(report),
         overallProgress: calculateOverallProgress(report),
@@ -819,6 +1040,7 @@ export const dbService = {
 
   resetDemoData(): void {
     window.localStorage.removeItem(STORAGE_KEYS.SEEDED)
+    window.localStorage.removeItem(STORAGE_KEYS.CAMPS)
     window.localStorage.removeItem(STORAGE_KEYS.USERS)
     window.localStorage.removeItem(STORAGE_KEYS.REPORTS)
     window.localStorage.removeItem(STORAGE_KEYS.SESSION_USER_ID)

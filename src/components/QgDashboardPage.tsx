@@ -12,6 +12,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Tent,
   Users,
   Video,
   X,
@@ -22,7 +23,7 @@ import { useApp } from '../context/appContextDef'
 import { MODULE_MAP, MODULES } from '../data/missions'
 import { getMissionReviewEntry } from '../services/db'
 import type {
-  CdcWithReport,
+  CampWithReport,
   Mission,
   MissionProgressEntry,
   ProofFile,
@@ -61,13 +62,22 @@ function downloadFile(filename: string, content: string, mimeType: string) {
   URL.revokeObjectURL(url)
 }
 
-function buildMarkdownExport(entry: CdcWithReport): string {
+function buildMarkdownExport(entry: CampWithReport): string {
+  const branchName =
+    entry.camp.branch === 'BC' ? 'Branche Cadette' : 'Branche Moyenne'
+  const teamText = entry.members
+    .map(
+      (m) =>
+        `${m.prenom} ${m.nom} (${m.role_scout === 'CDC' ? 'CDC' : 'Animateur'})`,
+    )
+    .join(', ')
+
   const lines: string[] = [
-    `# Compte rendu ${APP_CONFIG.APP_NAME} — ${APP_CONFIG.ORGANIZATION_SHORT}`,
+    `# Compte rendu ${APP_CONFIG.APP_NAME} — Camp ${entry.camp.code} (${APP_CONFIG.ORGANIZATION_SHORT})`,
     '',
-    `- **Chef de Camp (CDC)** : ${entry.user.prenom} ${entry.user.nom}`,
-    `- **Email** : ${entry.user.email}`,
-    `- **Groupe Local / Camp** : ${entry.user.groupeLocal ?? 'Non renseigné'}`,
+    `- **Camp** : ${entry.camp.code} — ${branchName}`,
+    `- **Groupe Local** : ${entry.camp.groupeLocal ?? 'Non renseigné'}`,
+    `- **Équipe du camp** : ${teamText || 'Aucun membre enregistré'}`,
     `- **Statut** : ${entry.report.status === 'VALIDE' ? 'Validé' : 'En cours'}`,
     `- **Avancement global validé QG** : ${entry.overallProgress}%`,
     `- **Demandes en attente QG** : ${entry.pendingReviewsCount}`,
@@ -107,12 +117,12 @@ function buildMarkdownExport(entry: CdcWithReport): string {
 }
 
 interface QgMissionReviewCardProps {
-  cdcUserId: string
+  campId: string
   mission: Mission
   review: MissionProgressEntry
   canReview: boolean
   onReview: (
-    cdcUserId: string,
+    campId: string,
     missionId: string,
     payload: { validatedPercent: number; qgFeedback?: string },
   ) => void
@@ -120,7 +130,7 @@ interface QgMissionReviewCardProps {
 }
 
 function QgMissionReviewCard({
-  cdcUserId,
+  campId,
   mission,
   review,
   canReview,
@@ -130,13 +140,13 @@ function QgMissionReviewCard({
   const mod = MODULE_MAP[mission.moduleId]
   const isPending = review.validationStatus === 'EN_ATTENTE'
 
-  // Par défaut, pré-remplir avec le % proposé par le CDC si en attente, sinon le % validé actuel
   const defaultDecision =
     isPending && typeof review.proposedPercent === 'number'
       ? review.proposedPercent
       : review.validatedPercent
 
-  const [decisionPercent, setDecisionPercent] = useState<number>(defaultDecision)
+  const [decisionPercent, setDecisionPercent] =
+    useState<number>(defaultDecision)
   const [feedback, setFeedback] = useState<string>(review.qgFeedback ?? '')
 
   const isAdjustedFromProposal =
@@ -145,7 +155,7 @@ function QgMissionReviewCard({
 
   const handleValidate = (e: React.FormEvent) => {
     e.preventDefault()
-    onReview(cdcUserId, mission.id, {
+    onReview(campId, mission.id, {
       validatedPercent: decisionPercent,
       qgFeedback: feedback,
     })
@@ -214,11 +224,15 @@ function QgMissionReviewCard({
           </div>
         </div>
 
-        {/* Note CDC + preuves uploadées */}
-        {review.cdcNote && (
+        {/* Note équipe + preuves uploadées */}
+        {(review.cdcNote || review.submittedByName) && (
           <p className="mt-2 rounded-lg bg-white/80 px-2.5 py-1.5 text-xs text-[#1c1f2a] ring-1 ring-[#e2e4ec]">
-            <strong className="font-heading text-[#002798]">Note CDC :</strong>{' '}
-            « {review.cdcNote} »
+            <strong className="font-heading text-[#002798]">
+              {review.submittedByName
+                ? `Envoyé par ${review.submittedByName} :`
+                : 'Note camp :'}
+            </strong>{' '}
+            {review.cdcNote ? `« ${review.cdcNote} »` : 'Justificatif transmis'}
           </p>
         )}
 
@@ -277,7 +291,7 @@ function QgMissionReviewCard({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-heading font-semibold text-[#1c1f2a]">
               {isPending
-                ? `Proposé CDC : ${review.proposedPercent ?? 0}% · Décision QG :`
+                ? `Proposé camp : ${review.proposedPercent ?? 0}% · Décision QG :`
                 : 'Décision / ajustement QG :'}
             </span>
             <div className="flex items-center gap-1.5">
@@ -360,11 +374,11 @@ function QgMissionReviewCard({
 }
 
 export function QgDashboardPage() {
-  const { allCdcReports, refreshQgData, reviewMissionByQg, notify } = useApp()
+  const { allCampReports, refreshQgData, reviewMissionByQg, notify } = useApp()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
-  const [previewEntry, setPreviewEntry] = useState<CdcWithReport | null>(null)
-  const [expandedUserId, setExpandedUserId] = useState<string | null>(null)
+  const [previewEntry, setPreviewEntry] = useState<CampWithReport | null>(null)
+  const [expandedCampId, setExpandedCampId] = useState<string | null>(null)
   const [previewProof, setPreviewProof] = useState<ProofFile | null>(null)
 
   useEffect(() => {
@@ -372,15 +386,15 @@ export function QgDashboardPage() {
   }, [refreshQgData])
 
   const stats = useMemo(() => {
-    const total = allCdcReports.length
-    const validated = allCdcReports.filter(
+    const total = allCampReports.length
+    const validated = allCampReports.filter(
       (c) => c.report.status === 'VALIDE',
     ).length
-    const pendingReviewsTotal = allCdcReports.reduce(
+    const pendingReviewsTotal = allCampReports.reduce(
       (sum, c) => sum + c.pendingReviewsCount,
       0,
     )
-    const validatedEntries = allCdcReports.filter(
+    const validatedEntries = allCampReports.filter(
       (c) => c.report.status === 'VALIDE',
     )
     const avgProgress =
@@ -391,10 +405,10 @@ export function QgDashboardPage() {
           )
         : 0
     return { total, validated, pendingReviewsTotal, avgProgress }
-  }, [allCdcReports])
+  }, [allCampReports])
 
   const filteredReports = useMemo(() => {
-    return allCdcReports.filter((entry) => {
+    return allCampReports.filter((entry) => {
       if (
         statusFilter === 'PENDING_REVIEWS' &&
         entry.pendingReviewsCount === 0
@@ -409,26 +423,37 @@ export function QgDashboardPage() {
       }
       if (!search.trim()) return true
       const q = search.toLowerCase()
+      const memberMatch = entry.members.some(
+        (m) =>
+          m.prenom.toLowerCase().includes(q) ||
+          m.nom.toLowerCase().includes(q) ||
+          m.email.toLowerCase().includes(q),
+      )
       return (
-        entry.user.prenom.toLowerCase().includes(q) ||
-        entry.user.nom.toLowerCase().includes(q) ||
-        entry.user.email.toLowerCase().includes(q) ||
-        (entry.user.groupeLocal ?? '').toLowerCase().includes(q)
+        entry.camp.code.toLowerCase().includes(q) ||
+        (entry.camp.groupeLocal ?? '').toLowerCase().includes(q) ||
+        memberMatch
       )
     })
-  }, [allCdcReports, search, statusFilter])
+  }, [allCampReports, search, statusFilter])
 
-  const handleExportJson = (entry: CdcWithReport) => {
+  const handleExportJson = (entry: CampWithReport) => {
     const payload = {
       application: APP_CONFIG.APP_NAME,
       organisation: APP_CONFIG.ORGANIZATION_SHORT,
-      cdc: {
-        id: entry.user.id,
-        prenom: entry.user.prenom,
-        nom: entry.user.nom,
-        email: entry.user.email,
-        groupeLocal: entry.user.groupeLocal ?? null,
+      camp: {
+        id: entry.camp.id,
+        code: entry.camp.code,
+        branche: entry.camp.branch,
+        groupeLocal: entry.camp.groupeLocal ?? null,
       },
+      equipe: entry.members.map((m) => ({
+        prenom: m.prenom,
+        nom: m.nom,
+        email: m.email,
+        passeportEiId: m.passeportEiId,
+        role: m.role_scout,
+      })),
       statut: entry.report.status,
       avancementGlobalValidePourcent: entry.overallProgress,
       demandesEnAttente: entry.pendingReviewsCount,
@@ -442,38 +467,32 @@ export function QgDashboardPage() {
           description: m.description,
           personnalisee: Boolean(m.isCustom),
           statutValidation: rev.validationStatus,
-          proposeParCdcPourcent: rev.proposedPercent ?? null,
+          proposeParCampPourcent: rev.proposedPercent ?? null,
           valideParQgPourcent: rev.validatedPercent,
+          soumisPar: rev.submittedByName ?? null,
           nombreJustificatifs: rev.proofs.length,
           commentaireQg: rev.qgFeedback ?? null,
         }
       }),
     }
-    const slug = `${entry.user.prenom}-${entry.user.nom}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
+    const slug = entry.camp.code.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     downloadFile(
       `compte-rendu-cn-eco-${slug}.json`,
       JSON.stringify(payload, null, 2),
       'application/json;charset=utf-8',
     )
-    notify(
-      `Compte rendu JSON de ${entry.user.prenom} ${entry.user.nom} téléchargé.`,
-      'success',
-    )
+    notify(`Compte rendu JSON du camp ${entry.camp.code} téléchargé.`, 'success')
   }
 
-  const handleExportMarkdown = (entry: CdcWithReport) => {
-    const slug = `${entry.user.prenom}-${entry.user.nom}`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
+  const handleExportMarkdown = (entry: CampWithReport) => {
+    const slug = entry.camp.code.toLowerCase().replace(/[^a-z0-9]+/g, '-')
     downloadFile(
       `compte-rendu-cn-eco-${slug}.md`,
       buildMarkdownExport(entry),
       'text/markdown;charset=utf-8',
     )
     notify(
-      `Synthèse Markdown de ${entry.user.prenom} ${entry.user.nom} téléchargée.`,
+      `Synthèse Markdown du camp ${entry.camp.code} téléchargée.`,
       'success',
     )
   }
@@ -487,12 +506,12 @@ export function QgDashboardPage() {
             Centre National · Administration QG
           </p>
           <h1 className="ei-section-title mt-1 text-2xl sm:text-3xl">
-            Tableau de bord national & validation des preuves
+            Tableau de bord national des camps (BC / BM)
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-[#5a5f70]">
-            Consultez les justificatifs photo/fichiers envoyés par chaque Chef
-            de Camp, validez leur progression ou ajustez librement le
-            pourcentage retenu par le QG.
+            Suivez les dossiers partagés de chaque camp, consultez les preuves
+            photo/vidéo/fichiers envoyées par les équipes d’animation et validez
+            ou ajustez librement le pourcentage retenu par le QG.
           </p>
         </div>
 
@@ -516,8 +535,8 @@ export function QgDashboardPage() {
           <div className="h-[4px] bg-[#002798]" />
           <div className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-[#5a5f70]">
-              <span>CDC inscrits</span>
-              <Users className="h-4 w-4 text-[#002798]" />
+              <span>Camps inscrits (BC / BM)</span>
+              <Tent className="h-4 w-4 text-[#002798]" />
             </div>
             <p className="mt-2 font-heading text-3xl font-bold text-[#002798] tabular-nums">
               {stats.total}
@@ -545,7 +564,7 @@ export function QgDashboardPage() {
           <div className="h-[4px] bg-emerald-600" />
           <div className="p-5">
             <div className="flex items-center justify-between text-xs font-semibold text-[#5a5f70]">
-              <span>Formulaires validés</span>
+              <span>Camps validés</span>
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
             </div>
             <p className="mt-2 font-heading text-3xl font-bold text-emerald-700 tabular-nums">
@@ -578,7 +597,7 @@ export function QgDashboardPage() {
           <input
             type="search"
             id="qg-search-input"
-            placeholder="Rechercher un CDC, un email ou un GL…"
+            placeholder="Rechercher un camp (BC 1, BM 1), un animateur ou un GL…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-[8px] border border-[#e2e4ec] bg-white py-2.5 pr-3.5 pl-10 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
@@ -613,21 +632,20 @@ export function QgDashboardPage() {
         </div>
       </div>
 
-      {/* Liste des CDC */}
+      {/* Liste des camps */}
       <div className="space-y-4">
         {filteredReports.length === 0 ? (
           <div className="ei-card p-10 text-center text-sm text-[#5a5f70]">
-            Aucun Chef de Camp ne correspond à ce filtre.
+            Aucun camp ne correspond à ce filtre.
           </div>
         ) : (
           filteredReports.map((entry) => {
             const isValidated = entry.report.status === 'VALIDE'
-            const isExpanded = expandedUserId === entry.user.id
+            const isExpanded = expandedCampId === entry.camp.id
             const customCount = entry.resolvedMissions.filter(
               (m) => m.isCustom,
             ).length
 
-            // Affiche en priorité les missions en attente de validation QG
             const sortedMissions = [...entry.resolvedMissions].sort((a, b) => {
               const aPending =
                 getMissionReviewEntry(entry.report, a.id).validationStatus ===
@@ -644,8 +662,8 @@ export function QgDashboardPage() {
 
             return (
               <motion.article
-                key={entry.user.id}
-                id={`qg-cdc-card-${entry.user.id}`}
+                key={entry.camp.id}
+                id={`qg-camp-card-${entry.camp.id}`}
                 layout
                 className="ei-card overflow-hidden"
               >
@@ -662,12 +680,22 @@ export function QgDashboardPage() {
                 />
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    {/* Identité CDC + statut */}
+                    {/* Identité Camp + équipe */}
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="font-heading text-lg font-bold text-[#002798]">
-                          {entry.user.prenom} {entry.user.nom}
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#002798] px-2.5 py-1 font-heading text-sm font-extrabold text-white">
+                          <Tent className="h-3.5 w-3.5 text-[#ff7f00]" />
+                          {entry.camp.code}
+                        </span>
+                        <h2 className="font-heading text-base font-bold text-[#1c1f2a]">
+                          {entry.camp.branch === 'BC'
+                            ? 'Branche Cadette'
+                            : 'Branche Moyenne'}
+                          {entry.camp.groupeLocal
+                            ? ` · ${entry.camp.groupeLocal}`
+                            : ''}
                         </h2>
+
                         {isValidated ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-heading text-xs font-bold text-emerald-800">
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
@@ -694,11 +722,18 @@ export function QgDashboardPage() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-xs text-[#5a5f70]">
-                        {entry.user.email}
-                        {entry.user.groupeLocal
-                          ? ` · ${entry.user.groupeLocal}`
-                          : ''}
+
+                      <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-[#5a5f70]">
+                        <Users className="h-3.5 w-3.5 text-[#002798]" />
+                        <span>
+                          Équipe ({entry.members.length}) :{' '}
+                          {entry.members
+                            .map(
+                              (m) =>
+                                `${m.prenom} ${m.nom} (${m.role_scout === 'CDC' ? 'CDC' : 'Anim'})`,
+                            )
+                            .join(', ') || 'Aucun membre'}
+                        </span>
                       </p>
                     </div>
 
@@ -709,7 +744,7 @@ export function QgDashboardPage() {
                           Avancement validé QG
                         </span>
                         <span
-                          id={`qg-cdc-progress-${entry.user.id}`}
+                          id={`qg-camp-progress-${entry.camp.id}`}
                           className="font-heading font-extrabold text-[#002798] tabular-nums"
                         >
                           {entry.overallProgress}%
@@ -733,9 +768,9 @@ export function QgDashboardPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        id={`btn-qg-expand-${entry.user.id}`}
+                        id={`btn-qg-expand-${entry.camp.id}`}
                         onClick={() =>
-                          setExpandedUserId(isExpanded ? null : entry.user.id)
+                          setExpandedCampId(isExpanded ? null : entry.camp.id)
                         }
                         className={`ei-btn px-3.5 py-2 text-xs ${
                           entry.pendingReviewsCount > 0 && !isExpanded
@@ -782,8 +817,8 @@ export function QgDashboardPage() {
                         <div className="mt-5 border-t border-[#e2e4ec] pt-5">
                           {sortedMissions.length === 0 ? (
                             <p className="text-sm text-[#5a5f70]">
-                              Aucune mission sélectionnée pour le moment par ce
-                              Chef de Camp.
+                              Aucune mission sélectionnée pour le moment pour ce
+                              camp.
                             </p>
                           ) : (
                             <div className="grid gap-4 md:grid-cols-2">
@@ -795,7 +830,7 @@ export function QgDashboardPage() {
                                 return (
                                   <QgMissionReviewCard
                                     key={`${mission.id}-${rev.submittedAt ?? ''}-${rev.reviewedAt ?? ''}`}
-                                    cdcUserId={entry.user.id}
+                                    campId={entry.camp.id}
                                     mission={mission}
                                     review={rev}
                                     canReview={isValidated}
@@ -817,13 +852,13 @@ export function QgDashboardPage() {
         )}
       </div>
 
-      {/* Modale d'aperçu d'une preuve photo / document */}
+      {/* Modale d'aperçu d'une preuve photo / vidéo / document */}
       <ProofLightboxModal
         proof={previewProof}
         onClose={() => setPreviewProof(null)}
       />
 
-      {/* Modale d'aperçu & export du compte rendu CDC */}
+      {/* Modale d'aperçu & export du compte rendu du Camp */}
       <AnimatePresence>
         {previewEntry && (
           <div
@@ -850,17 +885,26 @@ export function QgDashboardPage() {
               <div className="flex items-start justify-between gap-4 bg-[#002798] px-6 py-5 text-white">
                 <div>
                   <p className="font-heading text-[11px] font-bold tracking-widest text-[#ff7f00] uppercase">
-                    Compte rendu CDC · {APP_CONFIG.APP_NAME}
+                    Compte rendu Camp · {APP_CONFIG.APP_NAME}
                   </p>
                   <h2
                     id="qg-preview-title"
                     className="mt-0.5 font-heading text-xl font-bold"
                   >
-                    {previewEntry.user.prenom} {previewEntry.user.nom}
+                    Camp {previewEntry.camp.code} —{' '}
+                    {previewEntry.camp.branch === 'BC'
+                      ? 'Branche Cadette'
+                      : 'Branche Moyenne'}
                   </h2>
                   <p className="mt-0.5 text-xs text-white/80">
-                    {previewEntry.user.groupeLocal ?? previewEntry.user.email} ·
-                    Statut :{' '}
+                    {previewEntry.camp.groupeLocal
+                      ? `${previewEntry.camp.groupeLocal} · `
+                      : ''}
+                    Équipe :{' '}
+                    {previewEntry.members
+                      .map((m) => `${m.prenom} ${m.nom}`)
+                      .join(', ')}{' '}
+                    ·{' '}
                     {previewEntry.report.status === 'VALIDE'
                       ? `Validé le ${formatDateFr(previewEntry.report.submittedAt)}`
                       : 'En cours de sélection'}
@@ -907,7 +951,7 @@ export function QgDashboardPage() {
 
                 {previewEntry.resolvedMissions.length === 0 ? (
                   <p className="py-6 text-center text-sm text-[#5a5f70]">
-                    Ce Chef de Camp n’a pas encore sélectionné de mission.
+                    Ce camp n’a pas encore sélectionné de mission.
                   </p>
                 ) : (
                   <div className="space-y-4">

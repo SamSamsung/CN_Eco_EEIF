@@ -21,6 +21,7 @@ import { ModuleIcon } from './ModuleIcon'
 
 export function MissionSelectionPage() {
   const {
+    camp,
     report,
     activeModuleId,
     validation,
@@ -72,17 +73,33 @@ export function MissionSelectionPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      {/* Fil d'Ariane & raccourci fiche-guide */}
+      {/* Fil d'Ariane, statut partagé camp & raccourci fiche-guide */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          id="btn-back-to-hub"
-          onClick={returnToHub}
-          className="inline-flex items-center gap-2 rounded-lg bg-white/80 px-3.5 py-2 font-heading text-xs font-semibold text-[#002798] ring-1 ring-[#e2e4ec] backdrop-blur-xs transition-colors hover:bg-white"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Retour aux 6 modules
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="btn-back-to-hub"
+            onClick={returnToHub}
+            className="inline-flex items-center gap-2 rounded-lg bg-white/80 px-3.5 py-2 font-heading text-xs font-semibold text-[#002798] ring-1 ring-[#e2e4ec] backdrop-blur-xs transition-colors hover:bg-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Retour aux 6 modules
+          </button>
+
+          {camp && (
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/80 px-3 py-2 text-xs text-[#5a5f70] ring-1 ring-[#e2e4ec] backdrop-blur-xs">
+              <strong className="font-heading text-[#002798]">
+                Camp {camp.code}
+              </strong>
+              <span>· Sauvegarde partagée</span>
+              {report?.lastEditedBy && (
+                <span className="hidden sm:inline">
+                  (dernière modif. : {report.lastEditedBy.fullName})
+                </span>
+              )}
+            </span>
+          )}
+        </div>
 
         <button
           type="button"

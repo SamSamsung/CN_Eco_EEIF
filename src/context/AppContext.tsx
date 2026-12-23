@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { CATALOG_MISSIONS, MODULES } from '../data/missions'
-import { dbService } from '../services/db'
+import { dbService, userToEditor } from '../services/db'
 import type {
-  CdcReport,
-  CdcWithReport,
+  Camp,
+  CampBranch,
+  CampReport,
+  CampWithReport,
   CustomMissionInput,
   Mission,
   ModuleId,
@@ -14,6 +16,7 @@ import type {
 } from '../types'
 import {
   AppContext,
+  isCampTeamRole,
   type AppContextValue,
   type CdcView,
   type ValidationSummary,
@@ -32,49 +35,70 @@ function emptyCounts(): Record<ModuleId, number> {
 
 function loadInitialSession(): {
   user: User | null
-  report: CdcReport | null
-  allCdcReports: CdcWithReport[]
+  camp: Camp | null
+  campMembers: User[]
+  allCamps: Camp[]
+  report: CampReport | null
+  allCampReports: CampWithReport[]
   activeCdcView: CdcView
 } {
   if (typeof window === 'undefined') {
     return {
       user: null,
+      camp: null,
+      campMembers: [],
+      allCamps: [],
       report: null,
-      allCdcReports: [],
+      allCampReports: [],
       activeCdcView: 'hub',
     }
   }
   dbService.init()
+  const allCamps = dbService.getCamps()
   const existing = dbService.getCurrentUser()
   if (!existing) {
     return {
       user: null,
+      camp: null,
+      campMembers: [],
+      allCamps,
       report: null,
-      allCdcReports: [],
+      allCampReports: [],
       activeCdcView: 'hub',
     }
   }
-  if (existing.role_scout === 'CDC') {
-    const cdcReport = dbService.getReport(existing.id)
+  if (isCampTeamRole(existing.role_scout) && existing.campId) {
+    const camp = dbService.getCampById(existing.campId)
+    const campMembers = dbService.getCampMembers(existing.campId)
+    const campReport = dbService.getCampReport(existing.campId)
     return {
       user: existing,
-      report: cdcReport,
-      allCdcReports: [],
-      activeCdcView: cdcReport.status === 'VALIDE' ? 'after_camp' : 'hub',
+      camp,
+      campMembers,
+      allCamps,
+      report: campReport,
+      allCampReports: [],
+      activeCdcView: campReport.status === 'VALIDE' ? 'after_camp' : 'hub',
     }
   }
   if (existing.role_scout === 'QG_ADMIN') {
     return {
       user: existing,
+      camp: null,
+      campMembers: [],
+      allCamps,
       report: null,
-      allCdcReports: dbService.getAllCdcReports(),
+      allCampReports: dbService.getAllCampReports(),
       activeCdcView: 'hub',
     }
   }
   return {
     user: existing,
+    camp: null,
+    campMembers: [],
+    allCamps,
     report: null,
-    allCdcReports: [],
+    allCampReports: [],
     activeCdcView: 'hub',
   }
 }
@@ -83,9 +107,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const initial = useMemo(() => loadInitialSession(), [])
 
   const [user, setUser] = useState<User | null>(initial.user)
-  const [report, setReport] = useState<CdcReport | null>(initial.report)
-  const [allCdcReports, setAllCdcReports] = useState<CdcWithReport[]>(
-    initial.allCdcReports,
+  const [camp, setCamp] = useState<Camp | null>(initial.camp)
+  const [campMembers, setCampMembers] = useState<User[]>(initial.campMembers)
+  const [allCamps, setAllCamps] = useState<Camp[]>(initial.allCamps)
+  const [report, setReport] = useState<CampReport | null>(initial.report)
+  const [allCampReports, setAllCampReports] = useState<CampWithReport[]>(
+    initial.allCampReports,
   )
   const [activeCdcView, setActiveCdcView] = useState<CdcView>(
     initial.activeCdcView,
@@ -115,34 +142,52 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const syncUserState = useCallback((loadedUser: User | null) => {
     setUser(loadedUser)
+    setAllCamps(dbService.getCamps())
+
     if (!loadedUser) {
+      setCamp(null)
+      setCampMembers([])
       setReport(null)
       setActiveCdcView('hub')
       setActiveModuleId(null)
       return
     }
-    if (loadedUser.role_scout === 'CDC') {
-      const cdcReport = dbService.getReport(loadedUser.id)
-      setReport(cdcReport)
-      setActiveCdcView(cdcReport.status === 'VALIDE' ? 'after_camp' : 'hub')
+    if (isCampTeamRole(loadedUser.role_scout) && loadedUser.campId) {
+      const loadedCamp = dbService.getCampById(loadedUser.campId)
+      const members = dbService.getCampMembers(loadedUser.campId)
+      const campReport = dbService.getCampReport(loadedUser.campId)
+      setCamp(loadedCamp)
+      setCampMembers(members)
+      setReport(campReport)
+      setActiveCdcView(campReport.status === 'VALIDE' ? 'after_camp' : 'hub')
       setActiveModuleId(null)
     } else if (loadedUser.role_scout === 'QG_ADMIN') {
+      setCamp(null)
+      setCampMembers([])
       setReport(null)
       setActiveModuleId(null)
-      setAllCdcReports(dbService.getAllCdcReports())
+      setAllCampReports(dbService.getAllCampReports())
     } else {
+      setCamp(null)
+      setCampMembers([])
       setReport(null)
       setActiveModuleId(null)
     }
   }, [])
 
-  // Synchronisation temps réel entre onglets (CDC <-> QG)
+  // Synchronisation temps réel entre onglets (Animateur A <-> Animateur B <-> QG)
   useEffect(() => {
     const onStorage = () => {
+      setAllCamps(dbService.getCamps())
       if (user?.role_scout === 'QG_ADMIN') {
-        setAllCdcReports(dbService.getAllCdcReports())
-      } else if (user?.role_scout === 'CDC') {
-        setReport(dbService.getReport(user.id))
+        setAllCampReports(dbService.getAllCampReports())
+      } else if (isCampTeamRole(user?.role_scout) && user?.campId) {
+        const updatedReport = dbService.getCampReport(user.campId)
+        setReport(updatedReport)
+        setCampMembers(dbService.getCampMembers(user.campId))
+        if (updatedReport.status === 'VALIDE') {
+          setActiveCdcView('after_camp')
+        }
       }
     }
     window.addEventListener('storage', onStorage)
@@ -150,14 +195,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [user])
 
   const refreshQgData = useCallback(() => {
-    setAllCdcReports(dbService.getAllCdcReports())
+    setAllCamps(dbService.getCamps())
+    setAllCampReports(dbService.getAllCampReports())
+  }, [])
+
+  const getNextCampCode = useCallback((branch: CampBranch) => {
+    return dbService.getNextCampCode(branch)
   }, [])
 
   const login = useCallback(
-    (email: string) => {
-      const res = dbService.loginByEmail(email)
+    (identifier: string) => {
+      const res = dbService.loginWithPasseportEi(identifier)
       if (res.error || !res.user) {
-        return { error: res.error ?? 'Erreur de connexion.' }
+        return { error: res.error ?? 'Erreur de connexion Passeport EI.' }
       }
       syncUserState(res.user)
       return {}
@@ -170,7 +220,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prenom: string
       nom: string
       email: string
+      passeportEiId?: string
       role_scout: ScoutRole
+      campMode?: 'existing' | 'new'
+      campId?: string
+      newCampBranch?: CampBranch
       groupeLocal?: string
     }) => {
       const res = dbService.registerUser(input)
@@ -178,9 +232,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { error: res.error ?? "Erreur lors de l'inscription." }
       }
       syncUserState(res.user)
+      if (res.camp && input.campMode === 'new') {
+        notify(
+          `Camp ${res.camp.code} créé et relié à votre compte Passeport EI !`,
+          'success',
+        )
+      }
       return {}
     },
-    [syncUserState],
+    [syncUserState, notify],
   )
 
   const logout = useCallback(() => {
@@ -258,11 +318,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const toggleMission = useCallback(
     (missionId: string) => {
-      if (!user || user.role_scout !== 'CDC') return
-      const res = dbService.toggleMissionSelection(user.id, missionId)
+      if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return
+      const res = dbService.toggleMissionSelection(
+        user.campId,
+        missionId,
+        userToEditor(user),
+      )
       if (res.limitReached) {
         notify(
-          `Limite atteinte : vous devez choisir exactement ${APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS} missions. Désélectionnez-en une avant d'en ajouter une autre.`,
+          `Limite atteinte : le camp doit choisir exactement ${APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS} missions. Désélectionnez-en une avant d'en ajouter une autre.`,
           'warning',
         )
         return
@@ -274,34 +338,43 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addCustomMission = useCallback(
     (input: CustomMissionInput) => {
-      if (!user || user.role_scout !== 'CDC') return
+      if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return
       const currentCount = report?.selectedMissionIds.length ?? 0
       const willAutoSelect =
         currentCount < APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS
-      const res = dbService.addCustomMission(user.id, input, willAutoSelect)
+      const res = dbService.addCustomMission(
+        user.campId,
+        input,
+        userToEditor(user),
+        willAutoSelect,
+      )
       setReport(res.report)
       notify(
         willAutoSelect
-          ? `Mission personnalisée « ${res.mission.title} » ajoutée et sélectionnée.`
-          : `Mission personnalisée « ${res.mission.title} » ajoutée au module. Désélectionnez une autre mission pour la retenir dans vos 10 missions.`,
+          ? `Mission personnalisée « ${res.mission.title} » ajoutée pour ${camp?.code ?? 'le camp'} et sauvegardée pour toute l’équipe.`
+          : `Mission personnalisée « ${res.mission.title} » ajoutée au module. Désélectionnez une autre mission pour la retenir dans les 10 missions.`,
         'success',
       )
     },
-    [user, report, notify],
+    [user, report, camp, notify],
   )
 
   const deleteCustomMission = useCallback(
     (missionId: string) => {
-      if (!user || user.role_scout !== 'CDC') return
-      const next = dbService.deleteCustomMission(user.id, missionId)
+      if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return
+      const next = dbService.deleteCustomMission(
+        user.campId,
+        missionId,
+        userToEditor(user),
+      )
       setReport(next)
-      notify('Mission personnalisée supprimée.', 'info')
+      notify('Mission personnalisée supprimée pour le camp.', 'info')
     },
     [user, notify],
   )
 
   const submitBeforeCampReport = useCallback(() => {
-    if (!user || user.role_scout !== 'CDC') return false
+    if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return false
     if (!validation.canSubmit) {
       notify(
         'Sélectionnez exactement 10 missions et au moins 1 mission dans chacun des 6 modules avant de valider.',
@@ -309,43 +382,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       )
       return false
     }
-    const submitted = dbService.submitReport(user.id)
+    const submitted = dbService.submitCampReport(
+      user.campId,
+      userToEditor(user),
+    )
     setReport(submitted)
     setActiveModuleId(null)
     setActiveCdcView('after_camp')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     notify(
-      'Compte rendu « Avant le camp » validé et transmis au QG EEIF ! Bienvenue dans le suivi « Après le camp ».',
+      `Compte rendu du camp ${camp?.code ?? ''} validé et transmis au QG EEIF ! Tous les animateurs du camp ont accès au suivi « Après le camp ».`,
       'success',
     )
     return true
-  }, [user, validation.canSubmit, notify])
+  }, [user, camp, validation.canSubmit, notify])
 
   const resetToBeforeCamp = useCallback(() => {
-    if (!user || user.role_scout !== 'CDC') return
-    const reset = dbService.resetReportToBeforeCamp(user.id)
+    if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return
+    const reset = dbService.resetReportToBeforeCamp(
+      user.campId,
+      userToEditor(user),
+    )
     setReport(reset)
     setActiveModuleId(null)
     setActiveCdcView('hub')
     window.scrollTo({ top: 0, behavior: 'smooth' })
     notify(
-      'Formulaire réinitialisé : vous êtes de retour dans la phase « Avant le camp ».',
+      `Formulaire du camp ${camp?.code ?? ''} réinitialisé : toute l’équipe revient dans la phase « Avant le camp ».`,
       'info',
     )
-  }, [user, notify])
+  }, [user, camp, notify])
 
   const submitProgressProposal = useCallback(
     (
       missionId: string,
       payload: { proposedPercent: number; proofs: ProofFile[]; cdcNote?: string },
     ) => {
-      if (!user || user.role_scout !== 'CDC') {
-        return { ok: false, error: 'Action réservée aux Chefs de Camp.' }
+      if (!user || !isCampTeamRole(user.role_scout) || !user.campId) {
+        return { ok: false, error: 'Action réservée à l’équipe du camp.' }
       }
       const res = dbService.submitMissionProgressProposal(
-        user.id,
+        user.campId,
         missionId,
         payload,
+        userToEditor(user),
       )
       if (res.error || !res.report) {
         notify(res.error ?? 'Impossible d’envoyer la demande.', 'warning')
@@ -353,23 +433,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       setReport(res.report)
       notify(
-        `Proposition d’avancement (${Math.round(payload.proposedPercent)} %) envoyée au QG avec ${payload.proofs.length} justificatif${payload.proofs.length > 1 ? 's' : ''}. Statut : En attente de validation.`,
+        `Proposition (${Math.round(payload.proposedPercent)} %) envoyée au QG pour ${camp?.code ?? 'le camp'} avec ${payload.proofs.length} justificatif${payload.proofs.length > 1 ? 's' : ''}.`,
         'success',
       )
       return { ok: true }
     },
-    [user, notify],
+    [user, camp, notify],
   )
 
   const reviewMissionByQg = useCallback(
     (
-      cdcUserId: string,
+      campId: string,
       missionId: string,
       payload: { validatedPercent: number; qgFeedback?: string },
     ) => {
       if (!user || user.role_scout !== 'QG_ADMIN') return
-      dbService.reviewMissionProgressByQg(cdcUserId, missionId, payload)
-      setAllCdcReports(dbService.getAllCdcReports())
+      dbService.reviewMissionProgressByQg(campId, missionId, payload)
+      setAllCampReports(dbService.getAllCampReports())
       notify(
         `Avancement validé par le QG à ${Math.round(payload.validatedPercent)} %.`,
         'success',
@@ -380,14 +460,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value: AppContextValue = {
     user,
+    camp,
+    campMembers,
+    allCamps,
     report,
-    allCdcReports,
+    allCampReports,
     activeCdcView,
     activeModuleId,
     supportGuideOpen,
     toastMessage,
     validation,
     getMissionsForModule,
+    getNextCampCode,
     login,
     register,
     logout,

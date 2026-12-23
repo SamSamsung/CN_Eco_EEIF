@@ -2,44 +2,57 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowRight,
   Compass,
+  IdCard,
   Leaf,
   LogIn,
+  PlusCircle,
   ShieldCheck,
   Sparkles,
+  Tent,
   UserPlus,
+  Users,
 } from 'lucide-react'
 import React, { useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { DEMO_ACCOUNTS } from '../services/db'
-import type { ScoutRole } from '../types'
+import type { CampBranch, ScoutRole } from '../types'
 
 type AuthTab = 'login' | 'register'
 
 export function AuthPage() {
-  const { login, register } = useApp()
+  const { allCamps, getNextCampCode, login, register } = useApp()
   const [tab, setTab] = useState<AuthTab>('login')
   const [error, setError] = useState<string | null>(null)
 
-  // Connexion
-  const [loginEmail, setLoginEmail] = useState('')
+  // Connexion Passeport EI
+  const [loginIdentifier, setLoginIdentifier] = useState('')
   const [loginPassword, setLoginPassword] = useState('')
 
-  // Inscription
+  // Inscription Passeport EI
   const [prenom, setPrenom] = useState('')
   const [nom, setNom] = useState('')
   const [regEmail, setRegEmail] = useState('')
+  const [passeportEiId, setPasseportEiId] = useState('')
+  const [roleScout, setRoleScout] = useState<ScoutRole>('ANIMATEUR')
+  const [campMode, setCampMode] = useState<'existing' | 'new'>('existing')
+  const [selectedCampId, setSelectedCampId] = useState<string>(
+    () => allCamps[0]?.id ?? '',
+  )
+  const [newCampBranch, setNewCampBranch] = useState<CampBranch>('BM')
   const [groupeLocal, setGroupeLocal] = useState('')
-  const [roleScout, setRoleScout] = useState<ScoutRole>('CDC')
+
+  const needsCampLink = roleScout === 'CDC' || roleScout === 'ANIMATEUR'
+  const nextCampCodePreview = getNextCampCode(newCampBranch)
 
   const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
-    if (!loginEmail.trim()) {
-      setError('Veuillez saisir votre adresse email.')
+    if (!loginIdentifier.trim()) {
+      setError('Veuillez saisir votre email ou identifiant Passeport EI.')
       return
     }
-    const res = login(loginEmail)
+    const res = login(loginIdentifier)
     if (res.error) setError(res.error)
   }
 
@@ -54,17 +67,25 @@ export function AuthPage() {
       prenom,
       nom,
       email: regEmail,
+      passeportEiId: passeportEiId.trim() || undefined,
       role_scout: roleScout,
+      campMode: needsCampLink ? campMode : undefined,
+      campId:
+        needsCampLink && campMode === 'existing'
+          ? selectedCampId || allCamps[0]?.id
+          : undefined,
+      newCampBranch:
+        needsCampLink && campMode === 'new' ? newCampBranch : undefined,
       groupeLocal,
     })
     if (res.error) setError(res.error)
   }
 
-  const handleDemoQuickLogin = (email: string) => {
+  const handleDemoQuickLogin = (identifier: string) => {
     setError(null)
-    setLoginEmail(email)
+    setLoginIdentifier(identifier)
     setLoginPassword('••••••••')
-    login(email)
+    login(identifier)
   }
 
   return (
@@ -77,53 +98,68 @@ export function AuthPage() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="lg:col-span-6"
+            className="lg:col-span-5"
           >
             <p className="font-heading text-xs font-bold tracking-[0.16em] text-[#ff7f00] uppercase">
               Toujours prêts · {APP_CONFIG.ORGANIZATION_SHORT}
             </p>
-            <h1 className="mt-3 font-heading text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-[2.75rem]">
-              {APP_CONFIG.APP_NAME} : préparer et suivre votre camp éco-responsable
+            <h1 className="mt-3 font-heading text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-[2.6rem]">
+              {APP_CONFIG.APP_NAME} : votre camp éco-responsable en équipe
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-white/88">
-              La plateforme nationale des{' '}
-              <strong>{APP_CONFIG.ORGANIZATION_FULL}</strong> pour accompagner les
-              Chefs de Camp (CDC) avant, pendant et après le camp sur 6 thématiques
-              concrètes : Bois, Feu/Gaz, Eau, Alimentation, Goodies/Matos et Déchets.
+              Connectez-vous avec votre <strong>Passeport EI</strong> pour
+              accéder au dossier partagé de votre camp (<strong>BC</strong> ou{' '}
+              <strong>BM</strong>) : chaque animateur et Chef de Camp peut
+              modifier les 10 missions et poursuivre le travail de son équipe.
             </p>
 
             {/* 3 repères synthétiques */}
             <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/15 pt-6">
               <div>
-                <p className="font-heading text-2xl font-bold text-[#ff7f00]">6</p>
+                <p className="font-heading text-2xl font-bold text-[#ff7f00]">
+                  BC / BM
+                </p>
                 <p className="mt-0.5 text-xs text-white/80">
-                  Modules terrain
+                  Dossier par camp
                 </p>
               </div>
               <div>
                 <p className="font-heading text-2xl font-bold text-white">10</p>
                 <p className="mt-0.5 text-xs text-white/80">
-                  Missions par camp
+                  Missions partagées
                 </p>
               </div>
               <div>
-                <p className="font-heading text-2xl font-bold text-white">100%</p>
+                <p className="font-heading text-2xl font-bold text-white">
+                  100%
+                </p>
                 <p className="mt-0.5 text-xs text-white/80">
-                  Suivi partagé QG
+                  Validé par le QG
                 </p>
               </div>
             </div>
           </motion.div>
 
-          {/* Carte Connexion / Inscription */}
+          {/* Carte Connexion / Inscription Passeport EI */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, delay: 0.08 }}
-            className="lg:col-span-6"
+            className="lg:col-span-7"
           >
             <div className="overflow-hidden rounded-[14px] border border-[#e2e4ec] bg-white text-[#1c1f2a] shadow-lg">
               <div className="h-[5px] w-full bg-[#ff7f00]" />
+
+              {/* Bandeau Passeport EI */}
+              <div className="flex items-center justify-between gap-2 border-b border-[#e2e4ec] bg-[#e8ecfa]/55 px-6 py-2.5">
+                <span className="inline-flex items-center gap-2 font-heading text-xs font-bold text-[#002798]">
+                  <IdCard className="h-4 w-4 text-[#ff7f00]" />
+                  Authentification unifiée · Passeport EI
+                </span>
+                <span className="rounded-full bg-white px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#002798] ring-1 ring-[#002798]/15">
+                  Accès Camp BC / BM
+                </span>
+              </div>
 
               {/* Onglets Connexion / Inscription */}
               <div className="grid grid-cols-2 border-b border-[#e2e4ec] bg-[#f6f7fb]">
@@ -141,7 +177,7 @@ export function AuthPage() {
                   }`}
                 >
                   <LogIn className="h-4 w-4" />
-                  Connexion
+                  Connexion Passeport EI
                 </button>
                 <button
                   type="button"
@@ -157,7 +193,7 @@ export function AuthPage() {
                   }`}
                 >
                   <UserPlus className="h-4 w-4" />
-                  Inscription
+                  Relier un compte / Camp
                 </button>
               </div>
 
@@ -187,15 +223,15 @@ export function AuthPage() {
                           htmlFor="login-email"
                           className="block font-heading text-xs font-semibold text-[#1c1f2a]"
                         >
-                          Adresse email EEIF
+                          Email ou identifiant Passeport EI
                         </label>
                         <input
                           id="login-email"
-                          type="email"
+                          type="text"
                           required
-                          placeholder="prenom.nom@eeif.org"
-                          value={loginEmail}
-                          onChange={(e) => setLoginEmail(e.target.value)}
+                          placeholder="prenom.nom@eeif.org ou EI-2026-1042"
+                          value={loginIdentifier}
+                          onChange={(e) => setLoginIdentifier(e.target.value)}
                           className="mt-1.5 w-full rounded-[8px] border border-[#767d93]/60 bg-white px-3.5 py-2.5 text-sm text-[#1c1f2a] outline-none transition-colors focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
                         />
                       </div>
@@ -205,12 +241,12 @@ export function AuthPage() {
                           htmlFor="login-password"
                           className="block font-heading text-xs font-semibold text-[#1c1f2a]"
                         >
-                          Mot de passe
+                          Mot de passe Passeport EI
                         </label>
                         <input
                           id="login-password"
                           type="password"
-                          placeholder="Votre mot de passe"
+                          placeholder="Votre mot de passe Passeport EI"
                           value={loginPassword}
                           onChange={(e) => setLoginPassword(e.target.value)}
                           className="mt-1.5 w-full rounded-[8px] border border-[#767d93]/60 bg-white px-3.5 py-2.5 text-sm text-[#1c1f2a] outline-none transition-colors focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
@@ -222,7 +258,8 @@ export function AuthPage() {
                         id="btn-login-submit"
                         className="ei-btn ei-btn--accent w-full py-2.5 text-sm"
                       >
-                        Se connecter à {APP_CONFIG.APP_NAME}
+                        <IdCard className="h-4 w-4" />
+                        Se connecter avec Passeport EI
                         <ArrowRight className="h-4 w-4" />
                       </button>
 
@@ -230,23 +267,22 @@ export function AuthPage() {
                       <div className="mt-5 border-t border-[#e2e4ec] pt-4">
                         <p className="flex items-center gap-1.5 font-heading text-[11px] font-semibold tracking-wide text-[#5a5f70] uppercase">
                           <Sparkles className="h-3.5 w-3.5 text-[#ff7f00]" />
-                          Comptes de démonstration (accès rapide)
+                          Comptes Passeport EI de démonstration (accès rapide)
                         </p>
                         <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
                           {DEMO_ACCOUNTS.map((demo) => {
                             const isQg = demo.role === 'QG_ADMIN'
                             const isAfterCamp = demo.phase === 'apres'
+                            const isAnimateur = demo.role === 'ANIMATEUR'
                             return (
                               <button
                                 key={demo.email}
                                 type="button"
                                 id={`btn-demo-${demo.id}`}
                                 onClick={() => handleDemoQuickLogin(demo.email)}
-                                className={`group flex flex-col items-start rounded-xl border border-[#e2e4ec] bg-[#f6f7fb] p-3 text-left transition-all hover:border-[#002798] hover:bg-[#e8ecfa]/50 ${
-                                  isQg ? 'sm:col-span-2' : ''
-                                }`}
+                                className="group flex flex-col items-start rounded-xl border border-[#e2e4ec] bg-[#f6f7fb] p-3 text-left transition-all hover:border-[#002798] hover:bg-[#e8ecfa]/50"
                               >
-                                <div className="flex w-full items-center justify-between gap-2">
+                                <div className="flex w-full items-center justify-between gap-1.5">
                                   <span className="font-heading text-xs font-bold text-[#002798]">
                                     {demo.label}
                                   </span>
@@ -256,16 +292,18 @@ export function AuthPage() {
                                         ? 'bg-emerald-100 text-emerald-800'
                                         : isQg
                                           ? 'bg-[#fff3e6] text-[#9a4800]'
-                                          : 'bg-[#e8ecfa] text-[#002798]'
+                                          : isAnimateur
+                                            ? 'bg-sky-100 text-sky-900'
+                                            : 'bg-[#e8ecfa] text-[#002798]'
                                     }`}
                                   >
                                     {demo.roleBadge}
                                   </span>
                                 </div>
-                                <span className="mt-0.5 text-[11px] text-[#5a5f70]">
-                                  {demo.email}
+                                <span className="mt-0.5 text-[10px] font-medium text-[#5a5f70]">
+                                  {demo.passeportEiId} · {demo.email}
                                 </span>
-                                <span className="mt-1 text-[11px] font-medium text-[#1c1f2a]/80">
+                                <span className="mt-1 text-[11px] font-medium text-[#1c1f2a]/85">
                                   {demo.description}
                                 </span>
                               </button>
@@ -296,7 +334,7 @@ export function AuthPage() {
                             id="reg-prenom"
                             type="text"
                             required
-                            placeholder="Ex. Sarah"
+                            placeholder="Ex. Yohann"
                             value={prenom}
                             onChange={(e) => setPrenom(e.target.value)}
                             className="mt-1 w-full rounded-[8px] border border-[#767d93]/60 px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
@@ -313,7 +351,7 @@ export function AuthPage() {
                             id="reg-nom"
                             type="text"
                             required
-                            placeholder="Ex. Cohen"
+                            placeholder="Ex. Sebban"
                             value={nom}
                             onChange={(e) => setNom(e.target.value)}
                             className="mt-1 w-full rounded-[8px] border border-[#767d93]/60 px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
@@ -321,42 +359,43 @@ export function AuthPage() {
                         </div>
                       </div>
 
-                      <div>
-                        <label
-                          htmlFor="reg-email"
-                          className="block font-heading text-xs font-semibold text-[#1c1f2a]"
-                        >
-                          Adresse email
-                        </label>
-                        <input
-                          id="reg-email"
-                          type="email"
-                          required
-                          placeholder="prenom.nom@eeif.org"
-                          value={regEmail}
-                          onChange={(e) => setRegEmail(e.target.value)}
-                          className="mt-1 w-full rounded-[8px] border border-[#767d93]/60 px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
-                        />
-                      </div>
-
-                      <div>
-                        <label
-                          htmlFor="reg-gl"
-                          className="block font-heading text-xs font-semibold text-[#1c1f2a]"
-                        >
-                          Groupe Local / Camp{' '}
-                          <span className="font-normal text-[#5a5f70]">
-                            (optionnel)
-                          </span>
-                        </label>
-                        <input
-                          id="reg-gl"
-                          type="text"
-                          placeholder="Ex. GL Robert Gamzon — Camp BM"
-                          value={groupeLocal}
-                          onChange={(e) => setGroupeLocal(e.target.value)}
-                          className="mt-1 w-full rounded-[8px] border border-[#767d93]/60 px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
-                        />
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label
+                            htmlFor="reg-email"
+                            className="block font-heading text-xs font-semibold text-[#1c1f2a]"
+                          >
+                            Email Passeport EI
+                          </label>
+                          <input
+                            id="reg-email"
+                            type="email"
+                            required
+                            placeholder="prenom.nom@eeif.org"
+                            value={regEmail}
+                            onChange={(e) => setRegEmail(e.target.value)}
+                            className="mt-1 w-full rounded-[8px] border border-[#767d93]/60 px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            htmlFor="reg-passeport-id"
+                            className="block font-heading text-xs font-semibold text-[#1c1f2a]"
+                          >
+                            N° Passeport EI{' '}
+                            <span className="font-normal text-[#5a5f70]">
+                              (optionnel)
+                            </span>
+                          </label>
+                          <input
+                            id="reg-passeport-id"
+                            type="text"
+                            placeholder="Ex. EI-2026-2450"
+                            value={passeportEiId}
+                            onChange={(e) => setPasseportEiId(e.target.value)}
+                            className="mt-1 w-full rounded-[8px] border border-[#767d93]/60 px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -374,28 +413,150 @@ export function AuthPage() {
                           }
                           className="mt-1 w-full rounded-[8px] border border-[#767d93]/60 bg-white px-3 py-2 text-sm outline-none focus:border-[#002798] focus:ring-2 focus:ring-[#002798]/15"
                         >
+                          <option value="ANIMATEUR">
+                            Animateur de camp — Accès partagé au camp BC / BM
+                          </option>
                           <option value="CDC">
-                            Chef de Camp (CDC) — Accès complet camp
+                            Chef de Camp (CDC) — Accès partagé au camp BC / BM
                           </option>
                           <option value="QG_ADMIN">
                             Administrateur QG (QG_ADMIN) — Supervision nationale
                           </option>
                           <option value="AUTRE">
-                            Autre rôle scout (Animateur, Parent, Éclaireur…)
+                            Autre rôle (Parent, Éclaireur, Externe…)
                           </option>
                         </select>
-                        <p className="mt-1 text-[11px] text-[#5a5f70]">
-                          Seuls les rôles <strong>CDC</strong> et{' '}
-                          <strong>QG_ADMIN</strong> accèdent à la plateforme.
-                        </p>
                       </div>
+
+                      {/* Rattachement au camp (BC / BM + numéro automatique) */}
+                      {needsCampLink && (
+                        <div className="rounded-xl border border-[#e2e4ec] bg-[#f6f7fb] p-3.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 font-heading text-xs font-bold text-[#002798]">
+                              <Tent className="h-3.5 w-3.5 text-[#ff7f00]" />
+                              Camp relié à ce compte
+                            </span>
+                            <div className="flex gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setCampMode('existing')}
+                                className={`rounded-full px-2.5 py-1 font-heading text-[11px] font-semibold transition-colors ${
+                                  campMode === 'existing'
+                                    ? 'bg-[#002798] text-white'
+                                    : 'bg-white text-[#5a5f70] ring-1 ring-[#e2e4ec]'
+                                }`}
+                              >
+                                Rejoindre un camp
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setCampMode('new')}
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-heading text-[11px] font-semibold transition-colors ${
+                                  campMode === 'new'
+                                    ? 'bg-[#002798] text-white'
+                                    : 'bg-white text-[#5a5f70] ring-1 ring-[#e2e4ec]'
+                                }`}
+                              >
+                                <PlusCircle className="h-3 w-3" />
+                                Nouveau camp
+                              </button>
+                            </div>
+                          </div>
+
+                          {campMode === 'existing' ? (
+                            <div className="mt-2.5">
+                              <select
+                                id="reg-camp-select"
+                                value={selectedCampId}
+                                onChange={(e) =>
+                                  setSelectedCampId(e.target.value)
+                                }
+                                className="w-full rounded-[8px] border border-[#767d93]/60 bg-white px-3 py-2 text-sm outline-none focus:border-[#002798]"
+                              >
+                                {allCamps.map((c) => (
+                                  <option key={c.id} value={c.id}>
+                                    {c.code} —{' '}
+                                    {c.branch === 'BC'
+                                      ? 'Branche Cadette'
+                                      : 'Branche Moyenne'}
+                                    {c.groupeLocal ? ` (${c.groupeLocal})` : ''}
+                                  </option>
+                                ))}
+                              </select>
+                              <p className="mt-1 text-[11px] text-[#5a5f70]">
+                                Vous accéderez immédiatement aux missions déjà
+                                commencées par les autres animateurs de ce camp.
+                              </p>
+                            </div>
+                          ) : (
+                            <div className="mt-2.5 space-y-2.5">
+                              <div className="grid grid-cols-2 gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setNewCampBranch('BC')}
+                                  className={`rounded-lg border px-3 py-2 text-left transition-all ${
+                                    newCampBranch === 'BC'
+                                      ? 'border-[#002798] bg-white ring-2 ring-[#002798]/15'
+                                      : 'border-[#e2e4ec] bg-white/70 hover:bg-white'
+                                  }`}
+                                >
+                                  <span className="font-heading text-xs font-bold text-[#002798]">
+                                    BC · Branche Cadette
+                                  </span>
+                                  <span className="mt-0.5 block text-[11px] text-[#5a5f70]">
+                                    Prochain :{' '}
+                                    <strong className="text-[#1c1f2a]">
+                                      {getNextCampCode('BC')}
+                                    </strong>
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setNewCampBranch('BM')}
+                                  className={`rounded-lg border px-3 py-2 text-left transition-all ${
+                                    newCampBranch === 'BM'
+                                      ? 'border-[#002798] bg-white ring-2 ring-[#002798]/15'
+                                      : 'border-[#e2e4ec] bg-white/70 hover:bg-white'
+                                  }`}
+                                >
+                                  <span className="font-heading text-xs font-bold text-[#002798]">
+                                    BM · Branche Moyenne
+                                  </span>
+                                  <span className="mt-0.5 block text-[11px] text-[#5a5f70]">
+                                    Prochain :{' '}
+                                    <strong className="text-[#1c1f2a]">
+                                      {getNextCampCode('BM')}
+                                    </strong>
+                                  </span>
+                                </button>
+                              </div>
+
+                              <input
+                                id="reg-gl"
+                                type="text"
+                                placeholder="Groupe Local (optionnel, ex. GL Robert Gamzon)"
+                                value={groupeLocal}
+                                onChange={(e) => setGroupeLocal(e.target.value)}
+                                className="w-full rounded-[8px] border border-[#767d93]/55 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#002798]"
+                              />
+
+                              <p className="text-[11px] font-medium text-[#002798]">
+                                Nom généré automatiquement :{' '}
+                                <span className="rounded-full bg-[#ff7f00] px-2 py-0.5 font-heading font-bold text-[#1c1f2a]">
+                                  {nextCampCodePreview}
+                                </span>
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )}
 
                       <button
                         type="submit"
                         id="btn-register-submit"
                         className="ei-btn ei-btn--primaire w-full py-2.5 text-sm"
                       >
-                        Créer mon compte
+                        Créer mon accès Passeport EI
                         <ArrowRight className="h-4 w-4" />
                       </button>
                     </motion.form>
@@ -418,15 +579,15 @@ export function AuthPage() {
             <div className="h-[5px] bg-[#002798]" />
             <div className="p-6">
               <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#e8ecfa] text-[#002798]">
-                <Compass className="h-5 w-5" />
+                <Users className="h-5 w-5" />
               </div>
               <h3 className="font-heading text-base font-bold text-[#002798]">
-                1. Avant le camp · Choisir 10 missions
+                1. Un dossier partagé par camp (BC / BM)
               </h3>
               <p className="mt-2 text-sm text-[#5a5f70]">
-                Parcourez les 6 modules écologiques, consultez la fiche-guide des
-                bons de commande et sélectionnez 10 missions (au moins 1 par module),
-                dont vos propres initiatives.
+                Chaque animateur et Chef de Camp se connecte avec son Passeport
+                EI sur le camp (<code>BC 1</code>, <code>BM 1</code>…) : toutes
+                les modifications sont sauvegardées pour l’ensemble de l’équipe.
               </p>
             </div>
           </article>
@@ -435,14 +596,15 @@ export function AuthPage() {
             <div className="h-[5px] bg-[#ff7f00]" />
             <div className="p-6">
               <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#fff3e6] text-[#b25400]">
-                <Leaf className="h-5 w-5" />
+                <Compass className="h-5 w-5" />
               </div>
               <h3 className="font-heading text-base font-bold text-[#002798]">
-                2. Pendant & après le camp · Suivre sur le terrain
+                2. Avant & Après le camp avec preuves terrain
               </h3>
               <p className="mt-2 text-sm text-[#5a5f70]">
-                Depuis votre téléphone sur le lieu de camp, mettez à jour en un geste
-                la jauge d’avancement de chacune de vos 10 missions de 0 % à 100 %.
+                Choisissez ensemble vos 10 missions (min. 1 par module), puis
+                envoyez vos photos, vidéos ou fichiers depuis le camp pour faire
+                valider chaque avancée.
               </p>
             </div>
           </article>
@@ -454,15 +616,21 @@ export function AuthPage() {
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <h3 className="font-heading text-base font-bold text-[#002798]">
-                3. Vue QG · Piloter l’impact national
+                3. Validation nationale par le QG EEIF
               </h3>
               <p className="mt-2 text-sm text-[#5a5f70]">
-                Le Centre National suit en temps réel les comptes rendus de chaque
-                Chef de Camp, repère les idées personnalisées et exporte les bilans.
+                Le Centre National consulte les preuves par camp, valide ou
+                ajuste le pourcentage d’avancement et exporte les bilans.
               </p>
             </div>
           </article>
         </div>
+
+        <p className="mt-6 flex items-center gap-2 text-xs text-[#5a5f70]">
+          <Leaf className="h-4 w-4 text-[#002798]" />
+          Chaque compte Passeport EI relié au même camp retrouve instantanément
+          les sélections, missions personnalisées et preuves de toute l’équipe.
+        </p>
       </section>
     </div>
   )

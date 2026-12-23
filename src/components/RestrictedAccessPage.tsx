@@ -21,23 +21,24 @@ export function RestrictedAccessPage() {
           </div>
 
           <p className="font-heading text-xs font-bold tracking-widest text-[#b25400] uppercase">
-            Accès restreint · {APP_CONFIG.APP_NAME}
+            Accès restreint · Passeport EI · {APP_CONFIG.APP_NAME}
           </p>
           <h1 className="mt-1 font-heading text-2xl font-bold text-[#002798] sm:text-3xl">
-            Cet espace est réservé aux Chefs de Camp et au QG
+            Cet espace est réservé aux équipes de camp et au QG
           </h1>
 
           <p className="mt-4 text-base text-[#5a5f70]">
             Bonjour{' '}
             <strong className="font-semibold text-[#1c1f2a]">
               {user?.prenom} {user?.nom}
-            </strong>
-            . Votre compte est enregistré avec le rôle scout{' '}
+            </strong>{' '}
+            ({user?.passeportEiId}). Votre compte Passeport EI est enregistré
+            avec le rôle{' '}
             <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0f8] px-2.5 py-0.5 font-heading text-xs font-bold text-[#1c1f2a]">
               <Lock className="h-3 w-3 text-[#5a5f70]" />
-              AUTRE
-            </span>
-            .
+              {user?.role_scout ?? 'AUTRE'}
+            </span>{' '}
+            sans camp rattaché.
           </p>
 
           <div className="mt-6 rounded-xl border-l-4 border-[#ff7f00] bg-[#fff3e6] p-4 text-sm text-[#9a4800]">
@@ -45,18 +46,19 @@ export function RestrictedAccessPage() {
               Pourquoi cet accès est-il limité ?
             </p>
             <p className="mt-1">
-              L’application <strong>{APP_CONFIG.APP_NAME}</strong> centralise les
-              engagements éco-responsables officiels des camps d’été et d’hiver des{' '}
-              {APP_CONFIG.ORGANIZATION_FULL}. Seuls les{' '}
-              <strong>Chefs de Camp (CDC)</strong> et les administrateurs du{' '}
-              <strong>Centre National (QG)</strong> sont autorisés à sélectionner,
-              valider et suivre les 10 missions de camp.
+              L’application <strong>{APP_CONFIG.APP_NAME}</strong> centralise
+              les engagements éco-responsables des camps (<strong>BC</strong> /{' '}
+              <strong>BM</strong>) des {APP_CONFIG.ORGANIZATION_FULL}. Seuls les{' '}
+              <strong>Chefs de Camp (CDC)</strong>, les{' '}
+              <strong>Animateurs reliés à un camp</strong> et les
+              administrateurs du <strong>Centre National (QG)</strong> peuvent y
+              accéder via Passeport EI.
             </p>
           </div>
 
           <p className="mt-5 text-sm text-[#5a5f70]">
-            Si vous êtes Chef de Camp pour cette saison, rapprochez-vous du Centre
-            National EEIF ou reconnectez-vous avec votre compte CDC.
+            Si vous encadrez un camp cette saison, reconnectez-vous avec votre
+            compte Passeport EI rattaché à votre camp BC ou BM.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -67,7 +69,7 @@ export function RestrictedAccessPage() {
               className="ei-btn ei-btn--primaire px-5 py-2.5 text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
-              Changer de compte
+              Changer de compte Passeport EI
             </button>
             <a
               href={APP_CONFIG.ORGANIZATION_URL}

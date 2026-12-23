@@ -1,4 +1,6 @@
-export type ScoutRole = 'CDC' | 'QG_ADMIN' | 'AUTRE'
+export type ScoutRole = 'CDC' | 'ANIMATEUR' | 'QG_ADMIN' | 'AUTRE'
+
+export type CampBranch = 'BC' | 'BM'
 
 export type ModuleId =
   | 'bois'
@@ -12,12 +14,28 @@ export type ReportStatus = 'EN_COURS' | 'VALIDE'
 
 export type ValidationStatus = 'NON_DEMARREE' | 'EN_ATTENTE' | 'VALIDEE'
 
+export interface Camp {
+  id: string
+  /** Branche EEIF : BC (Branche Cadette) ou BM (Branche Moyenne) */
+  branch: CampBranch
+  /** Numéro incrémental du camp selon le nombre de camps de cette branche */
+  number: number
+  /** Nom normalisé du camp : ex. "BC 1", "BM 2" */
+  code: string
+  groupeLocal?: string
+  createdAt: string
+}
+
 export interface User {
   id: string
   prenom: string
   nom: string
   email: string
+  /** Identifiant Passeport EI (ex. EI-2026-1042) */
+  passeportEiId: string
   role_scout: ScoutRole
+  /** Camp auquel le compte (CDC ou Animateur) est relié */
+  campId?: string
   groupeLocal?: string
   createdAt: string
 }
@@ -29,6 +47,7 @@ export interface Mission {
   description: string
   isCustom?: boolean
   createdByUserId?: string
+  createdByName?: string
 }
 
 export interface CustomMissionInput {
@@ -52,14 +71,16 @@ export interface ProofFile {
 export interface MissionProgressEntry {
   /** Pourcentage officiel validé par le QG (0 à 100) */
   validatedPercent: number
-  /** Pourcentage proposé par le CDC lors de son dernier envoi */
+  /** Pourcentage proposé par l'équipe du camp lors du dernier envoi */
   proposedPercent?: number
-  /** Statut de validation visible côté CDC et côté QG */
+  /** Statut de validation visible côté équipe camp et côté QG */
   validationStatus: ValidationStatus
-  /** Photos prises ou fichiers uploadés comme justificatifs */
+  /** Photos prises, vidéos ou fichiers uploadés comme justificatifs */
   proofs: ProofFile[]
-  /** Commentaire facultatif du CDC */
+  /** Commentaire facultatif du CDC / de l'animateur */
   cdcNote?: string
+  /** Nom du membre du camp ayant soumis cette preuve */
+  submittedByName?: string
   /** Retour / justification facultative du QG */
   qgFeedback?: string
   submittedAt?: string
@@ -74,22 +95,36 @@ export interface MissionReviewsMap {
   [missionId: string]: MissionProgressEntry
 }
 
-export interface CdcReport {
+export interface EditorAttribution {
   userId: string
+  fullName: string
+  role: ScoutRole
+}
+
+/**
+ * Dossier CN Eco partagé au niveau d'un Camp (`campId`).
+ * Tous les CDC et Animateurs reliés au camp lisent et modifient le même dossier.
+ */
+export interface CampReport {
+  campId: string
   status: ReportStatus
   selectedMissionIds: string[]
   customMissions: Mission[]
   /** Pourcentages validés (miroir de missionReviews[id].validatedPercent) */
   progress: MissionProgressMap
-  /** Suivi détaillé avec preuves photo/fichiers et validation QG */
+  /** Suivi détaillé avec preuves photo/vidéo/fichiers et validation QG */
   missionReviews: MissionReviewsMap
+  lastEditedBy?: EditorAttribution
+  submittedBy?: EditorAttribution
   submittedAt?: string
   updatedAt: string
 }
 
-export interface CdcWithReport {
-  user: User
-  report: CdcReport
+export interface CampWithReport {
+  camp: Camp
+  members: User[]
+  cdc?: User
+  report: CampReport
   resolvedMissions: Mission[]
   overallProgress: number
   pendingReviewsCount: number

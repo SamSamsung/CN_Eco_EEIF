@@ -207,11 +207,13 @@ function MissionProofRow({
                 <span className="text-[#b25400]">
                   {entry.proposedPercent ?? 0} %
                 </span>{' '}
-                (en attente de décision du QG)
+                {entry.submittedByName
+                  ? `(envoyé par ${entry.submittedByName} · en attente QG)`
+                  : '(en attente de décision du QG)'}
               </p>
               {entry.cdcNote && (
                 <p className="mt-0.5 text-[#9a4800]">
-                  Votre note : « {entry.cdcNote} »
+                  Note terrain : « {entry.cdcNote} »
                 </p>
               )}
             </div>
@@ -622,7 +624,8 @@ function MissionProofRow({
 
 export function AfterCampPage() {
   const {
-    user,
+    camp,
+    campMembers,
     report,
     submitProgressProposal,
     resetToBeforeCamp,
@@ -703,6 +706,14 @@ export function AfterCampPage() {
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
+                {camp && (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#002798] px-3 py-1 font-heading text-xs font-bold text-white">
+                    Camp {camp.code} ·{' '}
+                    {camp.branch === 'BC'
+                      ? 'Branche Cadette'
+                      : 'Branche Moyenne'}
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-heading text-xs font-bold text-emerald-800">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                   Compte rendu transmis au QG EEIF
@@ -719,12 +730,12 @@ export function AfterCampPage() {
               </div>
 
               <h1 className="mt-3 font-heading text-2xl font-bold text-[#002798] sm:text-3xl">
-                Suivi d’avancement · Après le camp
+                Suivi d’avancement · Après le camp ({camp?.code})
               </h1>
               <p className="mt-1.5 max-w-2xl text-sm text-[#5a5f70]">
-                {user?.prenom} {user?.nom}
-                {user?.groupeLocal ? ` — ${user.groupeLocal}` : ''} · Pour
-                faire évoluer la jauge d’une mission,{' '}
+                {camp?.groupeLocal ? `${camp.groupeLocal} · ` : ''}Équipe (
+                {campMembers.map((m) => `${m.prenom} ${m.nom}`).join(', ')}) ·
+                Pour faire évoluer la jauge d’une mission,{' '}
                 <strong className="text-[#1c1f2a]">
                   ajoutez une photo, une vidéo ou un fichier justificatif
                 </strong>

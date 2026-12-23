@@ -1,10 +1,18 @@
-import { BookOpen, ClipboardCheck, Home, LogOut, ShieldCheck } from 'lucide-react'
-import { useApp } from '../context/appContextDef'
+import {
+  BookOpen,
+  ClipboardCheck,
+  Home,
+  LogOut,
+  ShieldCheck,
+  Tent,
+} from 'lucide-react'
+import { isCampTeamRole, useApp } from '../context/appContextDef'
 import { EeifBrandMark } from './EeifBrandMark'
 
 export function Header() {
   const {
     user,
+    camp,
     report,
     activeCdcView,
     returnToHub,
@@ -13,9 +21,18 @@ export function Header() {
     logout,
   } = useApp()
 
-  const isCdc = user?.role_scout === 'CDC'
+  const isCampTeam = Boolean(isCampTeamRole(user?.role_scout) && camp)
   const isQg = user?.role_scout === 'QG_ADMIN'
   const isValidated = report?.status === 'VALIDE'
+
+  const roleShortLabel =
+    user?.role_scout === 'CDC'
+      ? 'CDC'
+      : user?.role_scout === 'ANIMATEUR'
+        ? 'Anim'
+        : user?.role_scout === 'QG_ADMIN'
+          ? 'QG'
+          : 'Autre'
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#002798] text-white shadow-xs">
@@ -23,7 +40,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => {
-            if (isCdc) {
+            if (isCampTeam) {
               if (isValidated) {
                 goToAfterCamp()
               } else {
@@ -31,14 +48,14 @@ export function Header() {
               }
             }
           }}
-          className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7f00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#002798] rounded-lg"
+          className="rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7f00] focus-visible:ring-offset-2 focus-visible:ring-offset-[#002798]"
           aria-label="Retour à l'accueil CN Eco"
         >
           <EeifBrandMark />
         </button>
 
         {/* Navigation centrale */}
-        {isCdc && (
+        {isCampTeam && (
           <nav
             aria-label="Navigation principale"
             className="hidden items-center gap-1 md:flex"
@@ -102,20 +119,25 @@ export function Header() {
           </div>
         )}
 
-        {/* Groupe pilule signature eeif.org */}
+        {/* Groupe pilule signature eeif.org + badge Camp BC/BM */}
         <div className="flex items-center gap-2">
           {user ? (
             <div className="flex items-center rounded-full border border-white/35 bg-white/5 p-1">
+              {camp && (
+                <span
+                  id="header-camp-badge"
+                  className="ml-1 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-heading text-[11px] font-extrabold text-[#002798]"
+                >
+                  <Tent className="h-3 w-3 text-[#ff7f00]" />
+                  {camp.code}
+                </span>
+              )}
               <div className="hidden items-center gap-2 px-3 sm:flex">
                 <span className="text-xs font-semibold text-white">
                   {user.prenom} {user.nom}
                 </span>
                 <span className="rounded-full bg-white/15 px-2 py-0.5 font-heading text-[10px] font-bold tracking-wide text-white uppercase">
-                  {user.role_scout === 'CDC'
-                    ? 'CDC'
-                    : user.role_scout === 'QG_ADMIN'
-                      ? 'QG'
-                      : 'Autre'}
+                  {roleShortLabel}
                 </span>
               </div>
               <button

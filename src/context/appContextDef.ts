@@ -1,7 +1,9 @@
 import { createContext, useContext } from 'react'
 import type {
-  CdcReport,
-  CdcWithReport,
+  Camp,
+  CampBranch,
+  CampReport,
+  CampWithReport,
   CustomMissionInput,
   Mission,
   ModuleId,
@@ -24,20 +26,28 @@ export interface ValidationSummary {
 
 export interface AppContextValue {
   user: User | null
-  report: CdcReport | null
-  allCdcReports: CdcWithReport[]
+  camp: Camp | null
+  campMembers: User[]
+  allCamps: Camp[]
+  report: CampReport | null
+  allCampReports: CampWithReport[]
   activeCdcView: CdcView
   activeModuleId: ModuleId | null
   supportGuideOpen: boolean
   toastMessage: { id: number; text: string; tone: 'info' | 'warning' | 'success' } | null
   validation: ValidationSummary
   getMissionsForModule: (moduleId: ModuleId) => Mission[]
-  login: (email: string) => { error?: string }
+  getNextCampCode: (branch: CampBranch) => string
+  login: (identifier: string) => { error?: string }
   register: (input: {
     prenom: string
     nom: string
     email: string
+    passeportEiId?: string
     role_scout: ScoutRole
+    campMode?: 'existing' | 'new'
+    campId?: string
+    newCampBranch?: CampBranch
     groupeLocal?: string
   }) => { error?: string }
   logout: () => void
@@ -55,12 +65,16 @@ export interface AppContextValue {
     payload: { proposedPercent: number; proofs: ProofFile[]; cdcNote?: string },
   ) => { ok: boolean; error?: string }
   reviewMissionByQg: (
-    cdcUserId: string,
+    campId: string,
     missionId: string,
     payload: { validatedPercent: number; qgFeedback?: string },
   ) => void
   refreshQgData: () => void
   notify: (text: string, tone?: 'info' | 'warning' | 'success') => void
+}
+
+export function isCampTeamRole(role?: ScoutRole): boolean {
+  return role === 'CDC' || role === 'ANIMATEUR'
 }
 
 export const AppContext = createContext<AppContextValue | null>(null)

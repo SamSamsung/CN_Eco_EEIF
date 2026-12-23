@@ -5,14 +5,15 @@ Application web de préparation et de suivi des engagements éco-responsables po
 ## Fonctionnalités
 
 - **Identité visuelle inspirée de `eeif.org`** et nom du site centralisé dans `src/config.ts` (`APP_CONFIG.APP_NAME`).
-- **Authentification & contrôle d'accès par rôle** (`CDC`, `QG_ADMIN`, `AUTRE`) avec comptes de démonstration rapides (*Sarah Cohen — CDC Avant le camp*, *Noam Lévy — CDC Après le camp*, *Admin QG EEIF — QG_ADMIN*) et écran d'accès restreint pour les autres rôles.
-- **Phase « Avant le camp » (CDC)** :
+- **Authentification Passeport EI & dossiers partagés par camp (`BC` / `BM`)** : connexion via email ou identifiant Passeport EI ; chaque compte `CDC` ou `ANIMATEUR` est relié à un camp nommé automatiquement `BC 1`, `BC 2`, `BM 1`, `BM 2`… selon le nombre de camps. Tous les animateurs d’un même camp modifient les mêmes missions en continu avec sauvegarde partagée.
+- **Comptes de démonstration rapides** : *Sarah Cohen* (`CDC · BM 1`) et *Yohann Sebban* (`Animateur · BM 1`) sur le même camp pour tester la collaboration, *Noam Lévy* (`CDC · BC 1`, Après le camp) et *Admin QG EEIF* (`QG_ADMIN`).
+- **Phase « Avant le camp » (Équipe camp)** :
   - Bandeau d'accès rapide vers la **fiche-guide bons de commande** (tiroir latéral imprimable).
-  - 6 modules thématiques (*Bois*, *Feu / Gaz*, *Eau*, *Alimentation*, *Goodies / Matos*, *Déchets*) avec transition de fond lente et immersive (Framer Motion).
+  - 6 modules thématiques (*Bois*, *Feu / Gaz*, *Eau*, *Alimentation*, *Goodies / Matos*, *Déchets*) avec transition de fond lente et immersive (Framer Motion) et logos dédiés par mission.
   - Règles métier strictes : **exactement 10 missions** sélectionnées au total et **au minimum 1 mission dans chacun des 6 modules**, avec jauge globale persistante (`10 → 0`).
   - Ajout de **missions personnalisées** dans chaque module.
-- **Phase « Après le camp » (CDC)** : tableau de bord des 10 missions regroupées par module ; pour faire évoluer une progression, le CDC doit **prendre une photo, ajouter une vidéo ou importer un fichier justificatif** et proposer un pourcentage, avec suivi clair du statut (*En attente de validation* / *Validée par le QG*) et bouton de réinitialisation vers « Avant le camp ».
-- **Vue « QG » (`QG_ADMIN`)** : suivi en temps réel de tous les CDC, consultation des preuves photo/vidéo/fichiers en plein écran (avec lecteur vidéo intégré), **validation ou ajustement libre du pourcentage d'avancement** (ex. CDC propose 50 %, QG valide 40 %) avec commentaire, modale d'aperçu imprimable et export JSON / Markdown.
+- **Phase « Après le camp » (Équipe camp)** : tableau de bord des 10 missions regroupées par module ; pour faire évoluer une progression, un membre du camp doit **prendre une photo, prendre une vidéo (caméra directe) ou importer un fichier justificatif** et proposer un pourcentage, avec suivi clair du statut (*En attente de validation* / *Validée par le QG*) et bouton de réinitialisation vers « Avant le camp ».
+- **Vue « QG » (`QG_ADMIN`)** : suivi national par camp (`BC` / `BM`) avec toute l’équipe d’animation, consultation des preuves photo/vidéo/fichiers en plein écran, **validation ou ajustement libre du pourcentage d'avancement** (ex. camp propose 50 %, QG valide 40 %) avec commentaire, modale d'aperçu imprimable et export JSON / Markdown.
 - **Couche d'abstraction `src/services/db.ts`** : persistée dans `localStorage` pour le prototype et prête à être connectée à Supabase ou Firebase.
 
 ## Lancer en local

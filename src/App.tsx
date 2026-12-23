@@ -14,19 +14,20 @@ import { RestrictedAccessPage } from './components/RestrictedAccessPage'
 import { SupportGuideDrawer } from './components/SupportGuideDrawer'
 import { ToastNotification } from './components/ToastNotification'
 import { AppProvider } from './context/AppContext'
-import { useApp } from './context/appContextDef'
+import { isCampTeamRole, useApp } from './context/appContextDef'
 
 function AppShell() {
-  const { user, report, activeCdcView, activeModuleId } = useApp()
+  const { user, camp, report, activeCdcView, activeModuleId } = useApp()
 
   useEffect(() => {
-    document.title = `${APP_CONFIG.APP_NAME} — ${APP_CONFIG.ORGANIZATION_SHORT} · ${APP_CONFIG.APP_TAGLINE}`
-  }, [])
+    const campPrefix = camp ? `${camp.code} · ` : ''
+    document.title = `${campPrefix}${APP_CONFIG.APP_NAME} — ${APP_CONFIG.ORGANIZATION_SHORT}`
+  }, [camp])
 
-  const isCdc = user?.role_scout === 'CDC'
+  const isCampTeam = Boolean(isCampTeamRole(user?.role_scout) && camp)
   const isQg = user?.role_scout === 'QG_ADMIN'
-  const isRestricted = Boolean(user && !isCdc && !isQg)
-  const isBeforeCampPhase = isCdc && report?.status !== 'VALIDE'
+  const isRestricted = Boolean(user && !isCampTeam && !isQg)
+  const isBeforeCampPhase = isCampTeam && report?.status !== 'VALIDE'
 
   // Transition de fond immersive lente active uniquement quand un module est ouvert
   const ambientModule =
@@ -78,7 +79,7 @@ function AppShell() {
             </motion.div>
           )}
 
-          {isCdc && report?.status === 'VALIDE' && (
+          {isCampTeam && report?.status === 'VALIDE' && (
             <motion.div
               key="after-camp-view"
               initial={{ opacity: 0, y: 10 }}
