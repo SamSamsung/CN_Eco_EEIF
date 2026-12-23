@@ -726,7 +726,7 @@ export function QgDashboardPage() {
                       {entry.report.ecoLabeled && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#56705b] px-3 py-0.5 font-heading text-xs font-bold text-white">
                           <Leaf className="h-3 w-3 text-[#a9c0a6]" />
-                          Labélisé Éco · Routard{' '}
+                          Labélisé Éco · Nevet{' '}
                           {entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
                         </span>
                       )}
@@ -790,7 +790,7 @@ export function QgDashboardPage() {
                           ? 'ei-btn--secondaire'
                           : 'ei-btn--sauge'
                       }`}
-                      title="Attribuer ou retirer le Label Éco QG et l'écusson Routard 2026"
+                      title="Attribuer ou retirer le Label Éco QG et l'écusson Nevet 2026"
                     >
                       <Award className="h-3.5 w-3.5" />
                       {entry.report.ecoLabeled

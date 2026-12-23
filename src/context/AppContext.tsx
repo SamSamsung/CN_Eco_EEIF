@@ -497,7 +497,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       syncAllCampSnapshots()
       notify(
         updated.ecoLabeled
-          ? `Camp ${targetCamp?.code ?? ''} labélisé Éco par le QG (gagnant ${targetCamp?.branch ?? ''}) ! Tous ses animateurs reçoivent l’écusson Routard ${updated.ecoLabelYear ?? 2026}.`
+          ? `Camp ${targetCamp?.code ?? ''} labélisé Éco par le QG (gagnant ${targetCamp?.branch ?? ''}) ! Tous ses animateurs reçoivent l’écusson Nevet ${updated.ecoLabelYear ?? 2026}.`
           : `Label Éco QG retiré pour le camp ${targetCamp?.code ?? ''}.`,
         updated.ecoLabeled ? 'success' : 'info',
       )

@@ -21,7 +21,7 @@ import { createDemoPhotoDataUrl } from '../utils/fileProof'
  *
  * Modèle collaboratif par Camp (`BC 1`, `BM 1`, etc.) accessible via Passeport EI :
  * - Tous les CDC et Animateurs rattachés à un même camp modifient le même dossier partagé.
- * - Classement inter-camps sur 100 par branche (`BC` / `BM`), Label Éco QG et écusson Routard 2026.
+ * - Classement inter-camps sur 100 par branche (`BC` / `BM`), Label Éco QG et écusson Nevet 2026.
  */
 
 const STORAGE_KEYS = {
@@ -78,7 +78,7 @@ export const DEMO_ACCOUNTS: DemoAccountInfo[] = [
     passeportEiId: 'EI-2026-1120',
     role: 'CDC',
     phase: 'apres',
-    description: '1er BC · Labélisé Éco QG & Écusson Routard 2026',
+    description: '1er BC · Labélisé Éco QG & Écusson Nevet 2026',
   },
   {
     id: 'qg-admin',
@@ -1342,7 +1342,7 @@ export const dbService = {
    * Attribue ou retire le Label Éco QG à un camp (gagnant unique de sa branche).
    * Règle : 1 gagnant labélisé Éco en BC + 1 gagnant labélisé Éco en BM (soit 2 camps au total).
    * Lorsqu'un camp est labélisé Éco par le QG, tous ses animateurs et son CDC
-   * débloquent l'écusson « Routard 2026 ».
+   * débloquent l'écusson « Nevet 2026 ».
    */
   toggleCampEcoLabel(campId: string): CampReport {
     ensureSeeded()

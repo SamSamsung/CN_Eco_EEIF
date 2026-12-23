@@ -46,7 +46,7 @@ import {
 import { MissionIllustration } from './MissionIllustration'
 import { ModuleIcon } from './ModuleIcon'
 import { ProofLightboxModal } from './ProofLightboxModal'
-import { RoutardBadge } from './RoutardBadge'
+import { NevetBadge } from './NevetBadge'
 
 const QUICK_STEPS = [25, 50, 75, 100]
 
@@ -728,7 +728,7 @@ export function AfterCampPage() {
           />
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <RoutardBadge
+              <NevetBadge
                 year={report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
                 campCode={camp.code}
                 size="lg"
@@ -739,7 +739,7 @@ export function AfterCampPage() {
                   Camp Labélisé Éco par le QG EEIF
                 </span>
                 <h2 className="mt-2 font-heading text-lg font-bold text-white sm:text-xl">
-                  Félicitations au camp {camp.code} · Écusson Routard{' '}
+                  Félicitations au camp {camp.code} · Écusson Nevet{' '}
                   {report.ecoLabelYear ?? COMPETITION_SEASON_YEAR} débloqué !
                 </h2>
                 <p className="mt-1 text-xs text-white/88 sm:text-sm">
@@ -748,7 +748,7 @@ export function AfterCampPage() {
                   {campMembers.map((m) => `${m.prenom} ${m.nom}`).join(', ')})
                   reçoivent l’écusson{' '}
                   <strong className="text-[#e8a33d]">
-                    Routard {report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
+                    Nevet {report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
                   </strong>
                   .
                 </p>

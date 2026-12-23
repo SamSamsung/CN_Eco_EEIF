@@ -185,7 +185,7 @@ export function Header() {
                   {camp.code}
                   {isEcoLabeled && (
                     <span
-                      title="Camp Labélisé Éco par le QG · Écusson Routard 2026"
+                      title="Camp Labélisé Éco par le QG · Écusson Nevet 2026"
                       className="inline-flex items-center gap-0.5 rounded-full bg-[#e8a33d] px-1.5 py-0.5 text-[9px] font-extrabold text-[#14274e]"
                     >
                       <Award className="h-2.5 w-2.5" />

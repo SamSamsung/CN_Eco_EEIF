@@ -628,7 +628,7 @@ export function AuthPage() {
             <p className="mt-2 text-sm text-[#566376]">
               Le QG EEIF valide les preuves et note chaque camp sur 100. Les
               gagnants reçoivent le Label Éco et l’écusson{' '}
-              <strong className="text-[#14274e]">Routard 2026</strong>.
+              <strong className="text-[#14274e]">Nevet 2026</strong>.
             </p>
           </article>
         </div>

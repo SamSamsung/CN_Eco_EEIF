@@ -21,7 +21,7 @@ import {
   sortBranchLeaderboard,
 } from '../services/db'
 import type { CampBranch, CampWithReport } from '../types'
-import { RoutardBadge } from './RoutardBadge'
+import { NevetBadge } from './NevetBadge'
 
 const BRANCH_INFO: Record<
   CampBranch,
@@ -197,9 +197,9 @@ export function LeaderboardPage() {
             </p>
           </div>
 
-          {/* Aperçu récompense écusson Routard 2026 */}
+          {/* Aperçu récompense écusson Nevet 2026 */}
           <div className="flex items-center gap-4 rounded-[24px] border border-white/15 bg-white/8 p-4 backdrop-blur-xs sm:p-5">
-            <RoutardBadge year={COMPETITION_SEASON_YEAR} size="md" />
+            <NevetBadge year={COMPETITION_SEASON_YEAR} size="md" />
             <div className="text-xs">
               <p className="font-heading text-[11px] font-bold tracking-wide text-[#e8a33d] uppercase">
                 {isQg
@@ -207,7 +207,7 @@ export function LeaderboardPage() {
                   : `À la clé · 1er ${activeBranchInfo.code}`}
               </p>
               <p className="mt-1 font-heading text-sm font-bold text-white">
-                Label Éco QG + Écusson Routard {COMPETITION_SEASON_YEAR}
+                Label Éco QG + Écusson Nevet {COMPETITION_SEASON_YEAR}
               </p>
               <p className="mt-0.5 text-white/80">
                 {isQg
@@ -234,7 +234,7 @@ export function LeaderboardPage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               {myStanding.entry.report.ecoLabeled ? (
-                <RoutardBadge
+                <NevetBadge
                   year={
                     myStanding.entry.report.ecoLabelYear ??
                     COMPETITION_SEASON_YEAR
@@ -268,7 +268,7 @@ export function LeaderboardPage() {
                 </h2>
                 <p className="mt-0.5 text-xs text-[#566376]">
                   {myStanding.entry.report.ecoLabeled
-                    ? `Félicitations ! Votre camp est labélisé Éco par le QG et toute l’équipe (${myStanding.entry.members.length} membre${myStanding.entry.members.length > 1 ? 's' : ''}) porte l’écusson Routard ${myStanding.entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}.`
+                    ? `Félicitations ! Votre camp est labélisé Éco par le QG et toute l’équipe (${myStanding.entry.members.length} membre${myStanding.entry.members.length > 1 ? 's' : ''}) porte l’écusson Nevet ${myStanding.entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}.`
                     : myStanding.rank === 1
                       ? 'Vous êtes actuellement 1er de votre branche ! Continuez à faire valider vos missions par le QG pour décrocher le Label Éco.'
                       : `Encore ${myStanding.gapToFirst} point${myStanding.gapToFirst > 1 ? 's' : ''} pour rejoindre la 1re place de votre branche.`}
@@ -434,7 +434,7 @@ export function LeaderboardPage() {
 
                   {entry.report.ecoLabeled && (
                     <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#a9c0a6]/65 bg-[#edf3ec] p-3">
-                      <RoutardBadge
+                      <NevetBadge
                         year={
                           entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR
                         }
@@ -446,7 +446,7 @@ export function LeaderboardPage() {
                           Labélisé Éco par le QG
                         </p>
                         <p className="text-[#56705b]">
-                          Écusson Routard{' '}
+                          Écusson Nevet{' '}
                           {entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}{' '}
                           remis aux {entry.members.length} animateurs
                         </p>
@@ -523,7 +523,7 @@ export function LeaderboardPage() {
                           {isLabeled && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf4e4] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
                               <Award className="h-3 w-3 text-[#e8a33d]" />
-                              Routard{' '}
+                              Nevet{' '}
                               {entry.report.ecoLabelYear ??
                                 COMPETITION_SEASON_YEAR}
                             </span>
