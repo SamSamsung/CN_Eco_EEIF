@@ -32,15 +32,15 @@ export function GlobalMissionGauge() {
       id="global-mission-gauge"
       className="sticky top-[82px] z-30 mx-auto max-w-6xl px-4 pt-3 sm:px-6"
     >
-      <div className="rounded-[26px] border border-[#14274e]/10 bg-white/92 px-4 py-3.5 backdrop-blur-md ei-floating sm:px-5">
+      <div className="rounded-[26px] border border-[#253780]/10 bg-white/92 px-4 py-3.5 backdrop-blur-md ei-floating sm:px-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Compteur principal (10 → 0) + barre de progression */}
           <div className="flex items-center gap-3.5">
             <div
               className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors ${
                 validation.canSubmit
-                  ? 'bg-[#56705b] text-white'
-                  : 'bg-[#14274e] text-white'
+                  ? 'bg-[#2e6f46] text-white'
+                  : 'bg-[#253780] text-white'
               }`}
             >
               <AnimatePresence mode="popLayout">
@@ -60,15 +60,15 @@ export function GlobalMissionGauge() {
 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <p className="font-heading text-sm font-bold text-[#14274e]">
+                <p className="font-heading text-sm font-bold text-[#253780]">
                   {validation.remaining === 0 ? (
-                    <span className="text-[#56705b]">
+                    <span className="text-[#2e6f46]">
                       0 mission restante — quota de {totalRequired} atteint
                     </span>
                   ) : (
                     <>
                       Encore{' '}
-                      <span className="text-[#56705b]">
+                      <span className="text-[#2e6f46]">
                         {validation.remaining} mission
                         {validation.remaining > 1 ? 's' : ''}
                       </span>{' '}
@@ -76,22 +76,22 @@ export function GlobalMissionGauge() {
                     </>
                   )}
                 </p>
-                <span className="rounded-full bg-[#edf3ec] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#56705b] tabular-nums">
+                <span className="rounded-full bg-[#eaf4ec] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#2e6f46] tabular-nums">
                   {validation.totalSelected} / {totalRequired}
                 </span>
               </div>
 
               {/* Barre de progression douce */}
-              <div className="mt-1.5 h-2.5 w-full max-w-[260px] overflow-hidden rounded-full bg-[#f5f6f9] ring-1 ring-[#e3e7ee]">
+              <div className="mt-1.5 h-2.5 w-full max-w-[260px] overflow-hidden rounded-full bg-[#f6f8fc] ring-1 ring-[#e1e7f0]">
                 <motion.div
                   className="h-full rounded-full"
                   animate={{
                     width: `${progressPercent}%`,
                     backgroundColor: validation.canSubmit
-                      ? '#56705b'
+                      ? '#2e6f46'
                       : validation.isExactTotal
-                        ? '#e8a33d'
-                        : '#14274e',
+                        ? '#ff7f00'
+                        : '#253780',
                   }}
                   transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 />
@@ -113,19 +113,19 @@ export function GlobalMissionGauge() {
                   title={`${mod.label} : ${count} mission${count > 1 ? 's' : ''} sélectionnée${count > 1 ? 's' : ''} (minimum 1 requise)`}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-heading text-[11px] font-semibold transition-all ${
                     isCurrent
-                      ? 'border-[#14274e] bg-[#14274e] text-white shadow-xs'
+                      ? 'border-[#253780] bg-[#253780] text-white shadow-xs'
                       : satisfied
-                        ? 'border-[#a9c0a6] bg-[#edf3ec] text-[#14274e] hover:border-[#56705b]'
-                        : 'border-[#e3e7ee] bg-[#f5f6f9] text-[#566376] hover:border-[#a9c0a6] hover:text-[#14274e]'
+                        ? 'border-[#9ad1a6] bg-[#eaf4ec] text-[#253780] hover:border-[#2e6f46]'
+                        : 'border-[#e1e7f0] bg-[#f6f8fc] text-[#55617a] hover:border-[#9ad1a6] hover:text-[#253780]'
                   }`}
                 >
                   <span
                     className={`flex h-4 w-4 items-center justify-center rounded-full ${
                       isCurrent
-                        ? 'bg-[#e8a33d] text-[#14274e]'
+                        ? 'bg-[#ff7f00] text-white'
                         : satisfied
-                          ? 'bg-[#56705b] text-white'
-                          : 'bg-[#e3e7ee] text-[#566376]'
+                          ? 'bg-[#2e6f46] text-white'
+                          : 'bg-[#e1e7f0] text-[#55617a]'
                     }`}
                   >
                     {satisfied ? (
@@ -138,10 +138,10 @@ export function GlobalMissionGauge() {
                   <span
                     className={`tabular-nums ${
                       isCurrent
-                        ? 'text-[#a9c0a6]'
+                        ? 'text-[#9ad1a6]'
                         : satisfied
-                          ? 'font-bold text-[#56705b]'
-                          : 'text-[#566376]'
+                          ? 'font-bold text-[#2e6f46]'
+                          : 'text-[#55617a]'
                     }`}
                   >
                     {count}

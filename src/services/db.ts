@@ -290,7 +290,7 @@ function makeValidatedReviews(
                 `preuve-${missionId}.jpg`,
                 'Justificatif terrain',
                 `Validé par le QG à ${pct} %`,
-                '#56705b',
+                '#2e6f46',
                 '2026-07-15T12:00:00.000Z',
               ),
             ]
@@ -376,7 +376,7 @@ const BC1_SEED_REVIEWS: MissionReviewsMap = {
         'gouters-maison-equipe.jpg',
         'Goûters maison sans emballages',
         'Pain frais, chocolat en tablette et fruits de saison pour les goûters',
-        '#56705b',
+        '#2e6f46',
         '2026-07-13T12:40:00.000Z',
       ),
     ],

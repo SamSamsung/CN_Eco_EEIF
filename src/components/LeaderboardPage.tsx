@@ -44,28 +44,28 @@ const BRANCH_INFO: Record<
 function getRankStyle(rank: number) {
   if (rank === 1) {
     return {
-      bar: '#e8a33d',
-      badgeBg: 'bg-[#e8a33d] border-[#e8a33d] text-[#14274e]',
+      bar: '#ff7f00',
+      badgeBg: 'bg-[#ff7f00] border-[#ff7f00] text-white',
       label: '1er',
     }
   }
   if (rank === 2) {
     return {
-      bar: '#14274e',
-      badgeBg: 'bg-[#14274e] border-[#14274e] text-white',
+      bar: '#253780',
+      badgeBg: 'bg-[#253780] border-[#253780] text-white',
       label: '2e',
     }
   }
   if (rank === 3) {
     return {
-      bar: '#56705b',
-      badgeBg: 'bg-[#edf3ec] border-[#a9c0a6] text-[#56705b]',
+      bar: '#2e6f46',
+      badgeBg: 'bg-[#eaf4ec] border-[#9ad1a6] text-[#2e6f46]',
       label: '3e',
     }
   }
   return {
-    bar: '#a9c0a6',
-    badgeBg: 'bg-[#f5f6f9] border-[#e3e7ee] text-[#566376]',
+    bar: '#9ad1a6',
+    badgeBg: 'bg-[#f6f8fc] border-[#e1e7f0] text-[#55617a]',
     label: `${rank}e`,
   }
 }
@@ -125,9 +125,9 @@ export function LeaderboardPage() {
           type="button"
           id="btn-close-leaderboard"
           onClick={closeLeaderboard}
-          className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-heading text-xs font-semibold text-[#14274e] ring-1 ring-[#e3e7ee] transition-all hover:bg-[#edf3ec]/60 hover:ring-[#a9c0a6]"
+          className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 font-heading text-xs font-semibold text-[#253780] ring-1 ring-[#e1e7f0] transition-all hover:bg-[#eaf4ec]/60 hover:ring-[#9ad1a6]"
         >
-          <ArrowLeft className="h-4 w-4 text-[#56705b]" />
+          <ArrowLeft className="h-4 w-4 text-[#2e6f46]" />
           {isQg
             ? 'Retour au tableau de bord QG'
             : `Retour au camp ${camp?.code ?? ''}`}
@@ -139,20 +139,20 @@ export function LeaderboardPage() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
-        className="relative mb-8 overflow-hidden rounded-[32px] bg-[#14274e] p-6 text-white shadow-[0_22px_55px_-22px_rgba(20,39,78,0.55)] sm:p-9"
+        className="relative mb-8 overflow-hidden rounded-[32px] bg-[#253780] p-6 text-white shadow-[0_22px_55px_-22px_rgba(37,55,128,0.55)] sm:p-9"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -left-20 h-64 w-64 rounded-full bg-[#56705b]/35 blur-3xl"
+          className="pointer-events-none absolute -top-20 -left-20 h-64 w-64 rounded-full bg-[#2e6f46]/35 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-[#e8a33d]/20 blur-3xl"
+          className="pointer-events-none absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-[#ff7f00]/20 blur-3xl"
         />
 
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 font-heading text-xs font-bold tracking-[0.12em] text-[#e8a33d] uppercase ring-1 ring-white/15">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 font-heading text-xs font-bold tracking-[0.12em] text-[#ff7f00] uppercase ring-1 ring-white/15">
               <Trophy className="h-3.5 w-3.5" />
               Compétition {COMPETITION_SEASON_YEAR} ·{' '}
               {isQg
@@ -171,10 +171,10 @@ export function LeaderboardPage() {
                   <strong className="text-white">note sur 100</strong> calculée
                   à partir de sa progression globale validée par le QG. Chaque
                   branche (
-                  <strong className="text-[#a9c0a6]">BC</strong> et{' '}
-                  <strong className="text-[#a9c0a6]">BM</strong>) ne consulte
+                  <strong className="text-[#9ad1a6]">BC</strong> et{' '}
+                  <strong className="text-[#9ad1a6]">BM</strong>) ne consulte
                   que son propre classement :{' '}
-                  <strong className="text-[#e8a33d]">
+                  <strong className="text-[#ff7f00]">
                     les 2 premiers des branches (1er BC et 1er BM)
                   </strong>{' '}
                   reçoivent le Label Éco QG.
@@ -182,13 +182,13 @@ export function LeaderboardPage() {
               ) : (
                 <>
                   Chaque camp de la{' '}
-                  <strong className="text-[#a9c0a6]">
+                  <strong className="text-[#9ad1a6]">
                     {activeBranchInfo.label} ({activeBranchInfo.code})
                   </strong>{' '}
                   obtient une{' '}
                   <strong className="text-white">note sur 100</strong> basée sur
                   sa progression globale validée par le QG. Le{' '}
-                  <strong className="text-[#e8a33d]">
+                  <strong className="text-[#ff7f00]">
                     1er camp de votre branche
                   </strong>{' '}
                   remporte le Label Éco QG (1 gagnant par branche).
@@ -201,7 +201,7 @@ export function LeaderboardPage() {
           <div className="flex items-center gap-4 rounded-[24px] border border-white/15 bg-white/8 p-4 backdrop-blur-xs sm:p-5">
             <NevetBadge year={COMPETITION_SEASON_YEAR} size="md" />
             <div className="text-xs">
-              <p className="font-heading text-[11px] font-bold tracking-wide text-[#e8a33d] uppercase">
+              <p className="font-heading text-[11px] font-bold tracking-wide text-[#ff7f00] uppercase">
                 {isQg
                   ? '1er de BC + 1er de BM'
                   : `À la clé · 1er ${activeBranchInfo.code}`}
@@ -227,7 +227,7 @@ export function LeaderboardPage() {
           transition={{ duration: 0.3, delay: 0.05 }}
           className={`ei-card mb-8 p-5 sm:p-6 ${
             myStanding.entry.report.ecoLabeled
-              ? 'border-[#a9c0a6] bg-[#edf3ec]/60'
+              ? 'border-[#9ad1a6] bg-[#eaf4ec]/60'
               : ''
           }`}
         >
@@ -243,30 +243,30 @@ export function LeaderboardPage() {
                   size="md"
                 />
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#14274e] font-heading text-xl font-extrabold text-[#e8a33d]">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#253780] font-heading text-xl font-extrabold text-[#ff7f00]">
                   #{myStanding.rank}
                 </div>
               )}
 
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-heading text-xs font-bold tracking-wider text-[#56705b] uppercase">
+                  <span className="font-heading text-xs font-bold tracking-wider text-[#2e6f46] uppercase">
                     Votre position · {BRANCH_INFO[camp.branch].label}
                   </span>
                   {myStanding.entry.report.ecoLabeled && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#56705b] px-3 py-0.5 font-heading text-[11px] font-bold text-white">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#a9c0a6]" />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#2e6f46] px-3 py-0.5 font-heading text-[11px] font-bold text-white">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#9ad1a6]" />
                       Camp Labélisé Éco par le QG
                     </span>
                   )}
                 </div>
 
-                <h2 className="mt-1 font-heading text-lg font-bold text-[#14274e]">
+                <h2 className="mt-1 font-heading text-lg font-bold text-[#253780]">
                   Camp {camp.code} — {myStanding.rank}
                   {myStanding.rank === 1 ? 'er' : 'e'} sur {myStanding.total}{' '}
                   camps {camp.branch}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#566376]">
+                <p className="mt-0.5 text-xs text-[#55617a]">
                   {myStanding.entry.report.ecoLabeled
                     ? `Félicitations ! Votre camp est labélisé Éco par le QG et toute l’équipe (${myStanding.entry.members.length} membre${myStanding.entry.members.length > 1 ? 's' : ''}) porte l’écusson Nevet ${myStanding.entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}.`
                     : myStanding.rank === 1
@@ -276,11 +276,11 @@ export function LeaderboardPage() {
               </div>
             </div>
 
-            <div className="flex items-baseline gap-1 rounded-2xl border border-[#e3e7ee] bg-white px-5 py-3 shadow-xs">
-              <span className="font-heading text-3xl font-extrabold text-[#14274e] tabular-nums">
+            <div className="flex items-baseline gap-1 rounded-2xl border border-[#e1e7f0] bg-white px-5 py-3 shadow-xs">
+              <span className="font-heading text-3xl font-extrabold text-[#253780] tabular-nums">
                 {myStanding.entry.overallProgress}
               </span>
-              <span className="font-heading text-sm font-bold text-[#566376]">
+              <span className="font-heading text-sm font-bold text-[#55617a]">
                 / 100
               </span>
             </div>
@@ -312,8 +312,8 @@ export function LeaderboardPage() {
                 onClick={() => setQgSelectedBranch(branch)}
                 className={`rounded-[26px] border p-5 text-left transition-all ${
                   isActive
-                    ? 'border-[#14274e] bg-white shadow-[0_14px_34px_-16px_rgba(20,39,78,0.22)] ring-2 ring-[#14274e]/10'
-                    : 'border-[#e3e7ee] bg-white/80 hover:border-[#a9c0a6] hover:bg-white'
+                    ? 'border-[#253780] bg-white shadow-[0_14px_34px_-16px_rgba(37,55,128,0.22)] ring-2 ring-[#253780]/10'
+                    : 'border-[#e1e7f0] bg-white/80 hover:border-[#9ad1a6] hover:bg-white'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -322,19 +322,19 @@ export function LeaderboardPage() {
                       <span
                         className={`rounded-full px-3 py-0.5 font-heading text-xs font-extrabold ${
                           isActive
-                            ? 'bg-[#14274e] text-[#e8a33d]'
-                            : 'bg-[#edf3ec] text-[#56705b]'
+                            ? 'bg-[#253780] text-[#ff7f00]'
+                            : 'bg-[#eaf4ec] text-[#2e6f46]'
                         }`}
                       >
                         {info.code}
                       </span>
-                      <span className="font-heading text-base font-bold text-[#14274e]">
+                      <span className="font-heading text-base font-bold text-[#253780]">
                         {info.label}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#566376]">{info.ages}</p>
+                    <p className="mt-1 text-xs text-[#55617a]">{info.ages}</p>
                     {labeledCamp && (
-                      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#edf3ec] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#56705b]">
+                      <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#eaf4ec] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#2e6f46]">
                         <Leaf className="h-3 w-3" />
                         Labélisé Éco : {labeledCamp.camp.code}
                       </span>
@@ -342,13 +342,13 @@ export function LeaderboardPage() {
                   </div>
 
                   <div className="text-right">
-                    <span className="font-heading text-xs font-bold text-[#14274e]">
+                    <span className="font-heading text-xs font-bold text-[#253780]">
                       {list.length} camp{list.length > 1 ? 's' : ''}
                     </span>
                     {leader && (
-                      <p className="mt-0.5 text-[11px] text-[#566376]">
+                      <p className="mt-0.5 text-[11px] text-[#55617a]">
                         1er :{' '}
-                        <strong className="text-[#56705b]">
+                        <strong className="text-[#2e6f46]">
                           {leader.camp.code} ({leader.overallProgress}/100)
                         </strong>
                       </p>
@@ -378,9 +378,9 @@ export function LeaderboardPage() {
                   transition={{ duration: 0.3, delay: idx * 0.05 }}
                   className={`ei-card relative p-6 ${
                     rank === 1
-                      ? 'border-[#e8a33d]/60 ring-2 ring-[#e8a33d]/20'
+                      ? 'border-[#ff7f00]/60 ring-2 ring-[#ff7f00]/20'
                       : isMyCamp
-                        ? 'ring-2 ring-[#56705b]/30'
+                        ? 'ring-2 ring-[#2e6f46]/30'
                         : ''
                   }`}
                 >
@@ -397,32 +397,32 @@ export function LeaderboardPage() {
                     </span>
 
                     <div className="flex items-baseline gap-0.5">
-                      <span className="font-heading text-2xl font-extrabold text-[#14274e] tabular-nums">
+                      <span className="font-heading text-2xl font-extrabold text-[#253780] tabular-nums">
                         {entry.overallProgress}
                       </span>
-                      <span className="font-heading text-xs font-bold text-[#566376]">
+                      <span className="font-heading text-xs font-bold text-[#55617a]">
                         / 100
                       </span>
                     </div>
                   </div>
 
                   <div className="mt-4 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#14274e] px-3 py-1 font-heading text-xs font-extrabold text-white">
-                      <Tent className="h-3.5 w-3.5 text-[#e8a33d]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#253780] px-3 py-1 font-heading text-xs font-extrabold text-white">
+                      <Tent className="h-3.5 w-3.5 text-[#ff7f00]" />
                       {entry.camp.code}
                     </span>
                     {isMyCamp && (
-                      <span className="rounded-full bg-[#edf3ec] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#56705b]">
+                      <span className="rounded-full bg-[#eaf4ec] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#2e6f46]">
                         Votre camp
                       </span>
                     )}
                   </div>
 
-                  <p className="mt-2 text-xs font-medium text-[#566376]">
+                  <p className="mt-2 text-xs font-medium text-[#55617a]">
                     {entry.camp.groupeLocal ?? 'Groupe Local EEIF'}
                   </p>
 
-                  <div className="mt-3.5 h-2.5 w-full overflow-hidden rounded-full bg-[#f5f6f9] ring-1 ring-[#e3e7ee]">
+                  <div className="mt-3.5 h-2.5 w-full overflow-hidden rounded-full bg-[#f6f8fc] ring-1 ring-[#e1e7f0]">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -433,7 +433,7 @@ export function LeaderboardPage() {
                   </div>
 
                   {entry.report.ecoLabeled && (
-                    <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#a9c0a6]/65 bg-[#edf3ec] p-3">
+                    <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-[#9ad1a6]/65 bg-[#eaf4ec] p-3">
                       <NevetBadge
                         year={
                           entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR
@@ -442,10 +442,10 @@ export function LeaderboardPage() {
                         size="sm"
                       />
                       <div className="min-w-0 text-[11px]">
-                        <p className="font-heading font-bold text-[#14274e]">
+                        <p className="font-heading font-bold text-[#253780]">
                           Labélisé Éco par le QG
                         </p>
-                        <p className="text-[#56705b]">
+                        <p className="text-[#2e6f46]">
                           Écusson Nevet{' '}
                           {entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}{' '}
                           remis aux {entry.members.length} animateurs
@@ -470,7 +470,7 @@ export function LeaderboardPage() {
             Classement complet · {activeBranchInfo.code} (
             {activeBranchInfo.label})
           </h2>
-          <p className="text-xs text-[#566376]">
+          <p className="text-xs text-[#55617a]">
             Note sur 100 basée sur la progression validée par le QG · 1er de
             branche labélisé Éco
           </p>
@@ -478,11 +478,11 @@ export function LeaderboardPage() {
 
         <div className="ei-card overflow-hidden">
           {activeRanking.length === 0 ? (
-            <div className="p-8 text-center text-sm text-[#566376]">
+            <div className="p-8 text-center text-sm text-[#55617a]">
               Aucun camp inscrit dans cette branche pour le moment.
             </div>
           ) : (
-            <div className="divide-y divide-[#e3e7ee]">
+            <div className="divide-y divide-[#e1e7f0]">
               {activeRanking.map((entry, index) => {
                 const rank = index + 1
                 const style = getRankStyle(rank)
@@ -494,7 +494,7 @@ export function LeaderboardPage() {
                     key={entry.camp.id}
                     id={`leaderboard-row-${entry.camp.id}`}
                     className={`flex flex-col gap-4 p-5 transition-colors sm:flex-row sm:items-center sm:justify-between sm:px-6 ${
-                      isMyCamp ? 'bg-[#edf3ec]/45' : 'hover:bg-[#f5f6f9]/70'
+                      isMyCamp ? 'bg-[#eaf4ec]/45' : 'hover:bg-[#f6f8fc]/70'
                     }`}
                   >
                     <div className="flex items-start gap-3.5">
@@ -506,47 +506,47 @@ export function LeaderboardPage() {
 
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-heading text-base font-bold text-[#14274e]">
+                          <span className="font-heading text-base font-bold text-[#253780]">
                             Camp {entry.camp.code}
                           </span>
                           {isMyCamp && (
-                            <span className="rounded-full bg-[#14274e] px-2.5 py-0.5 font-heading text-[10px] font-bold text-white">
+                            <span className="rounded-full bg-[#253780] px-2.5 py-0.5 font-heading text-[10px] font-bold text-white">
                               Votre camp
                             </span>
                           )}
                           {isLabeled && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#56705b] px-2.5 py-0.5 font-heading text-[10px] font-bold text-white">
-                              <Leaf className="h-3 w-3 text-[#a9c0a6]" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#2e6f46] px-2.5 py-0.5 font-heading text-[10px] font-bold text-white">
+                              <Leaf className="h-3 w-3 text-[#9ad1a6]" />
                               Labélisé Éco · QG
                             </span>
                           )}
                           {isLabeled && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf4e4] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
-                              <Award className="h-3 w-3 text-[#e8a33d]" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#253780]">
+                              <Award className="h-3 w-3 text-[#ff7f00]" />
                               Nevet{' '}
                               {entry.report.ecoLabelYear ??
                                 COMPETITION_SEASON_YEAR}
                             </span>
                           )}
                           {entry.report.status === 'VALIDE' ? (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f6f9] px-2.5 py-0.5 font-heading text-[10px] font-semibold text-[#566376]">
-                              <CheckCircle2 className="h-3 w-3 text-[#56705b]" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#f6f8fc] px-2.5 py-0.5 font-heading text-[10px] font-semibold text-[#55617a]">
+                              <CheckCircle2 className="h-3 w-3 text-[#2e6f46]" />
                               Dossier validé
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f6f9] px-2.5 py-0.5 font-heading text-[10px] font-semibold text-[#566376]">
-                              <Clock className="h-3 w-3 text-[#e8a33d]" />
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#f6f8fc] px-2.5 py-0.5 font-heading text-[10px] font-semibold text-[#55617a]">
+                              <Clock className="h-3 w-3 text-[#ff7f00]" />
                               En cours ({entry.resolvedMissions.length}/10)
                             </span>
                           )}
                         </div>
 
-                        <p className="mt-1 text-xs text-[#566376]">
+                        <p className="mt-1 text-xs text-[#55617a]">
                           {entry.camp.groupeLocal
                             ? `${entry.camp.groupeLocal} · `
                             : ''}
                           <span className="inline-flex items-center gap-1">
-                            <Users className="inline h-3 w-3 text-[#56705b]" />
+                            <Users className="inline h-3 w-3 text-[#2e6f46]" />
                             {entry.members
                               .map((m) => `${m.prenom} ${m.nom}`)
                               .join(', ') || 'Équipe en cours'}
@@ -559,27 +559,27 @@ export function LeaderboardPage() {
                     <div className="flex flex-wrap items-center gap-4 sm:justify-end">
                       <div className="w-36 sm:w-44">
                         <div className="flex items-baseline justify-between">
-                          <span className="text-[11px] font-semibold text-[#566376]">
+                          <span className="text-[11px] font-semibold text-[#55617a]">
                             Note globale
                           </span>
-                          <span className="font-heading text-base font-extrabold text-[#14274e] tabular-nums">
+                          <span className="font-heading text-base font-extrabold text-[#253780] tabular-nums">
                             {entry.overallProgress}
-                            <span className="text-xs font-semibold text-[#566376]">
+                            <span className="text-xs font-semibold text-[#55617a]">
                               {' '}
                               / 100
                             </span>
                           </span>
                         </div>
-                        <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#f5f6f9] ring-1 ring-[#e3e7ee]">
+                        <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#f6f8fc] ring-1 ring-[#e1e7f0]">
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{
                               width: `${entry.overallProgress}%`,
                               backgroundColor: isLabeled
-                                ? '#56705b'
+                                ? '#2e6f46'
                                 : rank === 1
-                                  ? '#e8a33d'
-                                  : '#14274e',
+                                  ? '#ff7f00'
+                                  : '#253780',
                             }}
                           />
                         </div>

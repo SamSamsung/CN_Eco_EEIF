@@ -140,7 +140,7 @@ function MissionProofRow({
   return (
     <div
       id={`after-mission-row-${mission.id}`}
-      className="p-5 transition-colors hover:bg-[#f5f6f9]/55 sm:p-6"
+      className="p-5 transition-colors hover:bg-[#f6f8fc]/55 sm:p-6"
     >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         {/* Colonne gauche : grande illustration + infos mission + statut + justificatifs */}
@@ -154,13 +154,13 @@ function MissionProofRow({
             />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h3 className="font-heading text-base font-bold text-[#14274e]">
+                <h3 className="font-heading text-base font-bold text-[#253780]">
                   {mission.title}
                 </h3>
 
                 {mission.isCustom && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf4e4] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
-                    <Sparkles className="h-3 w-3 text-[#e8a33d]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#253780]">
+                    <Sparkles className="h-3 w-3 text-[#ff7f00]" />
                     Personnalisée
                   </span>
                 )}
@@ -169,9 +169,9 @@ function MissionProofRow({
                 {entry.validationStatus === 'EN_ATTENTE' && (
                   <span
                     data-status="EN_ATTENTE"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#e8a33d]/55 bg-[#fdf4e4] px-3 py-0.5 font-heading text-[11px] font-bold text-[#14274e]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#ff7f00]/55 bg-[#fff3e6] px-3 py-0.5 font-heading text-[11px] font-bold text-[#253780]"
                   >
-                    <Clock className="h-3 w-3 text-[#e8a33d]" />
+                    <Clock className="h-3 w-3 text-[#ff7f00]" />
                     En attente de validation
                   </span>
                 )}
@@ -179,9 +179,9 @@ function MissionProofRow({
                 {entry.validationStatus === 'VALIDEE' && (
                   <span
                     data-status="VALIDEE"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#a9c0a6]/70 bg-[#edf3ec] px-3 py-0.5 font-heading text-[11px] font-bold text-[#56705b]"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#9ad1a6]/70 bg-[#eaf4ec] px-3 py-0.5 font-heading text-[11px] font-bold text-[#2e6f46]"
                   >
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#56705b]" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#2e6f46]" />
                     Validée par le QG
                   </span>
                 )}
@@ -189,14 +189,14 @@ function MissionProofRow({
                 {entry.validationStatus === 'NON_DEMARREE' && (
                   <span
                     data-status="NON_DEMARREE"
-                    className="inline-flex items-center rounded-full bg-[#f5f6f9] px-3 py-0.5 font-heading text-[11px] font-semibold text-[#566376]"
+                    className="inline-flex items-center rounded-full bg-[#f6f8fc] px-3 py-0.5 font-heading text-[11px] font-semibold text-[#55617a]"
                   >
                     Aucune preuve envoyée
                   </span>
                 )}
               </div>
 
-              <p className="mt-1.5 text-sm leading-relaxed text-[#566376]">
+              <p className="mt-1.5 text-sm leading-relaxed text-[#55617a]">
                 {mission.description}
               </p>
             </div>
@@ -204,20 +204,20 @@ function MissionProofRow({
 
           {/* Encart si demande en attente */}
           {entry.validationStatus === 'EN_ATTENTE' && (
-            <div className="mt-4 rounded-2xl border border-[#e8a33d]/45 bg-[#fdf4e4] px-4 py-3 text-xs text-[#14274e]">
-              <p className="font-heading font-bold text-[#14274e]">
+            <div className="mt-4 rounded-2xl border border-[#ff7f00]/45 bg-[#fff3e6] px-4 py-3 text-xs text-[#253780]">
+              <p className="font-heading font-bold text-[#253780]">
                 Avancement proposé au QG :{' '}
-                <span className="rounded-full bg-[#e8a33d] px-2 py-0.5 font-extrabold text-[#14274e]">
+                <span className="rounded-full bg-[#ff7f00] px-2 py-0.5 font-extrabold text-white">
                   {entry.proposedPercent ?? 0} %
                 </span>{' '}
-                <span className="font-medium text-[#14274e]/80">
+                <span className="font-medium text-[#253780]/80">
                   {entry.submittedByName
                     ? `(envoyé par ${entry.submittedByName} · en attente QG)`
                     : '(en attente de décision du QG)'}
                 </span>
               </p>
               {entry.cdcNote && (
-                <p className="mt-1 text-[#14274e]/85">
+                <p className="mt-1 text-[#253780]/85">
                   Note terrain : « {entry.cdcNote} »
                 </p>
               )}
@@ -227,20 +227,20 @@ function MissionProofRow({
           {/* Encart si validée par le QG (avec ajustement éventuel + retour QG) */}
           {entry.validationStatus === 'VALIDEE' &&
             (wasAdjustedByQg || entry.qgFeedback) && (
-              <div className="mt-4 rounded-2xl border border-[#a9c0a6]/65 bg-[#edf3ec] px-4 py-3 text-xs text-[#14274e]">
+              <div className="mt-4 rounded-2xl border border-[#9ad1a6]/65 bg-[#eaf4ec] px-4 py-3 text-xs text-[#253780]">
                 {wasAdjustedByQg && (
-                  <p className="font-heading font-bold text-[#14274e]">
+                  <p className="font-heading font-bold text-[#253780]">
                     Ajusté par le QG : vous aviez proposé{' '}
                     <span className="underline">{entry.proposedPercent} %</span>{' '}
                     → validé officiellement à{' '}
-                    <span className="font-extrabold text-[#56705b]">
+                    <span className="font-extrabold text-[#2e6f46]">
                       {entry.validatedPercent} %
                     </span>
                   </p>
                 )}
                 {entry.qgFeedback && (
-                  <p className="mt-1 flex items-start gap-1.5 text-[#14274e]/85">
-                    <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#56705b]" />
+                  <p className="mt-1 flex items-start gap-1.5 text-[#253780]/85">
+                    <MessageSquare className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2e6f46]" />
                     <span>Retour QG : « {entry.qgFeedback} »</span>
                   </p>
                 )}
@@ -250,8 +250,8 @@ function MissionProofRow({
           {/* Miniatures des preuves déjà transmises */}
           {entry.proofs.length > 0 && (
             <div className="mt-3.5 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#566376]">
-                <Paperclip className="h-3.5 w-3.5 text-[#56705b]" />
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#55617a]">
+                <Paperclip className="h-3.5 w-3.5 text-[#2e6f46]" />
                 {entry.proofs.length} justificatif
                 {entry.proofs.length > 1 ? 's' : ''} :
               </span>
@@ -263,7 +263,7 @@ function MissionProofRow({
                     key={proof.id}
                     type="button"
                     onClick={() => onPreviewProof(proof)}
-                    className="group inline-flex items-center gap-2 rounded-full border border-[#e3e7ee] bg-white px-3 py-1 text-xs font-medium text-[#14274e] transition-all hover:border-[#56705b] hover:bg-[#edf3ec]/50"
+                    className="group inline-flex items-center gap-2 rounded-full border border-[#e1e7f0] bg-white px-3 py-1 text-xs font-medium text-[#253780] transition-all hover:border-[#2e6f46] hover:bg-[#eaf4ec]/50"
                   >
                     {isVid ? (
                       proof.thumbnailUrl ? (
@@ -276,7 +276,7 @@ function MissionProofRow({
                           <Play className="absolute inset-0 m-auto h-2.5 w-2.5 fill-white text-white" />
                         </span>
                       ) : (
-                        <Video className="h-3.5 w-3.5 text-[#e8a33d]" />
+                        <Video className="h-3.5 w-3.5 text-[#ff7f00]" />
                       )
                     ) : isImg ? (
                       <img
@@ -285,7 +285,7 @@ function MissionProofRow({
                         className="h-5 w-7 rounded-full object-cover"
                       />
                     ) : (
-                      <FileText className="h-3.5 w-3.5 text-[#56705b]" />
+                      <FileText className="h-3.5 w-3.5 text-[#2e6f46]" />
                     )}
                     <span className="max-w-[140px] truncate">{proof.name}</span>
                   </button>
@@ -296,9 +296,9 @@ function MissionProofRow({
         </div>
 
         {/* Colonne droite : jauge officielle validée par le QG + bouton déclarer */}
-        <div className="w-full shrink-0 rounded-[22px] border border-[#e3e7ee] bg-[#f5f6f9] p-4 lg:w-[300px]">
+        <div className="w-full shrink-0 rounded-[22px] border border-[#e1e7f0] bg-[#f6f8fc] p-4 lg:w-[300px]">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-heading text-xs font-semibold text-[#566376]">
+            <span className="font-heading text-xs font-semibold text-[#55617a]">
               Avancement validé QG
             </span>
             <span
@@ -311,7 +311,7 @@ function MissionProofRow({
           </div>
 
           {/* Barre officielle en lecture seule */}
-          <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e3e7ee]">
+          <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e1e7f0]">
             <motion.div
               className="h-full rounded-full"
               animate={{ width: `${entry.validatedPercent}%` }}
@@ -322,9 +322,9 @@ function MissionProofRow({
 
           {entry.validationStatus === 'EN_ATTENTE' &&
             typeof entry.proposedPercent === 'number' && (
-              <p className="mt-2 text-[11px] font-semibold text-[#14274e]">
+              <p className="mt-2 text-[11px] font-semibold text-[#253780]">
                 En attente QG :{' '}
-                <span className="text-[#d69029]">
+                <span className="text-[#e57000]">
                   {entry.proposedPercent} % proposé
                 </span>
               </p>
@@ -351,7 +351,7 @@ function MissionProofRow({
               </>
             ) : (
               <>
-                <Camera className="h-3.5 w-3.5 text-[#e8a33d]" />
+                <Camera className="h-3.5 w-3.5 text-[#ff7f00]" />
                 {entry.validationStatus === 'NON_DEMARREE'
                   ? 'Envoyer une preuve & déclarer'
                   : 'Mettre à jour avec une preuve'}
@@ -370,13 +370,13 @@ function MissionProofRow({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
             onSubmit={handleSend}
-            className="mt-5 overflow-hidden rounded-[24px] border border-[#a9c0a6]/75 bg-white shadow-sm"
+            className="mt-5 overflow-hidden rounded-[24px] border border-[#9ad1a6]/75 bg-white shadow-sm"
           >
-            <div className="border-b border-[#e3e7ee] bg-[#edf3ec]/65 px-5 py-3.5">
-              <p className="font-heading text-xs font-bold text-[#14274e]">
+            <div className="border-b border-[#e1e7f0] bg-[#eaf4ec]/65 px-5 py-3.5">
+              <p className="font-heading text-xs font-bold text-[#253780]">
                 Proposer un nouvel avancement au QG (justificatif obligatoire)
               </p>
-              <p className="mt-0.5 text-[11px] text-[#566376]">
+              <p className="mt-0.5 text-[11px] text-[#55617a]">
                 Prenez une photo, filmez une vidéo ou importez un fichier : le
                 QG examinera vos preuves pour valider ou ajuster le pourcentage.
               </p>
@@ -384,7 +384,7 @@ function MissionProofRow({
 
             <div className="space-y-4 p-5">
               {localError && (
-                <div className="rounded-2xl border border-[#e8a33d]/55 bg-[#fdf4e4] px-4 py-2.5 text-xs font-medium text-[#14274e]">
+                <div className="rounded-2xl border border-[#ff7f00]/55 bg-[#fff3e6] px-4 py-2.5 text-xs font-medium text-[#253780]">
                   {localError}
                 </div>
               )}
@@ -394,7 +394,7 @@ function MissionProofRow({
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor={`proposal-slider-${mission.id}`}
-                    className="font-heading text-xs font-bold text-[#14274e]"
+                    className="font-heading text-xs font-bold text-[#253780]"
                   >
                     1. Avancement que vous estimez avoir atteint
                   </label>
@@ -418,7 +418,7 @@ function MissionProofRow({
                   style={
                     {
                       '--slider-accent': mod.primaryHex,
-                      background: `linear-gradient(to right, ${mod.primaryHex} 0%, ${mod.primaryHex} ${proposedPercent}%, #e3e7ee ${proposedPercent}%, #e3e7ee 100%)`,
+                      background: `linear-gradient(to right, ${mod.primaryHex} 0%, ${mod.primaryHex} ${proposedPercent}%, #e1e7f0 ${proposedPercent}%, #e1e7f0 100%)`,
                     } as React.CSSProperties
                   }
                 />
@@ -432,7 +432,7 @@ function MissionProofRow({
                       className={`rounded-full px-3.5 py-1 font-heading text-xs font-bold transition-all ${
                         proposedPercent === step
                           ? 'text-white shadow-xs'
-                          : 'bg-[#f5f6f9] text-[#566376] hover:bg-[#edf3ec] hover:text-[#14274e]'
+                          : 'bg-[#f6f8fc] text-[#55617a] hover:bg-[#eaf4ec] hover:text-[#253780]'
                       }`}
                       style={
                         proposedPercent === step
@@ -448,9 +448,9 @@ function MissionProofRow({
 
               {/* Étape 2 : Prise de photo, caméra vidéo directe ou import de fichiers (OBLIGATOIRE) */}
               <div>
-                <p className="font-heading text-xs font-bold text-[#14274e]">
+                <p className="font-heading text-xs font-bold text-[#253780]">
                   2. Preuve photo, vidéo ou fichier justificatif{' '}
-                  <span className="text-[#56705b]">(obligatoire)</span>
+                  <span className="text-[#2e6f46]">(obligatoire)</span>
                 </p>
 
                 <input
@@ -489,7 +489,7 @@ function MissionProofRow({
                     disabled={isProcessingFiles}
                     className="ei-btn ei-btn--secondaire px-4 py-2 text-xs"
                   >
-                    <Camera className="h-4 w-4 text-[#56705b]" />
+                    <Camera className="h-4 w-4 text-[#2e6f46]" />
                     Prendre une photo
                   </button>
                   <button
@@ -499,7 +499,7 @@ function MissionProofRow({
                     disabled={isProcessingFiles}
                     className="ei-btn ei-btn--secondaire px-4 py-2 text-xs"
                   >
-                    <Video className="h-4 w-4 text-[#e8a33d]" />
+                    <Video className="h-4 w-4 text-[#ff7f00]" />
                     Prendre une vidéo
                   </button>
                   <button
@@ -509,7 +509,7 @@ function MissionProofRow({
                     disabled={isProcessingFiles}
                     className="ei-btn ei-btn--secondaire px-4 py-2 text-xs"
                   >
-                    <Upload className="h-4 w-4 text-[#14274e]" />
+                    <Upload className="h-4 w-4 text-[#253780]" />
                     Importer des fichiers
                   </button>
                 </div>
@@ -524,7 +524,7 @@ function MissionProofRow({
                       return (
                         <div
                           key={proof.id}
-                          className="flex items-center justify-between gap-2 rounded-2xl border border-[#e3e7ee] bg-[#f5f6f9] p-2.5"
+                          className="flex items-center justify-between gap-2 rounded-2xl border border-[#e1e7f0] bg-[#f6f8fc] p-2.5"
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
                             {isVid ? (
@@ -538,7 +538,7 @@ function MissionProofRow({
                                   <Play className="absolute inset-0 m-auto h-4 w-4 fill-white text-white" />
                                 </div>
                               ) : (
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fdf4e4] text-[#e8a33d]">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#fff3e6] text-[#ff7f00]">
                                   <Video className="h-5 w-5" />
                                 </div>
                               )
@@ -549,15 +549,15 @@ function MissionProofRow({
                                 className="h-10 w-12 shrink-0 rounded-xl object-cover"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#edf3ec] text-[#56705b]">
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#eaf4ec] text-[#2e6f46]">
                                 <FileText className="h-5 w-5" />
                               </div>
                             )}
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-semibold text-[#14274e]">
+                              <p className="truncate text-xs font-semibold text-[#253780]">
                                 {proof.name}
                               </p>
-                              <p className="text-[10px] text-[#566376]">
+                              <p className="text-[10px] text-[#55617a]">
                                 {isVid ? 'Vidéo · ' : ''}
                                 {formatFileSize(proof.size)}
                               </p>
@@ -566,7 +566,7 @@ function MissionProofRow({
                           <button
                             type="button"
                             onClick={() => handleRemoveStaged(proof.id)}
-                            className="rounded-full p-1.5 text-[#566376] transition-colors hover:bg-red-50 hover:text-red-700"
+                            className="rounded-full p-1.5 text-[#55617a] transition-colors hover:bg-red-50 hover:text-red-700"
                             aria-label={`Retirer ${proof.name}`}
                           >
                             <X className="h-3.5 w-3.5" />
@@ -576,7 +576,7 @@ function MissionProofRow({
                     })}
                   </div>
                 ) : (
-                  <p className="mt-2.5 text-[11px] text-[#566376]">
+                  <p className="mt-2.5 text-[11px] text-[#55617a]">
                     {isProcessingFiles
                       ? 'Traitement du média en cours…'
                       : 'Ajoutez au moins une photo, une vidéo ou un document (bon de commande, facture, preuve terrain…) pour activer l’envoi.'}
@@ -588,10 +588,10 @@ function MissionProofRow({
               <div>
                 <label
                   htmlFor={`cdc-note-${mission.id}`}
-                  className="block font-heading text-xs font-bold text-[#14274e]"
+                  className="block font-heading text-xs font-bold text-[#253780]"
                 >
                   3. Précision pour le QG{' '}
-                  <span className="font-normal text-[#566376]">
+                  <span className="font-normal text-[#55617a]">
                     (optionnel)
                   </span>
                 </label>
@@ -606,7 +606,7 @@ function MissionProofRow({
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#e3e7ee] pt-4">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#e1e7f0] pt-4">
                 <button
                   type="button"
                   onClick={() => setIsComposerOpen(false)}
@@ -720,11 +720,11 @@ export function AfterCampPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35 }}
           id="camp-eco-label-banner"
-          className="relative mb-7 overflow-hidden rounded-[30px] bg-gradient-to-r from-[#14274e] via-[#223d56] to-[#56705b] p-6 text-white shadow-[0_20px_50px_-22px_rgba(20,39,78,0.55)] sm:p-7"
+          className="relative mb-7 overflow-hidden rounded-[30px] bg-gradient-to-r from-[#253780] via-[#274c6b] to-[#2e6f46] p-6 text-white shadow-[0_20px_50px_-22px_rgba(37,55,128,0.55)] sm:p-7"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-[#e8a33d]/20 blur-2xl"
+            className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-[#ff7f00]/20 blur-2xl"
           />
           <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
@@ -734,7 +734,7 @@ export function AfterCampPage() {
                 size="lg"
               />
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8a33d] px-3 py-1 font-heading text-[11px] font-extrabold text-[#14274e]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ff7f00] px-3 py-1 font-heading text-[11px] font-extrabold text-white">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Camp Labélisé Éco par le QG EEIF
                 </span>
@@ -747,7 +747,7 @@ export function AfterCampPage() {
                   tous les animateurs de l’équipe (
                   {campMembers.map((m) => `${m.prenom} ${m.nom}`).join(', ')})
                   reçoivent l’écusson{' '}
-                  <strong className="text-[#e8a33d]">
+                  <strong className="text-[#ff7f00]">
                     Nevet {report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
                   </strong>
                   .
@@ -778,36 +778,36 @@ export function AfterCampPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {camp && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#14274e] px-3.5 py-1 font-heading text-xs font-bold text-white">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#253780] px-3.5 py-1 font-heading text-xs font-bold text-white">
                   Camp {camp.code} ·{' '}
                   {camp.branch === 'BC'
                     ? 'Branche Cadette'
                     : 'Branche Moyenne'}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#edf3ec] px-3.5 py-1 font-heading text-xs font-bold text-[#56705b]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eaf4ec] px-3.5 py-1 font-heading text-xs font-bold text-[#2e6f46]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 Compte rendu transmis au QG EEIF
               </span>
               {pendingCount > 0 && (
                 <span
                   id="cdc-pending-badge"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e8a33d]/55 bg-[#fdf4e4] px-3.5 py-1 font-heading text-xs font-bold text-[#14274e]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#ff7f00]/55 bg-[#fff3e6] px-3.5 py-1 font-heading text-xs font-bold text-[#253780]"
                 >
-                  <Clock className="h-3.5 w-3.5 text-[#e8a33d]" />
+                  <Clock className="h-3.5 w-3.5 text-[#ff7f00]" />
                   {pendingCount} en attente de validation QG
                 </span>
               )}
             </div>
 
-            <h1 className="mt-3.5 font-heading text-2xl font-bold text-[#14274e] sm:text-3xl">
+            <h1 className="mt-3.5 font-heading text-2xl font-bold text-[#253780] sm:text-3xl">
               Suivi d’avancement · Après le camp ({camp?.code})
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-[#566376]">
+            <p className="mt-2 max-w-2xl text-sm text-[#55617a]">
               {camp?.groupeLocal ? `${camp.groupeLocal} · ` : ''}Équipe (
               {campMembers.map((m) => `${m.prenom} ${m.nom}`).join(', ')}) ·
               Pour faire évoluer la jauge d’une mission,{' '}
-              <strong className="text-[#14274e]">
+              <strong className="text-[#253780]">
                 ajoutez une photo, une vidéo ou un fichier justificatif
               </strong>
               . Le QG examine vos preuves et valide ou ajuste votre avancement
@@ -836,9 +836,9 @@ export function AfterCampPage() {
           </div>
 
           {/* Jauge de progression globale (note / 100 officielle validée QG) */}
-          <div className="w-full rounded-[24px] border border-[#e3e7ee] bg-[#f5f6f9] p-5 lg:w-[340px]">
+          <div className="w-full rounded-[24px] border border-[#e1e7f0] bg-[#f6f8fc] p-5 lg:w-[340px]">
             <div className="flex items-baseline justify-between">
-              <span className="font-heading text-xs font-bold tracking-wide text-[#566376] uppercase">
+              <span className="font-heading text-xs font-bold tracking-wide text-[#55617a] uppercase">
                 Note globale · Validée QG
               </span>
               <motion.span
@@ -846,38 +846,38 @@ export function AfterCampPage() {
                 initial={{ scale: 0.9 }}
                 animate={{ scale: 1 }}
                 id="after-camp-overall-progress"
-                className="font-heading text-3xl font-extrabold text-[#14274e] tabular-nums"
+                className="font-heading text-3xl font-extrabold text-[#253780] tabular-nums"
               >
                 {overallProgress}
-                <span className="text-sm font-bold text-[#566376]">/100</span>
+                <span className="text-sm font-bold text-[#55617a]">/100</span>
               </motion.span>
             </div>
 
-            <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[#e3e7ee]">
+            <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[#e1e7f0]">
               <motion.div
                 className="h-full rounded-full"
                 animate={{
                   width: `${overallProgress}%`,
                   backgroundColor:
                     overallProgress === 100
-                      ? '#56705b'
+                      ? '#2e6f46'
                       : overallProgress >= 50
-                        ? '#56705b'
-                        : '#e8a33d',
+                        ? '#2e6f46'
+                        : '#ff7f00',
                 }}
                 transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
               />
             </div>
 
-            <div className="mt-3.5 flex items-center justify-between text-xs text-[#566376]">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#14274e]">
-                <Award className="h-4 w-4 text-[#e8a33d]" />
+            <div className="mt-3.5 flex items-center justify-between text-xs text-[#55617a]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#253780]">
+                <Award className="h-4 w-4 text-[#ff7f00]" />
                 {completedCount}/{resolvedMissions.length} à 100 %
               </span>
               <button
                 type="button"
                 onClick={() => setSupportGuideOpen(true)}
-                className="inline-flex items-center gap-1 font-heading font-semibold text-[#56705b] hover:underline"
+                className="inline-flex items-center gap-1 font-heading font-semibold text-[#2e6f46] hover:underline"
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 Fiche-guide
@@ -915,8 +915,8 @@ export function AfterCampPage() {
             onClick={() => setStatusFilter(tab.id)}
             className={`rounded-full px-4 py-2 font-heading text-xs font-semibold transition-all ${
               statusFilter === tab.id
-                ? 'bg-[#14274e] text-white shadow-xs'
-                : 'bg-white text-[#566376] ring-1 ring-[#e3e7ee] hover:text-[#14274e]'
+                ? 'bg-[#253780] text-white shadow-xs'
+                : 'bg-white text-[#55617a] ring-1 ring-[#e1e7f0] hover:text-[#253780]'
             }`}
           >
             {tab.label}
@@ -926,7 +926,7 @@ export function AfterCampPage() {
 
       {/* Liste des 10 missions regroupées par module */}
       {groupedByModule.length === 0 ? (
-        <div className="ei-card p-10 text-center text-sm text-[#566376]">
+        <div className="ei-card p-10 text-center text-sm text-[#55617a]">
           Aucune mission dans ce filtre de validation.
         </div>
       ) : (
@@ -946,7 +946,7 @@ export function AfterCampPage() {
                 aria-labelledby={`after-module-${mod.id}`}
                 className="ei-card overflow-hidden"
               >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e3e7ee] bg-[#f5f6f9]/85 px-5 py-4 sm:px-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e1e7f0] bg-[#f6f8fc]/85 px-5 py-4 sm:px-6">
                   <div className="flex items-center gap-3.5">
                     <div
                       className="flex h-11 w-11 items-center justify-center rounded-2xl"
@@ -960,11 +960,11 @@ export function AfterCampPage() {
                     <div>
                       <h2
                         id={`after-module-${mod.id}`}
-                        className="font-heading text-base font-bold text-[#14274e] sm:text-lg"
+                        className="font-heading text-base font-bold text-[#253780] sm:text-lg"
                       >
                         {mod.label}
                       </h2>
-                      <p className="text-xs text-[#566376]">
+                      <p className="text-xs text-[#55617a]">
                         {missions.length} mission{missions.length > 1 ? 's' : ''}
                       </p>
                     </div>
@@ -981,7 +981,7 @@ export function AfterCampPage() {
                   </span>
                 </div>
 
-                <div className="divide-y divide-[#e3e7ee]">
+                <div className="divide-y divide-[#e1e7f0]">
                   {missions.map((mission) => (
                     <MissionProofRow
                       key={mission.id}
@@ -1000,7 +1000,7 @@ export function AfterCampPage() {
       )}
 
       {/* Note de bas de page */}
-      <p className="mt-8 text-center text-xs text-[#566376]">
+      <p className="mt-8 text-center text-xs text-[#55617a]">
         {APP_CONFIG.APP_NAME} · Vos justificatifs sont transmis instantanément
         au QG {APP_CONFIG.ORGANIZATION_SHORT} pour validation.
       </p>
@@ -1025,7 +1025,7 @@ export function AfterCampPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowResetModal(false)}
-              className="fixed inset-0 bg-[#14274e]/55 backdrop-blur-[3px]"
+              className="fixed inset-0 bg-[#253780]/55 backdrop-blur-[3px]"
             />
 
             <motion.div
@@ -1036,13 +1036,13 @@ export function AfterCampPage() {
               className="relative z-10 w-full max-w-md overflow-hidden rounded-[28px] bg-white p-6 shadow-2xl sm:p-7"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fdf4e4] text-[#e8a33d]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff3e6] text-[#ff7f00]">
                   <AlertTriangle className="h-6 w-6" />
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowResetModal(false)}
-                  className="rounded-full p-2 text-[#566376] transition-colors hover:bg-[#f5f6f9] hover:text-[#14274e]"
+                  className="rounded-full p-2 text-[#55617a] transition-colors hover:bg-[#f6f8fc] hover:text-[#253780]"
                   aria-label="Fermer"
                 >
                   <X className="h-4 w-4" />
@@ -1051,13 +1051,13 @@ export function AfterCampPage() {
 
               <h2
                 id="reset-modal-title"
-                className="mt-4 font-heading text-lg font-bold text-[#14274e]"
+                className="mt-4 font-heading text-lg font-bold text-[#253780]"
               >
                 Réinitialiser et revenir à « Avant le camp » ?
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#566376]">
+              <p className="mt-2 text-sm leading-relaxed text-[#55617a]">
                 Cette action remettra votre compte rendu en statut{' '}
-                <strong className="text-[#14274e]">En cours</strong>, effacera
+                <strong className="text-[#253780]">En cours</strong>, effacera
                 votre sélection actuelle de 10 missions ainsi que vos preuves et
                 jauges d’avancement, et vous renverra au choix des{' '}
                 {branchModules.length} modules.

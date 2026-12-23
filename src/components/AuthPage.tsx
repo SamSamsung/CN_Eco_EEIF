@@ -91,15 +91,15 @@ export function AuthPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
       {/* Grand écrin héro arrondi Bleu nuit sur Brume */}
-      <section className="relative overflow-hidden rounded-[34px] bg-[#14274e] text-white shadow-[0_24px_60px_-24px_rgba(20,39,78,0.55)]">
+      <section className="relative overflow-hidden rounded-[34px] bg-[#253780] text-white shadow-[0_24px_60px_-24px_rgba(37,55,128,0.55)]">
         {/* Halos organiques Sauge & Ocre feu */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#56705b]/35 blur-3xl"
+          className="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-[#2e6f46]/35 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -bottom-24 h-96 w-96 rounded-full bg-[#e8a33d]/18 blur-3xl"
+          className="pointer-events-none absolute -right-24 -bottom-24 h-96 w-96 rounded-full bg-[#ff7f00]/18 blur-3xl"
         />
 
         <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-12">
@@ -110,7 +110,7 @@ export function AuthPage() {
             transition={{ duration: 0.45 }}
             className="lg:col-span-5"
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 font-heading text-[11px] font-bold tracking-[0.14em] text-[#e8a33d] uppercase">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 font-heading text-[11px] font-bold tracking-[0.14em] text-[#ff7f00] uppercase">
               <Sparkles className="h-3.5 w-3.5" />
               Toujours prêts · {APP_CONFIG.ORGANIZATION_SHORT}
             </span>
@@ -121,18 +121,18 @@ export function AuthPage() {
               Connectez-vous avec votre{' '}
               <strong className="text-white">Passeport EI</strong> pour accéder
               au dossier partagé de votre camp (
-              <strong className="text-[#a9c0a6]">BC</strong> ou{' '}
-              <strong className="text-[#a9c0a6]">BM</strong>) : chaque animateur
+              <strong className="text-[#9ad1a6]">BC</strong> ou{' '}
+              <strong className="text-[#9ad1a6]">BM</strong>) : chaque animateur
               et Chef de Camp choisit et fait avancer les 10 missions ensemble.
             </p>
 
             {/* 3 cartes repères arrondies */}
             <div className="mt-7 grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-white/10 bg-white/8 p-3.5 backdrop-blur-xs">
-                <p className="font-heading text-xl font-bold text-[#e8a33d] sm:text-2xl">
+                <p className="font-heading text-xl font-bold text-[#ff7f00] sm:text-2xl">
                   BC / BM
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#a9c0a6]">
+                <p className="mt-0.5 text-[11px] text-[#9ad1a6]">
                   Dossier par camp
                 </p>
               </div>
@@ -140,15 +140,15 @@ export function AuthPage() {
                 <p className="font-heading text-xl font-bold text-white sm:text-2xl">
                   10
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#a9c0a6]">
+                <p className="mt-0.5 text-[11px] text-[#9ad1a6]">
                   Missions clés
                 </p>
               </div>
               <div className="rounded-2xl border border-white/10 bg-white/8 p-3.5 backdrop-blur-xs">
-                <p className="font-heading text-xl font-bold text-[#a9c0a6] sm:text-2xl">
+                <p className="font-heading text-xl font-bold text-[#9ad1a6] sm:text-2xl">
                   / 100
                 </p>
-                <p className="mt-0.5 text-[11px] text-[#a9c0a6]">
+                <p className="mt-0.5 text-[11px] text-[#9ad1a6]">
                   Classement Éco
                 </p>
               </div>
@@ -162,22 +162,22 @@ export function AuthPage() {
             transition={{ duration: 0.45, delay: 0.08 }}
             className="lg:col-span-7"
           >
-            <div className="overflow-hidden rounded-[28px] bg-white p-5 text-[#14274e] shadow-[0_20px_50px_-20px_rgba(13,27,56,0.45)] sm:p-7">
+            <div className="overflow-hidden rounded-[28px] bg-white p-5 text-[#253780] shadow-[0_20px_50px_-20px_rgba(13,27,56,0.45)] sm:p-7">
               {/* En-tête Passeport EI */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-                <span className="inline-flex items-center gap-2 font-heading text-xs font-bold text-[#14274e]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#edf3ec] text-[#56705b]">
+                <span className="inline-flex items-center gap-2 font-heading text-xs font-bold text-[#253780]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#eaf4ec] text-[#2e6f46]">
                     <IdCard className="h-4 w-4" />
                   </span>
                   Authentification Passeport EI
                 </span>
-                <span className="rounded-full bg-[#fdf4e4] px-3 py-1 font-heading text-[11px] font-bold text-[#14274e]">
+                <span className="rounded-full bg-[#fff3e6] px-3 py-1 font-heading text-[11px] font-bold text-[#253780]">
                   Accès Camp BC / BM
                 </span>
               </div>
 
               {/* Sélecteur pilule Connexion / Inscription */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-full bg-[#f5f6f9] p-1.5">
+              <div className="grid grid-cols-2 gap-1.5 rounded-full bg-[#f6f8fc] p-1.5">
                 <button
                   type="button"
                   id="tab-login"
@@ -187,8 +187,8 @@ export function AuthPage() {
                   }}
                   className={`flex items-center justify-center gap-2 rounded-full py-2.5 font-heading text-xs font-semibold transition-all sm:text-sm ${
                     tab === 'login'
-                      ? 'bg-[#14274e] text-white shadow-xs'
-                      : 'text-[#566376] hover:text-[#14274e]'
+                      ? 'bg-[#253780] text-white shadow-xs'
+                      : 'text-[#55617a] hover:text-[#253780]'
                   }`}
                 >
                   <LogIn className="h-4 w-4" />
@@ -203,8 +203,8 @@ export function AuthPage() {
                   }}
                   className={`flex items-center justify-center gap-2 rounded-full py-2.5 font-heading text-xs font-semibold transition-all sm:text-sm ${
                     tab === 'register'
-                      ? 'bg-[#14274e] text-white shadow-xs'
-                      : 'text-[#566376] hover:text-[#14274e]'
+                      ? 'bg-[#253780] text-white shadow-xs'
+                      : 'text-[#55617a] hover:text-[#253780]'
                   }`}
                 >
                   <UserPlus className="h-4 w-4" />
@@ -216,7 +216,7 @@ export function AuthPage() {
                 {error && (
                   <div
                     role="alert"
-                    className="mb-4 rounded-2xl border border-[#e8a33d]/50 bg-[#fdf4e4] px-4 py-3 text-sm font-medium text-[#14274e]"
+                    className="mb-4 rounded-2xl border border-[#ff7f00]/50 bg-[#fff3e6] px-4 py-3 text-sm font-medium text-[#253780]"
                   >
                     {error}
                   </div>
@@ -236,7 +236,7 @@ export function AuthPage() {
                       <div>
                         <label
                           htmlFor="login-email"
-                          className="block font-heading text-xs font-semibold text-[#14274e]"
+                          className="block font-heading text-xs font-semibold text-[#253780]"
                         >
                           Email ou identifiant Passeport EI
                         </label>
@@ -254,7 +254,7 @@ export function AuthPage() {
                       <div>
                         <label
                           htmlFor="login-password"
-                          className="block font-heading text-xs font-semibold text-[#14274e]"
+                          className="block font-heading text-xs font-semibold text-[#253780]"
                         >
                           Mot de passe Passeport EI
                         </label>
@@ -279,9 +279,9 @@ export function AuthPage() {
                       </button>
 
                       {/* Comptes de démonstration arrondis */}
-                      <div className="mt-5 border-t border-[#e3e7ee] pt-4">
-                        <p className="flex items-center gap-1.5 font-heading text-[11px] font-bold tracking-wide text-[#566376] uppercase">
-                          <Sparkles className="h-3.5 w-3.5 text-[#e8a33d]" />
+                      <div className="mt-5 border-t border-[#e1e7f0] pt-4">
+                        <p className="flex items-center gap-1.5 font-heading text-[11px] font-bold tracking-wide text-[#55617a] uppercase">
+                          <Sparkles className="h-3.5 w-3.5 text-[#ff7f00]" />
                           Comptes Passeport EI de démonstration
                         </p>
                         <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
@@ -295,30 +295,30 @@ export function AuthPage() {
                                 type="button"
                                 id={`btn-demo-${demo.id}`}
                                 onClick={() => handleDemoQuickLogin(demo.email)}
-                                className="group flex flex-col items-start rounded-2xl border border-[#e3e7ee] bg-[#f5f6f9]/85 p-3.5 text-left transition-all hover:border-[#a9c0a6] hover:bg-[#edf3ec]/65"
+                                className="group flex flex-col items-start rounded-2xl border border-[#e1e7f0] bg-[#f6f8fc]/85 p-3.5 text-left transition-all hover:border-[#9ad1a6] hover:bg-[#eaf4ec]/65"
                               >
                                 <div className="flex w-full items-center justify-between gap-1.5">
-                                  <span className="font-heading text-xs font-bold text-[#14274e]">
+                                  <span className="font-heading text-xs font-bold text-[#253780]">
                                     {demo.label}
                                   </span>
                                   <span
                                     className={`rounded-full px-2.5 py-0.5 font-heading text-[10px] font-bold ${
                                       isAfterCamp
-                                        ? 'bg-[#edf3ec] text-[#56705b]'
+                                        ? 'bg-[#eaf4ec] text-[#2e6f46]'
                                         : isQg
-                                          ? 'bg-[#14274e] text-white'
+                                          ? 'bg-[#253780] text-white'
                                           : isAnimateur
-                                            ? 'bg-[#fdf4e4] text-[#14274e]'
-                                            : 'bg-white text-[#56705b] ring-1 ring-[#a9c0a6]/60'
+                                            ? 'bg-[#fff3e6] text-[#253780]'
+                                            : 'bg-white text-[#2e6f46] ring-1 ring-[#9ad1a6]/60'
                                     }`}
                                   >
                                     {demo.roleBadge}
                                   </span>
                                 </div>
-                                <span className="mt-1 text-[10px] font-medium text-[#566376]">
+                                <span className="mt-1 text-[10px] font-medium text-[#55617a]">
                                   {demo.passeportEiId} · {demo.email}
                                 </span>
-                                <span className="mt-1 text-[11px] font-medium text-[#14274e]/80">
+                                <span className="mt-1 text-[11px] font-medium text-[#253780]/80">
                                   {demo.description}
                                 </span>
                               </button>
@@ -341,7 +341,7 @@ export function AuthPage() {
                         <div>
                           <label
                             htmlFor="reg-prenom"
-                            className="block font-heading text-xs font-semibold text-[#14274e]"
+                            className="block font-heading text-xs font-semibold text-[#253780]"
                           >
                             Prénom
                           </label>
@@ -358,7 +358,7 @@ export function AuthPage() {
                         <div>
                           <label
                             htmlFor="reg-nom"
-                            className="block font-heading text-xs font-semibold text-[#14274e]"
+                            className="block font-heading text-xs font-semibold text-[#253780]"
                           >
                             Nom
                           </label>
@@ -378,7 +378,7 @@ export function AuthPage() {
                         <div>
                           <label
                             htmlFor="reg-email"
-                            className="block font-heading text-xs font-semibold text-[#14274e]"
+                            className="block font-heading text-xs font-semibold text-[#253780]"
                           >
                             Email Passeport EI
                           </label>
@@ -395,10 +395,10 @@ export function AuthPage() {
                         <div>
                           <label
                             htmlFor="reg-passeport-id"
-                            className="block font-heading text-xs font-semibold text-[#14274e]"
+                            className="block font-heading text-xs font-semibold text-[#253780]"
                           >
                             N° Passeport EI{' '}
-                            <span className="font-normal text-[#566376]">
+                            <span className="font-normal text-[#55617a]">
                               (optionnel)
                             </span>
                           </label>
@@ -416,7 +416,7 @@ export function AuthPage() {
                       <div>
                         <label
                           htmlFor="reg-role"
-                          className="block font-heading text-xs font-semibold text-[#14274e]"
+                          className="block font-heading text-xs font-semibold text-[#253780]"
                         >
                           Rôle scout
                         </label>
@@ -445,10 +445,10 @@ export function AuthPage() {
 
                       {/* Rattachement au camp (BC / BM + numéro automatique) */}
                       {needsCampLink && (
-                        <div className="rounded-2xl border border-[#a9c0a6]/60 bg-[#edf3ec]/55 p-4">
+                        <div className="rounded-2xl border border-[#9ad1a6]/60 bg-[#eaf4ec]/55 p-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1.5 font-heading text-xs font-bold text-[#14274e]">
-                              <Tent className="h-4 w-4 text-[#56705b]" />
+                            <span className="inline-flex items-center gap-1.5 font-heading text-xs font-bold text-[#253780]">
+                              <Tent className="h-4 w-4 text-[#2e6f46]" />
                               Camp relié à ce compte
                             </span>
                             <div className="flex gap-1.5">
@@ -457,8 +457,8 @@ export function AuthPage() {
                                 onClick={() => setCampMode('existing')}
                                 className={`rounded-full px-3 py-1 font-heading text-[11px] font-semibold transition-colors ${
                                   campMode === 'existing'
-                                    ? 'bg-[#14274e] text-white'
-                                    : 'bg-white text-[#566376] hover:text-[#14274e]'
+                                    ? 'bg-[#253780] text-white'
+                                    : 'bg-white text-[#55617a] hover:text-[#253780]'
                                 }`}
                               >
                                 Rejoindre
@@ -468,8 +468,8 @@ export function AuthPage() {
                                 onClick={() => setCampMode('new')}
                                 className={`inline-flex items-center gap-1 rounded-full px-3 py-1 font-heading text-[11px] font-semibold transition-colors ${
                                   campMode === 'new'
-                                    ? 'bg-[#56705b] text-white'
-                                    : 'bg-white text-[#566376] hover:text-[#14274e]'
+                                    ? 'bg-[#2e6f46] text-white'
+                                    : 'bg-white text-[#55617a] hover:text-[#253780]'
                                 }`}
                               >
                                 <PlusCircle className="h-3 w-3" />
@@ -498,7 +498,7 @@ export function AuthPage() {
                                   </option>
                                 ))}
                               </select>
-                              <p className="mt-1.5 text-[11px] text-[#566376]">
+                              <p className="mt-1.5 text-[11px] text-[#55617a]">
                                 Vous retrouvez immédiatement les missions déjà
                                 commencées par les autres animateurs de ce camp.
                               </p>
@@ -511,16 +511,16 @@ export function AuthPage() {
                                   onClick={() => setNewCampBranch('BC')}
                                   className={`rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                                     newCampBranch === 'BC'
-                                      ? 'border-[#56705b] bg-white shadow-xs ring-2 ring-[#a9c0a6]/45'
-                                      : 'border-[#e3e7ee] bg-white/70 hover:bg-white'
+                                      ? 'border-[#2e6f46] bg-white shadow-xs ring-2 ring-[#9ad1a6]/45'
+                                      : 'border-[#e1e7f0] bg-white/70 hover:bg-white'
                                   }`}
                                 >
-                                  <span className="font-heading text-xs font-bold text-[#14274e]">
+                                  <span className="font-heading text-xs font-bold text-[#253780]">
                                     BC · Branche Cadette
                                   </span>
-                                  <span className="mt-0.5 block text-[11px] text-[#566376]">
+                                  <span className="mt-0.5 block text-[11px] text-[#55617a]">
                                     Prochain :{' '}
-                                    <strong className="text-[#56705b]">
+                                    <strong className="text-[#2e6f46]">
                                       {getNextCampCode('BC')}
                                     </strong>
                                   </span>
@@ -530,16 +530,16 @@ export function AuthPage() {
                                   onClick={() => setNewCampBranch('BM')}
                                   className={`rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                                     newCampBranch === 'BM'
-                                      ? 'border-[#56705b] bg-white shadow-xs ring-2 ring-[#a9c0a6]/45'
-                                      : 'border-[#e3e7ee] bg-white/70 hover:bg-white'
+                                      ? 'border-[#2e6f46] bg-white shadow-xs ring-2 ring-[#9ad1a6]/45'
+                                      : 'border-[#e1e7f0] bg-white/70 hover:bg-white'
                                   }`}
                                 >
-                                  <span className="font-heading text-xs font-bold text-[#14274e]">
+                                  <span className="font-heading text-xs font-bold text-[#253780]">
                                     BM · Branche Moyenne
                                   </span>
-                                  <span className="mt-0.5 block text-[11px] text-[#566376]">
+                                  <span className="mt-0.5 block text-[11px] text-[#55617a]">
                                     Prochain :{' '}
-                                    <strong className="text-[#56705b]">
+                                    <strong className="text-[#2e6f46]">
                                       {getNextCampCode('BM')}
                                     </strong>
                                   </span>
@@ -555,9 +555,9 @@ export function AuthPage() {
                                 className="ei-input bg-white px-3.5 py-2 text-xs"
                               />
 
-                              <p className="flex items-center gap-2 text-xs font-medium text-[#14274e]">
+                              <p className="flex items-center gap-2 text-xs font-medium text-[#253780]">
                                 Nom attribué automatiquement :
-                                <span className="rounded-full bg-[#e8a33d] px-3 py-0.5 font-heading text-xs font-extrabold text-[#14274e]">
+                                <span className="rounded-full bg-[#ff7f00] px-3 py-0.5 font-heading text-xs font-extrabold text-white">
                                   {nextCampCodePreview}
                                 </span>
                               </p>
@@ -591,13 +591,13 @@ export function AuthPage() {
 
         <div className="mt-7 grid gap-5 md:grid-cols-3">
           <article className="ei-card p-6 sm:p-7">
-            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#edf3ec] text-[#56705b]">
+            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#eaf4ec] text-[#2e6f46]">
               <Users className="h-5 w-5" />
             </div>
-            <h3 className="font-heading text-base font-bold text-[#14274e]">
+            <h3 className="font-heading text-base font-bold text-[#253780]">
               1. Un dossier partagé par camp
             </h3>
-            <p className="mt-2 text-sm text-[#566376]">
+            <p className="mt-2 text-sm text-[#55617a]">
               Chaque animateur et Chef de Camp se connecte avec son Passeport EI
               sur le camp (<code>BC 1</code>, <code>BM 1</code>…) : chaque
               modification est sauvegardée pour toute l’équipe.
@@ -605,13 +605,13 @@ export function AuthPage() {
           </article>
 
           <article className="ei-card p-6 sm:p-7">
-            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fdf4e4] text-[#e8a33d]">
+            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#fff3e6] text-[#ff7f00]">
               <Compass className="h-5 w-5" />
             </div>
-            <h3 className="font-heading text-base font-bold text-[#14274e]">
+            <h3 className="font-heading text-base font-bold text-[#253780]">
               2. Avant & Après le camp avec preuves
             </h3>
-            <p className="mt-2 text-sm text-[#566376]">
+            <p className="mt-2 text-sm text-[#55617a]">
               Sélectionnez ensemble vos 10 missions (min. 1 par module), puis
               envoyez photos, vidéos ou fichiers depuis le terrain pour faire
               valider votre avancée.
@@ -619,22 +619,22 @@ export function AuthPage() {
           </article>
 
           <article className="ei-card p-6 sm:p-7">
-            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#14274e]/8 text-[#14274e]">
+            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#253780]/8 text-[#253780]">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <h3 className="font-heading text-base font-bold text-[#14274e]">
+            <h3 className="font-heading text-base font-bold text-[#253780]">
               3. Classement BC/BM & Label Éco QG
             </h3>
-            <p className="mt-2 text-sm text-[#566376]">
+            <p className="mt-2 text-sm text-[#55617a]">
               Le QG EEIF valide les preuves et note chaque camp sur 100. Les
               gagnants reçoivent le Label Éco et l’écusson{' '}
-              <strong className="text-[#14274e]">Nevet 2026</strong>.
+              <strong className="text-[#253780]">Nevet 2026</strong>.
             </p>
           </article>
         </div>
 
-        <p className="mt-6 flex items-center gap-2 text-xs text-[#566376]">
-          <Leaf className="h-4 w-4 text-[#56705b]" />
+        <p className="mt-6 flex items-center gap-2 text-xs text-[#55617a]">
+          <Leaf className="h-4 w-4 text-[#2e6f46]" />
           Chaque compte Passeport EI relié au même camp retrouve instantanément
           les sélections, missions personnalisées et preuves de toute l’équipe.
         </p>

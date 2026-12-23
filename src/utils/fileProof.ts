@@ -180,18 +180,18 @@ export function createDemoPhotoDataUrl(
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
     <defs>
       <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#14274e"/>
+        <stop offset="0%" stop-color="#253780"/>
         <stop offset="100%" stop-color="${accentHex}"/>
       </linearGradient>
     </defs>
     <rect width="640" height="400" rx="24" fill="url(#bg)"/>
-    <circle cx="540" cy="80" r="110" fill="rgba(169,192,166,0.16)"/>
-    <circle cx="95" cy="340" r="130" fill="rgba(232,163,61,0.18)"/>
-    <rect x="44" y="44" width="184" height="34" rx="17" fill="#e8a33d"/>
-    <text x="136" y="66" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#14274e">PREUVE TERRAIN EEIF</text>
+    <circle cx="540" cy="80" r="110" fill="rgba(124,196,138,0.18)"/>
+    <circle cx="95" cy="340" r="130" fill="rgba(255,127,0,0.2)"/>
+    <rect x="44" y="44" width="184" height="34" rx="17" fill="#ff7f00"/>
+    <text x="136" y="66" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="800" fill="#ffffff">PREUVE TERRAIN EEIF</text>
     <text x="44" y="210" font-family="sans-serif" font-size="28" font-weight="700" fill="#ffffff">${safeTitle}</text>
     <text x="44" y="248" font-family="sans-serif" font-size="17" fill="rgba(255,255,255,0.88)">${safeSub}</text>
-    <text x="44" y="352" font-family="sans-serif" font-size="13" fill="#a9c0a6">Camp d’été · Pièce transmise au QG Nevet</text>
+    <text x="44" y="352" font-family="sans-serif" font-size="13" fill="#c8d4f6">Camp d’été · Pièce transmise au QG Nevet</text>
   </svg>`
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 }

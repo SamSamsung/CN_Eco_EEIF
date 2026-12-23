@@ -14,36 +14,36 @@ export function RestrictedAccessPage() {
         transition={{ duration: 0.35 }}
         className="ei-card w-full p-7 sm:p-10"
       >
-        <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fdf4e4] text-[#e8a33d]">
+        <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fff3e6] text-[#ff7f00]">
           <ShieldAlert className="h-7 w-7" />
         </div>
 
-        <p className="font-heading text-xs font-bold tracking-widest text-[#56705b] uppercase">
+        <p className="font-heading text-xs font-bold tracking-widest text-[#2e6f46] uppercase">
           Accès restreint · Passeport EI · {APP_CONFIG.APP_NAME}
         </p>
-        <h1 className="mt-1.5 font-heading text-2xl font-bold text-[#14274e] sm:text-3xl">
+        <h1 className="mt-1.5 font-heading text-2xl font-bold text-[#253780] sm:text-3xl">
           Cet espace est réservé aux équipes de camp et au QG
         </h1>
 
-        <p className="mt-4 text-base text-[#566376]">
+        <p className="mt-4 text-base text-[#55617a]">
           Bonjour{' '}
-          <strong className="font-semibold text-[#14274e]">
+          <strong className="font-semibold text-[#253780]">
             {user?.prenom} {user?.nom}
           </strong>{' '}
           ({user?.passeportEiId}). Votre compte Passeport EI est enregistré avec
           le rôle{' '}
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f6f9] px-3 py-0.5 font-heading text-xs font-bold text-[#14274e]">
-            <Lock className="h-3 w-3 text-[#56705b]" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#f6f8fc] px-3 py-0.5 font-heading text-xs font-bold text-[#253780]">
+            <Lock className="h-3 w-3 text-[#2e6f46]" />
             {user?.role_scout ?? 'AUTRE'}
           </span>{' '}
           sans camp rattaché.
         </p>
 
-        <div className="mt-6 rounded-2xl border border-[#e8a33d]/40 bg-[#fdf4e4] p-5 text-sm text-[#14274e]">
-          <p className="font-heading font-bold text-[#14274e]">
+        <div className="mt-6 rounded-2xl border border-[#ff7f00]/40 bg-[#fff3e6] p-5 text-sm text-[#253780]">
+          <p className="font-heading font-bold text-[#253780]">
             Pourquoi cet accès est-il limité ?
           </p>
-          <p className="mt-1.5 text-[#14274e]/85">
+          <p className="mt-1.5 text-[#253780]/85">
             L’application <strong>{APP_CONFIG.APP_NAME}</strong> centralise les
             engagements éco-responsables des camps (<strong>BC</strong> /{' '}
             <strong>BM</strong>) des {APP_CONFIG.ORGANIZATION_FULL}. Seuls les{' '}
@@ -54,7 +54,7 @@ export function RestrictedAccessPage() {
           </p>
         </div>
 
-        <p className="mt-5 text-sm text-[#566376]">
+        <p className="mt-5 text-sm text-[#55617a]">
           Si vous encadrez un camp cette saison, reconnectez-vous avec votre
           compte Passeport EI rattaché à votre camp BC ou BM.
         </p>

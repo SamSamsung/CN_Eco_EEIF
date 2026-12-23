@@ -35,7 +35,7 @@ export function ProofLightboxModal({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#14274e]/65 backdrop-blur-[3px]"
+            className="fixed inset-0 bg-[#253780]/65 backdrop-blur-[3px]"
           />
 
           <motion.div
@@ -45,9 +45,9 @@ export function ProofLightboxModal({
             transition={{ duration: 0.22 }}
             className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl"
           >
-            <div className="flex items-center justify-between gap-3 bg-[#14274e] px-6 py-4 text-white">
+            <div className="flex items-center justify-between gap-3 bg-[#253780] px-6 py-4 text-white">
               <div className="min-w-0">
-                <p className="font-heading text-[10px] font-bold tracking-widest text-[#e8a33d] uppercase">
+                <p className="font-heading text-[10px] font-bold tracking-widest text-[#ff7f00] uppercase">
                   {isVideo ? 'Preuve vidéo' : 'Pièce justificative'}
                 </p>
                 <h2
@@ -67,7 +67,7 @@ export function ProofLightboxModal({
               </button>
             </div>
 
-            <div className="flex flex-1 items-center justify-center overflow-auto bg-[#f5f6f9] p-6">
+            <div className="flex flex-1 items-center justify-center overflow-auto bg-[#f6f8fc] p-6">
               {isVideo ? (
                 playableUrl ? (
                   <video
@@ -75,7 +75,7 @@ export function ProofLightboxModal({
                     poster={proof.thumbnailUrl}
                     controls
                     playsInline
-                    className="max-h-[62vh] w-full rounded-2xl border border-[#e3e7ee] bg-black shadow-xs"
+                    className="max-h-[62vh] w-full rounded-2xl border border-[#e1e7f0] bg-black shadow-xs"
                   />
                 ) : (
                   <div className="flex flex-col items-center py-6 text-center">
@@ -83,17 +83,17 @@ export function ProofLightboxModal({
                       <img
                         src={proof.thumbnailUrl}
                         alt={proof.name}
-                        className="mb-4 max-h-56 w-auto rounded-2xl border border-[#e3e7ee] object-contain"
+                        className="mb-4 max-h-56 w-auto rounded-2xl border border-[#e1e7f0] object-contain"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#edf3ec] text-[#56705b]">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eaf4ec] text-[#2e6f46]">
                         <Video className="h-8 w-8" />
                       </div>
                     )}
-                    <p className="font-heading text-base font-bold text-[#14274e]">
+                    <p className="font-heading text-base font-bold text-[#253780]">
                       {proof.name}
                     </p>
-                    <p className="mt-1 max-w-md text-xs text-[#566376]">
+                    <p className="mt-1 max-w-md text-xs text-[#55617a]">
                       Vidéo enregistrée ({formatFileSize(proof.size)}). La
                       lecture directe après rechargement nécessite un stockage
                       cloud (Supabase / Firebase) pour les fichiers dépassant la
@@ -105,24 +105,24 @@ export function ProofLightboxModal({
                 <img
                   src={proof.dataUrl}
                   alt={proof.name}
-                  className="max-h-[62vh] w-auto rounded-2xl border border-[#e3e7ee] object-contain shadow-xs"
+                  className="max-h-[62vh] w-auto rounded-2xl border border-[#e1e7f0] object-contain shadow-xs"
                 />
               ) : (
                 <div className="flex flex-col items-center py-8 text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#edf3ec] text-[#56705b]">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#eaf4ec] text-[#2e6f46]">
                     <FileText className="h-8 w-8" />
                   </div>
-                  <p className="mt-4 font-heading text-base font-bold text-[#14274e]">
+                  <p className="mt-4 font-heading text-base font-bold text-[#253780]">
                     {proof.name}
                   </p>
-                  <p className="mt-1 text-xs text-[#566376]">
+                  <p className="mt-1 text-xs text-[#55617a]">
                     {proof.mimeType || 'Document'} · {formatFileSize(proof.size)}
                   </p>
                 </div>
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-[#e3e7ee] bg-white px-6 py-4 text-xs text-[#566376]">
+            <div className="flex items-center justify-between gap-3 border-t border-[#e1e7f0] bg-white px-6 py-4 text-xs text-[#55617a]">
               <span>
                 Ajouté le{' '}
                 {new Date(proof.uploadedAt).toLocaleDateString('fr-FR', {

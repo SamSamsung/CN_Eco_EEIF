@@ -1,59 +1,59 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette officielle Nevet :
-     Bleu nuit (#14274E), Brume & blanc (#F5F6F9 / #FFFFFF),
-     Sauge (#56705B), Sauge clair (#A9C0A6), Ocre feu (#E8A33D) */
-  --color-bleu-nuit: #14274e;
-  --color-bleu-nuit-profond: #0d1b38;
-  --color-brume: #f5f6f9;
+  /* Palette hybride Nevet × EEIF :
+     Bleu EEIF (#253780), Orange EEIF (#FF7F00),
+     Vert Nevet (#2E6F46 / #529460 / #B7DCBC), Blanc & Fond clair (#F6F8FC) */
+  --color-bleu-eeif: #253780;
+  --color-bleu-eeif-profond: #1b2a63;
+  --color-orange-eeif: #ff7f00;
+  --color-orange-survol: #e57000;
+  --color-orange-doux: #fff3e6;
+  --color-vert-nevet: #2e6f46;
+  --color-vert-nevet-profond: #235837;
+  --color-vert-clair: #b7dcbc;
+  --color-vert-doux: #eaf4ec;
+  --color-fond: #f6f8fc;
   --color-blanc: #ffffff;
-  --color-sauge: #56705b;
-  --color-sauge-profond: #435948;
-  --color-sauge-clair: #a9c0a6;
-  --color-sauge-doux: #edf3ec;
-  --color-ocre-feu: #e8a33d;
-  --color-ocre-survol: #d69029;
-  --color-ocre-doux: #fdf4e4;
-  --color-encre: #14274e;
-  --color-encre-douce: #566376;
-  --color-trait: #e3e7ee;
+  --color-encre: #1a2440;
+  --color-encre-douce: #55617a;
+  --color-trait: #e1e7f0;
 
   --font-titre: "Poppins", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-texte: "Nunito Sans", "Avenir Next", "Avenir", "Segoe UI", system-ui, sans-serif;
 }
 
 :root {
-  --bleu-nuit: #14274e;
-  --bleu-nuit-profond: #0d1b38;
-  --brume: #f5f6f9;
+  --bleu-eeif: #253780;
+  --bleu-eeif-profond: #1b2a63;
+  --orange-eeif: #ff7f00;
+  --orange-survol: #e57000;
+  --orange-doux: #fff3e6;
+  --vert-nevet: #2e6f46;
+  --vert-nevet-profond: #235837;
+  --vert-clair: #b7dcbc;
+  --vert-doux: #eaf4ec;
+  --fond: #f6f8fc;
   --surface: #ffffff;
-  --sauge: #56705b;
-  --sauge-profond: #435948;
-  --sauge-clair: #a9c0a6;
-  --sauge-doux: #edf3ec;
-  --ocre-feu: #e8a33d;
-  --ocre-survol: #d69029;
-  --ocre-doux: #fdf4e4;
-  --encre: #14274e;
-  --encre-douce: #566376;
-  --trait: #e3e7ee;
-  --ombre-douce: 0 12px 32px -14px rgba(20, 39, 78, 0.11), 0 2px 8px -2px rgba(20, 39, 78, 0.05);
-  --ombre-flottante: 0 16px 40px -16px rgba(20, 39, 78, 0.16), 0 4px 12px -4px rgba(20, 39, 78, 0.06);
+  --encre: #1a2440;
+  --encre-douce: #55617a;
+  --trait: #e1e7f0;
+  --ombre-douce: 0 12px 30px -14px rgba(37, 55, 128, 0.12), 0 2px 8px -2px rgba(37, 55, 128, 0.05);
+  --ombre-flottante: 0 16px 38px -16px rgba(37, 55, 128, 0.18), 0 4px 12px -4px rgba(37, 55, 128, 0.06);
 }
 
 html {
   scroll-behavior: smooth;
   font-family: var(--font-texte);
   color: var(--encre);
-  background-color: var(--brume);
+  background-color: var(--fond);
   -webkit-font-smoothing: antialiased;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: var(--brume);
+  background-color: var(--fond);
   color: var(--encre);
   line-height: 1.62;
 }
@@ -67,13 +67,13 @@ h4,
   letter-spacing: -0.02em;
 }
 
-/* Titre de section arrondi & raffiné avec pastille Ocre feu */
+/* Titre de section arrondi façon eeif.org + touche verte Nevet */
 .ei-section-title {
   position: relative;
   display: inline-block;
   font-family: var(--font-titre);
   font-weight: 700;
-  color: var(--bleu-nuit);
+  color: var(--bleu-eeif);
   padding-bottom: 0.6rem;
 }
 
@@ -82,13 +82,13 @@ h4,
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 56px;
+  width: 58px;
   height: 4px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--ocre-feu) 0%, var(--sauge) 100%);
+  background: linear-gradient(90deg, var(--orange-eeif) 0%, var(--vert-nevet) 100%);
 }
 
-/* Boutons pilules généreusement arrondis & tactiles */
+/* Boutons pilules arrondis & tactiles */
 .ei-btn {
   display: inline-flex;
   align-items: center;
@@ -117,52 +117,52 @@ h4,
 }
 
 .ei-btn--primaire {
-  background-color: var(--bleu-nuit);
+  background-color: var(--bleu-eeif);
   color: #ffffff;
-  box-shadow: 0 6px 18px -8px rgba(20, 39, 78, 0.55);
+  box-shadow: 0 6px 18px -8px rgba(37, 55, 128, 0.55);
 }
 
 .ei-btn--primaire:hover:not(:disabled) {
-  background-color: var(--bleu-nuit-profond);
-  box-shadow: 0 10px 22px -8px rgba(20, 39, 78, 0.6);
+  background-color: var(--bleu-eeif-profond);
+  box-shadow: 0 10px 22px -8px rgba(37, 55, 128, 0.62);
 }
 
 .ei-btn--sauge {
-  background-color: var(--sauge);
+  background-color: var(--vert-nevet);
   color: #ffffff;
-  box-shadow: 0 6px 18px -8px rgba(86, 112, 91, 0.55);
+  box-shadow: 0 6px 18px -8px rgba(46, 111, 70, 0.52);
 }
 
 .ei-btn--sauge:hover:not(:disabled) {
-  background-color: var(--sauge-profond);
+  background-color: var(--vert-nevet-profond);
 }
 
 .ei-btn--accent {
-  background-color: var(--ocre-feu);
-  color: var(--bleu-nuit);
-  box-shadow: 0 8px 20px -10px rgba(232, 163, 61, 0.75);
+  background-color: var(--orange-eeif);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -10px rgba(255, 127, 0, 0.72);
 }
 
 .ei-btn--accent:hover:not(:disabled) {
-  background-color: var(--ocre-survol);
+  background-color: var(--orange-survol);
 }
 
 .ei-btn--secondaire {
   background-color: #ffffff;
-  color: var(--bleu-nuit);
-  border: 1.5px solid #d5dce7;
+  color: var(--bleu-eeif);
+  border: 1.5px solid #d4dceb;
 }
 
 .ei-btn--secondaire:hover:not(:disabled) {
-  background-color: var(--brume);
-  border-color: var(--sauge);
+  background-color: var(--fond);
+  border-color: var(--bleu-eeif);
 }
 
 /* Cartes douces, rondes et lumineuses */
 .ei-card {
   background-color: var(--surface);
-  border: 1px solid rgba(20, 39, 78, 0.07);
-  border-radius: 26px;
+  border: 1px solid rgba(37, 55, 128, 0.08);
+  border-radius: 24px;
   box-shadow: var(--ombre-douce);
 }
 
@@ -174,17 +174,17 @@ h4,
 .ei-input {
   width: 100%;
   border-radius: 16px;
-  border: 1.5px solid #dce2ec;
-  background-color: #f8f9fc;
-  color: var(--bleu-nuit);
+  border: 1.5px solid #d8e0ed;
+  background-color: #f8faff;
+  color: var(--encre);
   outline: none;
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .ei-input:focus {
-  border-color: var(--sauge);
+  border-color: var(--bleu-eeif);
   background-color: #ffffff;
-  box-shadow: 0 0 0 4px rgba(169, 192, 166, 0.28);
+  box-shadow: 0 0 0 4px rgba(37, 55, 128, 0.14);
 }
 
 /* Curseur de jauge rond & tactile */
@@ -204,8 +204,8 @@ input[type="range"].ei-slider::-webkit-slider-thumb {
   height: 24px;
   border-radius: 999px;
   background: #ffffff;
-  border: 3.5px solid var(--slider-accent, #56705b);
-  box-shadow: 0 3px 10px rgba(20, 39, 78, 0.22);
+  border: 3.5px solid var(--slider-accent, #253780);
+  box-shadow: 0 3px 10px rgba(37, 55, 128, 0.22);
   transition: transform 140ms ease;
 }
 
@@ -218,7 +218,7 @@ input[type="range"].ei-slider::-moz-range-thumb {
   height: 24px;
   border-radius: 999px;
   background: #ffffff;
-  border: 3.5px solid var(--slider-accent, #56705b);
-  box-shadow: 0 3px 10px rgba(20, 39, 78, 0.22);
+  border: 3.5px solid var(--slider-accent, #253780);
+  box-shadow: 0 3px 10px rgba(37, 55, 128, 0.22);
   transition: transform 140ms ease;
 }

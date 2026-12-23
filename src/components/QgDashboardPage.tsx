@@ -172,8 +172,8 @@ function QgMissionReviewCard({
       id={`qg-mission-card-${mission.id}`}
       className={`flex flex-col justify-between rounded-[22px] border p-4 sm:p-5 ${
         isPending
-          ? 'border-[#e8a33d] bg-[#fdf4e4]/65'
-          : 'border-[#e3e7ee] bg-[#f5f6f9]/85'
+          ? 'border-[#ff7f00] bg-[#fff3e6]/65'
+          : 'border-[#e1e7f0] bg-[#f6f8fc]/85'
       }`}
     >
       <div>
@@ -191,21 +191,21 @@ function QgMissionReviewCard({
 
           <div className="flex flex-wrap items-center gap-1.5">
             {mission.isCustom && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf4e4] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
-                <Sparkles className="h-2.5 w-2.5 text-[#e8a33d]" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#253780]">
+                <Sparkles className="h-2.5 w-2.5 text-[#ff7f00]" />
                 Personnalisée
               </span>
             )}
 
             {review.validationStatus === 'EN_ATTENTE' && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#e8a33d] px-2.5 py-0.5 font-heading text-[10px] font-extrabold text-[#14274e]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#ff7f00] px-2.5 py-0.5 font-heading text-[10px] font-extrabold text-white">
                 <Clock className="h-2.5 w-2.5" />
                 En attente ({review.proposedPercent ?? 0}%)
               </span>
             )}
 
             {review.validationStatus === 'VALIDEE' && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#edf3ec] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#56705b]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#eaf4ec] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#2e6f46]">
                 <ShieldCheck className="h-2.5 w-2.5" />
                 Validée QG ({review.validatedPercent}%)
               </span>
@@ -221,10 +221,10 @@ function QgMissionReviewCard({
             variant="compact"
           />
           <div className="min-w-0 flex-1">
-            <h3 className="font-heading text-sm font-bold text-[#14274e]">
+            <h3 className="font-heading text-sm font-bold text-[#253780]">
               {mission.title}
             </h3>
-            <p className="mt-0.5 text-xs leading-relaxed text-[#566376]">
+            <p className="mt-0.5 text-xs leading-relaxed text-[#55617a]">
               {mission.description}
             </p>
           </div>
@@ -232,8 +232,8 @@ function QgMissionReviewCard({
 
         {/* Note équipe + preuves uploadées */}
         {(review.cdcNote || review.submittedByName) && (
-          <p className="mt-3 rounded-2xl bg-white/90 px-3 py-2 text-xs text-[#14274e] ring-1 ring-[#e3e7ee]">
-            <strong className="font-heading text-[#56705b]">
+          <p className="mt-3 rounded-2xl bg-white/90 px-3 py-2 text-xs text-[#253780] ring-1 ring-[#e1e7f0]">
+            <strong className="font-heading text-[#2e6f46]">
               {review.submittedByName
                 ? `Envoyé par ${review.submittedByName} :`
                 : 'Note camp :'}
@@ -244,8 +244,8 @@ function QgMissionReviewCard({
 
         {review.proofs.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#566376]">
-              <Paperclip className="h-3 w-3 text-[#56705b]" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#55617a]">
+              <Paperclip className="h-3 w-3 text-[#2e6f46]" />
               Preuves ({review.proofs.length}) :
             </span>
             {review.proofs.map((proof) => {
@@ -256,7 +256,7 @@ function QgMissionReviewCard({
                   key={proof.id}
                   type="button"
                   onClick={() => onPreviewProof(proof)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e7ee] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#14274e] transition-colors hover:border-[#56705b]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#e1e7f0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#253780] transition-colors hover:border-[#2e6f46]"
                 >
                   {isVid ? (
                     proof.thumbnailUrl ? (
@@ -269,7 +269,7 @@ function QgMissionReviewCard({
                         <Play className="absolute inset-0 m-auto h-2.5 w-2.5 fill-white text-white" />
                       </span>
                     ) : (
-                      <Video className="h-3.5 w-3.5 text-[#e8a33d]" />
+                      <Video className="h-3.5 w-3.5 text-[#ff7f00]" />
                     )
                   ) : isImg ? (
                     <img
@@ -278,7 +278,7 @@ function QgMissionReviewCard({
                       className="h-4.5 w-6 rounded-full object-cover"
                     />
                   ) : (
-                    <FileText className="h-3.5 w-3.5 text-[#56705b]" />
+                    <FileText className="h-3.5 w-3.5 text-[#2e6f46]" />
                   )}
                   <span className="max-w-[125px] truncate">{proof.name}</span>
                 </button>
@@ -292,10 +292,10 @@ function QgMissionReviewCard({
       {canReview && (
         <form
           onSubmit={handleValidate}
-          className="mt-4 space-y-2.5 border-t border-[#e3e7ee] pt-3.5"
+          className="mt-4 space-y-2.5 border-t border-[#e1e7f0] pt-3.5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-heading font-semibold text-[#14274e]">
+            <span className="font-heading font-semibold text-[#253780]">
               {isPending
                 ? `Proposé camp : ${review.proposedPercent ?? 0}% · Décision QG :`
                 : 'Décision / ajustement QG :'}
@@ -314,9 +314,9 @@ function QgMissionReviewCard({
                   )
                 }
                 aria-label={`Pourcentage validé par le QG pour ${mission.title}`}
-                className="w-16 rounded-xl border border-[#dce2ec] bg-white px-2.5 py-1 text-right font-heading text-xs font-extrabold text-[#14274e] tabular-nums outline-none focus:border-[#56705b]"
+                className="w-16 rounded-xl border border-[#dce2ec] bg-white px-2.5 py-1 text-right font-heading text-xs font-extrabold text-[#253780] tabular-nums outline-none focus:border-[#2e6f46]"
               />
-              <span className="font-heading text-xs font-bold text-[#56705b]">
+              <span className="font-heading text-xs font-bold text-[#2e6f46]">
                 %
               </span>
             </div>
@@ -333,8 +333,8 @@ function QgMissionReviewCard({
             className="ei-slider w-full"
             style={
               {
-                '--slider-accent': '#56705b',
-                background: `linear-gradient(to right, #56705b 0%, #56705b ${decisionPercent}%, #e3e7ee ${decisionPercent}%, #e3e7ee 100%)`,
+                '--slider-accent': '#2e6f46',
+                background: `linear-gradient(to right, #2e6f46 0%, #2e6f46 ${decisionPercent}%, #e1e7f0 ${decisionPercent}%, #e1e7f0 100%)`,
               } as React.CSSProperties
             }
           />
@@ -351,11 +351,11 @@ function QgMissionReviewCard({
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
             {isPending && isAdjustedFromProposal ? (
-              <span className="text-[11px] font-bold text-[#d69029]">
+              <span className="text-[11px] font-bold text-[#e57000]">
                 Ajusté : {review.proposedPercent}% → {decisionPercent}%
               </span>
             ) : (
-              <span className="text-[11px] text-[#566376]">
+              <span className="text-[11px] text-[#55617a]">
                 Actuel : {review.validatedPercent}%
               </span>
             )}
@@ -515,13 +515,13 @@ export function QgDashboardPage() {
       {/* En-tête Vue QG */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-block rounded-full bg-[#edf3ec] px-3.5 py-1 font-heading text-xs font-bold tracking-wider text-[#56705b] uppercase">
+          <span className="inline-block rounded-full bg-[#eaf4ec] px-3.5 py-1 font-heading text-xs font-bold tracking-wider text-[#2e6f46] uppercase">
             Centre National · Administration QG
           </span>
           <h1 className="ei-section-title mt-2 block text-2xl sm:text-3xl">
             Tableau de bord national des camps (BC / BM)
           </h1>
-          <p className="mt-3 max-w-2xl text-sm text-[#566376]">
+          <p className="mt-3 max-w-2xl text-sm text-[#55617a]">
             Suivez les dossiers partagés de chaque camp, consultez les preuves
             photo/vidéo/fichiers envoyées par les équipes d’animation et validez
             ou ajustez librement le pourcentage retenu par le QG.
@@ -556,55 +556,55 @@ export function QgDashboardPage() {
       {/* KPIs nationaux arrondis */}
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="ei-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#566376]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#55617a]">
             <span>Camps inscrits (BC / BM)</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#14274e]/8 text-[#14274e]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#253780]/8 text-[#253780]">
               <Tent className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 font-heading text-3xl font-extrabold text-[#14274e] tabular-nums">
+          <p className="mt-2 font-heading text-3xl font-extrabold text-[#253780] tabular-nums">
             {stats.total}
           </p>
         </div>
 
         <div className="ei-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#566376]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#55617a]">
             <span>Preuves à valider</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fdf4e4] text-[#e8a33d]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fff3e6] text-[#ff7f00]">
               <Clock className="h-4 w-4" />
             </span>
           </div>
           <p
             id="qg-pending-kpi"
-            className="mt-2 font-heading text-3xl font-extrabold text-[#14274e] tabular-nums"
+            className="mt-2 font-heading text-3xl font-extrabold text-[#253780] tabular-nums"
           >
             {stats.pendingReviewsTotal}
           </p>
         </div>
 
         <div className="ei-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#566376]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#55617a]">
             <span>Camps validés</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#edf3ec] text-[#56705b]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eaf4ec] text-[#2e6f46]">
               <CheckCircle2 className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 font-heading text-3xl font-extrabold text-[#56705b] tabular-nums">
+          <p className="mt-2 font-heading text-3xl font-extrabold text-[#2e6f46] tabular-nums">
             {stats.validated}
-            <span className="ml-1 text-sm font-semibold text-[#566376]">
+            <span className="ml-1 text-sm font-semibold text-[#55617a]">
               / {stats.total}
             </span>
           </p>
         </div>
 
         <div className="ei-card p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-[#566376]">
+          <div className="flex items-center justify-between text-xs font-semibold text-[#55617a]">
             <span>Avancement moyen QG</span>
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#a9c0a6]/30 text-[#56705b]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#9ad1a6]/30 text-[#2e6f46]">
               <FileText className="h-4 w-4" />
             </span>
           </div>
-          <p className="mt-2 font-heading text-3xl font-extrabold text-[#14274e] tabular-nums">
+          <p className="mt-2 font-heading text-3xl font-extrabold text-[#253780] tabular-nums">
             {stats.avgProgress}%
           </p>
         </div>
@@ -613,7 +613,7 @@ export function QgDashboardPage() {
       {/* Barre de recherche & filtres pilules */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
-          <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#566376]" />
+          <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-[#55617a]" />
           <input
             type="search"
             id="qg-search-input"
@@ -642,8 +642,8 @@ export function QgDashboardPage() {
               onClick={() => setStatusFilter(f.id)}
               className={`rounded-full px-4 py-2 font-heading text-xs font-semibold transition-all ${
                 statusFilter === f.id
-                  ? 'bg-[#14274e] text-white shadow-xs'
-                  : 'bg-white text-[#566376] ring-1 ring-[#e3e7ee] hover:text-[#14274e]'
+                  ? 'bg-[#253780] text-white shadow-xs'
+                  : 'bg-white text-[#55617a] ring-1 ring-[#e1e7f0] hover:text-[#253780]'
               }`}
             >
               {f.label}
@@ -655,7 +655,7 @@ export function QgDashboardPage() {
       {/* Liste des camps */}
       <div className="space-y-4">
         {filteredReports.length === 0 ? (
-          <div className="ei-card p-10 text-center text-sm text-[#566376]">
+          <div className="ei-card p-10 text-center text-sm text-[#55617a]">
             Aucun camp ne correspond à ce filtre.
           </div>
         ) : (
@@ -691,11 +691,11 @@ export function QgDashboardPage() {
                   {/* Identité Camp + équipe */}
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#14274e] px-3.5 py-1 font-heading text-xs font-extrabold text-white">
-                        <Tent className="h-3.5 w-3.5 text-[#e8a33d]" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#253780] px-3.5 py-1 font-heading text-xs font-extrabold text-white">
+                        <Tent className="h-3.5 w-3.5 text-[#ff7f00]" />
                         {entry.camp.code}
                       </span>
-                      <h2 className="font-heading text-base font-bold text-[#14274e]">
+                      <h2 className="font-heading text-base font-bold text-[#253780]">
                         {entry.camp.branch === 'BC'
                           ? 'Branche Cadette'
                           : 'Branche Moyenne'}
@@ -705,42 +705,42 @@ export function QgDashboardPage() {
                       </h2>
 
                       {isValidated ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#edf3ec] px-3 py-0.5 font-heading text-xs font-bold text-[#56705b]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#eaf4ec] px-3 py-0.5 font-heading text-xs font-bold text-[#2e6f46]">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Validé
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#f5f6f9] px-3 py-0.5 font-heading text-xs font-bold text-[#566376]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#f6f8fc] px-3 py-0.5 font-heading text-xs font-bold text-[#55617a]">
                           <Clock className="h-3.5 w-3.5" />
                           En cours ({entry.resolvedMissions.length}/10)
                         </span>
                       )}
 
                       {entry.pendingReviewsCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#e8a33d] px-3 py-0.5 font-heading text-xs font-extrabold text-[#14274e]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#ff7f00] px-3 py-0.5 font-heading text-xs font-extrabold text-white">
                           <Clock className="h-3 w-3" />
                           {entry.pendingReviewsCount} à valider
                         </span>
                       )}
 
                       {entry.report.ecoLabeled && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#56705b] px-3 py-0.5 font-heading text-xs font-bold text-white">
-                          <Leaf className="h-3 w-3 text-[#a9c0a6]" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#2e6f46] px-3 py-0.5 font-heading text-xs font-bold text-white">
+                          <Leaf className="h-3 w-3 text-[#9ad1a6]" />
                           Labélisé Éco · Nevet{' '}
                           {entry.report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
                         </span>
                       )}
 
                       {customCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf4e4] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#14274e]">
-                          <Sparkles className="h-3 w-3 text-[#e8a33d]" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#253780]">
+                          <Sparkles className="h-3 w-3 text-[#ff7f00]" />
                           {customCount} perso
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[#566376]">
-                      <Users className="h-3.5 w-3.5 text-[#56705b]" />
+                    <p className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[#55617a]">
+                      <Users className="h-3.5 w-3.5 text-[#2e6f46]" />
                       <span>
                         Équipe ({entry.members.length}) :{' '}
                         {entry.members
@@ -756,24 +756,24 @@ export function QgDashboardPage() {
                   {/* Barre d'avancement global validé QG (note / 100) */}
                   <div className="w-full lg:w-60">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-heading font-semibold text-[#566376]">
+                      <span className="font-heading font-semibold text-[#55617a]">
                         Note globale · QG
                       </span>
                       <span
                         id={`qg-camp-progress-${entry.camp.id}`}
-                        className="font-heading font-extrabold text-[#14274e] tabular-nums"
+                        className="font-heading font-extrabold text-[#253780] tabular-nums"
                       >
                         {entry.overallProgress} / 100
                       </span>
                     </div>
-                    <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#f5f6f9] ring-1 ring-[#e3e7ee]">
+                    <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#f6f8fc] ring-1 ring-[#e1e7f0]">
                       <div
                         className="h-full rounded-full transition-all duration-500"
                         style={{
                           width: `${entry.overallProgress}%`,
                           backgroundColor: entry.report.ecoLabeled
-                            ? '#56705b'
-                            : '#14274e',
+                            ? '#2e6f46'
+                            : '#253780',
                         }}
                       />
                     </div>
@@ -845,9 +845,9 @@ export function QgDashboardPage() {
                       transition={{ duration: 0.25 }}
                       className="overflow-hidden"
                     >
-                      <div className="mt-5 border-t border-[#e3e7ee] pt-5">
+                      <div className="mt-5 border-t border-[#e1e7f0] pt-5">
                         {sortedMissions.length === 0 ? (
-                          <p className="text-sm text-[#566376]">
+                          <p className="text-sm text-[#55617a]">
                             Aucune mission sélectionnée pour le moment pour ce
                             camp.
                           </p>
@@ -902,7 +902,7 @@ export function QgDashboardPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setPreviewEntry(null)}
-              className="fixed inset-0 bg-[#14274e]/55 backdrop-blur-[3px]"
+              className="fixed inset-0 bg-[#253780]/55 backdrop-blur-[3px]"
             />
 
             <motion.div
@@ -912,9 +912,9 @@ export function QgDashboardPage() {
               transition={{ duration: 0.25 }}
               className="relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl"
             >
-              <div className="flex items-start justify-between gap-4 bg-[#14274e] px-6 py-5 text-white">
+              <div className="flex items-start justify-between gap-4 bg-[#253780] px-6 py-5 text-white">
                 <div>
-                  <p className="font-heading text-[11px] font-bold tracking-widest text-[#e8a33d] uppercase">
+                  <p className="font-heading text-[11px] font-bold tracking-widest text-[#ff7f00] uppercase">
                     Compte rendu Camp · {APP_CONFIG.APP_NAME}
                   </p>
                   <h2
@@ -926,7 +926,7 @@ export function QgDashboardPage() {
                       ? 'Branche Cadette'
                       : 'Branche Moyenne'}
                   </h2>
-                  <p className="mt-1 text-xs text-[#a9c0a6]">
+                  <p className="mt-1 text-xs text-[#9ad1a6]">
                     {previewEntry.camp.groupeLocal
                       ? `${previewEntry.camp.groupeLocal} · `
                       : ''}
@@ -951,36 +951,36 @@ export function QgDashboardPage() {
               </div>
 
               <div className="flex-1 overflow-y-auto p-6">
-                <div className="mb-5 grid grid-cols-3 gap-3 rounded-2xl border border-[#e3e7ee] bg-[#f5f6f9] p-4">
+                <div className="mb-5 grid grid-cols-3 gap-3 rounded-2xl border border-[#e1e7f0] bg-[#f6f8fc] p-4">
                   <div>
-                    <p className="text-xs font-semibold text-[#566376]">
+                    <p className="text-xs font-semibold text-[#55617a]">
                       Missions sélectionnées
                     </p>
-                    <p className="font-heading text-xl font-extrabold text-[#14274e]">
+                    <p className="font-heading text-xl font-extrabold text-[#253780]">
                       {previewEntry.resolvedMissions.length} /{' '}
                       {APP_CONFIG.RULES.TOTAL_REQUIRED_MISSIONS}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-[#566376]">
+                    <p className="text-xs font-semibold text-[#55617a]">
                       Avancement validé QG
                     </p>
-                    <p className="font-heading text-xl font-extrabold text-[#56705b]">
+                    <p className="font-heading text-xl font-extrabold text-[#2e6f46]">
                       {previewEntry.overallProgress}%
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-[#566376]">
+                    <p className="text-xs font-semibold text-[#55617a]">
                       En attente QG
                     </p>
-                    <p className="font-heading text-xl font-extrabold text-[#d69029]">
+                    <p className="font-heading text-xl font-extrabold text-[#e57000]">
                       {previewEntry.pendingReviewsCount}
                     </p>
                   </div>
                 </div>
 
                 {previewEntry.resolvedMissions.length === 0 ? (
-                  <p className="py-6 text-center text-sm text-[#566376]">
+                  <p className="py-6 text-center text-sm text-[#55617a]">
                     Ce camp n’a pas encore sélectionné de mission.
                   </p>
                 ) : (
@@ -992,10 +992,10 @@ export function QgDashboardPage() {
                       if (items.length === 0) return null
                       return (
                         <div key={mod.id}>
-                          <h3 className="mb-2.5 flex items-center gap-2 font-heading text-sm font-bold text-[#14274e]">
+                          <h3 className="mb-2.5 flex items-center gap-2 font-heading text-sm font-bold text-[#253780]">
                             <ModuleIcon
                               name={mod.iconName}
-                              className="h-4 w-4 text-[#56705b]"
+                              className="h-4 w-4 text-[#2e6f46]"
                             />
                             {mod.label}
                           </h3>
@@ -1008,7 +1008,7 @@ export function QgDashboardPage() {
                               return (
                                 <div
                                   key={m.id}
-                                  className="rounded-2xl border border-[#e3e7ee] bg-[#f5f6f9]/60 p-3.5"
+                                  className="rounded-2xl border border-[#e1e7f0] bg-[#f6f8fc]/60 p-3.5"
                                 >
                                   <div className="flex items-start gap-3">
                                     <MissionIllustration
@@ -1020,38 +1020,38 @@ export function QgDashboardPage() {
                                     <div className="min-w-0 flex-1">
                                       <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex flex-wrap items-center gap-2">
-                                          <span className="font-heading text-sm font-bold text-[#14274e]">
+                                          <span className="font-heading text-sm font-bold text-[#253780]">
                                             {m.title}
                                           </span>
                                           {m.isCustom && (
-                                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fdf4e4] px-2 py-0.5 font-heading text-[10px] font-bold text-[#14274e]">
-                                              <Sparkles className="h-2.5 w-2.5 text-[#e8a33d]" />
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#253780]">
+                                              <Sparkles className="h-2.5 w-2.5 text-[#ff7f00]" />
                                               Personnalisée
                                             </span>
                                           )}
                                           {rev.validationStatus ===
                                             'EN_ATTENTE' && (
-                                            <span className="rounded-full bg-[#e8a33d] px-2 py-0.5 font-heading text-[10px] font-extrabold text-[#14274e]">
+                                            <span className="rounded-full bg-[#ff7f00] px-2 py-0.5 font-heading text-[10px] font-extrabold text-white">
                                               En attente (
                                               {rev.proposedPercent ?? 0}%)
                                             </span>
                                           )}
                                           {rev.validationStatus ===
                                             'VALIDEE' && (
-                                            <span className="rounded-full bg-[#edf3ec] px-2 py-0.5 font-heading text-[10px] font-bold text-[#56705b]">
+                                            <span className="rounded-full bg-[#eaf4ec] px-2 py-0.5 font-heading text-[10px] font-bold text-[#2e6f46]">
                                               Validée QG
                                             </span>
                                           )}
                                         </div>
-                                        <span className="font-heading text-xs font-extrabold text-[#14274e] tabular-nums">
+                                        <span className="font-heading text-xs font-extrabold text-[#253780] tabular-nums">
                                           {rev.validatedPercent}%
                                         </span>
                                       </div>
-                                      <p className="mt-1 text-xs text-[#566376]">
+                                      <p className="mt-1 text-xs text-[#55617a]">
                                         {m.description}
                                       </p>
                                       {rev.qgFeedback && (
-                                        <p className="mt-1 text-[11px] font-medium text-[#56705b]">
+                                        <p className="mt-1 text-[11px] font-medium text-[#2e6f46]">
                                           Retour QG : « {rev.qgFeedback} »
                                         </p>
                                       )}
@@ -1068,7 +1068,7 @@ export function QgDashboardPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e3e7ee] bg-[#f5f6f9] px-6 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e1e7f0] bg-[#f6f8fc] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => window.print()}

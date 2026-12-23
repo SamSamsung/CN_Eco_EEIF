@@ -20,18 +20,18 @@ export function ToastNotification() {
             transition={{ duration: 0.24 }}
             className={`pointer-events-auto flex max-w-md items-start gap-3 rounded-[20px] border px-5 py-3.5 text-sm shadow-xl ${
               toastMessage.tone === 'success'
-                ? 'border-[#a9c0a6]/40 bg-[#56705b] text-white'
+                ? 'border-[#9ad1a6]/40 bg-[#2e6f46] text-white'
                 : toastMessage.tone === 'warning'
-                  ? 'border-[#e8a33d] bg-[#fdf4e4] text-[#14274e]'
-                  : 'border-white/15 bg-[#14274e] text-white'
+                  ? 'border-[#ff7f00] bg-[#fff3e6] text-[#253780]'
+                  : 'border-white/15 bg-[#253780] text-white'
             }`}
           >
             {toastMessage.tone === 'success' ? (
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#a9c0a6]" />
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#9ad1a6]" />
             ) : toastMessage.tone === 'warning' ? (
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#e8a33d]" />
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff7f00]" />
             ) : (
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#e8a33d]" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#ff7f00]" />
             )}
             <span className="font-medium leading-snug">
               {toastMessage.text}

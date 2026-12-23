@@ -8,7 +8,7 @@ interface AmbientBackdropProps {
 
 /**
  * Arrière-plan immersif à transition lente (Framer Motion).
- * Passe progressivement du fond Brume (#F5F6F9) aux ambiances douces
+ * Passe progressivement du fond clair eeif.org (#F6F8FC) aux ambiances douces
  * de chaque module avec des halos organiques arrondis.
  */
 export function AmbientBackdrop({ activeModuleId }: AmbientBackdropProps) {
@@ -16,7 +16,7 @@ export function AmbientBackdrop({ activeModuleId }: AmbientBackdropProps) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#F5F6F9]"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#F6F8FC]"
       aria-hidden="true"
     >
       <AnimatePresence mode="sync">
@@ -49,20 +49,20 @@ export function AmbientBackdrop({ activeModuleId }: AmbientBackdropProps) {
           </motion.div>
         ) : (
           <motion.div
-            key="default-brume"
+            key="default-eeif-nevet"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0 bg-[#F5F6F9]"
+            className="absolute inset-0 bg-[#F6F8FC]"
           >
             <div
               className="absolute -top-24 right-0 h-[440px] w-[440px] rounded-full blur-3xl"
-              style={{ backgroundColor: 'rgba(169, 192, 166, 0.24)' }}
+              style={{ backgroundColor: 'rgba(37, 55, 128, 0.08)' }}
             />
             <div
               className="absolute bottom-0 left-0 h-[380px] w-[380px] rounded-full blur-3xl"
-              style={{ backgroundColor: 'rgba(232, 163, 61, 0.12)' }}
+              style={{ backgroundColor: 'rgba(46, 111, 70, 0.10)' }}
             />
           </motion.div>
         )}

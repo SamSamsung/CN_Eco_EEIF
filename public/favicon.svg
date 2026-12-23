@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
-  <rect x="2" y="2" width="44" height="44" rx="14" fill="#14274E" stroke="#E8A33D" stroke-width="2.5"/>
-  <!-- Halo & soleil Ocre feu -->
-  <circle cx="34.5" cy="12.5" r="5.5" fill="#E8A33D" fill-opacity="0.22"/>
-  <circle cx="34.5" cy="12.5" r="2.8" fill="#E8A33D"/>
+  <rect x="2" y="2" width="44" height="44" rx="14" fill="#253780" stroke="#FF7F00" stroke-width="2.5"/>
+  <!-- Halo & soleil Orange EEIF -->
+  <circle cx="34.5" cy="12.5" r="5.5" fill="#FF7F00" fill-opacity="0.24"/>
+  <circle cx="34.5" cy="12.5" r="2.8" fill="#FF7F00"/>
   <!-- Sol / graine arrondie -->
-  <path d="M12.5 36.8C16.8 33.4 31.2 33.4 35.5 36.8" stroke="#E8A33D" stroke-width="3" stroke-linecap="round"/>
-  <ellipse cx="24" cy="36.2" rx="4.2" ry="2.2" fill="#E8A33D"/>
+  <path d="M12.5 36.8C16.8 33.4 31.2 33.4 35.5 36.8" stroke="#FF7F00" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="24" cy="36.2" rx="4.2" ry="2.2" fill="#FF7F00"/>
   <!-- Tige principale -->
   <path d="M24 35V22.5" stroke="#FFFFFF" stroke-width="2.7" stroke-linecap="round"/>
-  <!-- Feuille gauche Sauge clair -->
-  <path d="M24 28C16.2 28 11.4 23.6 12 17.2C18.4 16.8 23.4 21 24 28Z" fill="#A9C0A6"/>
-  <path d="M15.8 20.6C18.6 22.4 21.4 24.8 23.5 27.4" stroke="#14274E" stroke-width="1.35" stroke-linecap="round" stroke-opacity="0.55"/>
-  <!-- Feuille droite Blanc & nervure Sauge -->
+  <!-- Feuille gauche Vert clair -->
+  <path d="M24 28C16.2 28 11.4 23.6 12 17.2C18.4 16.8 23.4 21 24 28Z" fill="#7CC48A"/>
+  <path d="M15.8 20.6C18.6 22.4 21.4 24.8 23.5 27.4" stroke="#253780" stroke-width="1.35" stroke-linecap="round" stroke-opacity="0.5"/>
+  <!-- Feuille droite Blanc & nervure Vert Nevet -->
   <path d="M24 24C24.4 16 29.8 11.4 36.4 12.2C36 19.2 31.4 24.4 24 24Z" fill="#FFFFFF"/>
-  <path d="M32.4 15.8C29.4 18.2 26.8 20.8 24.5 23.5" stroke="#56705B" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M32.4 15.8C29.4 18.2 26.8 20.8 24.5 23.5" stroke="#2E6F46" stroke-width="1.5" stroke-linecap="round"/>
 </svg>
