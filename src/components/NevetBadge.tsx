@@ -13,9 +13,8 @@ const SIZE_MAP = {
 } as const
 
 /**
- * Écusson scout brodé « Nevet 2026 » reprenant le logo petite pousse
- * aux couleurs Bleu nuit (#14274E), Sauge (#56705B), Sauge clair (#A9C0A6),
- * Ocre feu (#E8A33D) et Blanc.
+ * Écusson sobre « Nevet 2026 » reprenant le logo petite pousse
+ * sur fond Bleu nuit (#14274E) avec filet Ocre feu (#E8A33D).
  */
 export function NevetBadge({
   year = COMPETITION_SEASON_YEAR,
@@ -33,122 +32,95 @@ export function NevetBadge({
         xmlns="http://www.w3.org/2000/svg"
         className="h-full w-full drop-shadow-sm"
       >
-        {/* Disque principal Bleu nuit & bourdon brodé Ocre feu */}
+        {/* Médaillon Bleu nuit & liseré fin Ocre feu */}
         <circle
           cx="60"
           cy="60"
           r="57"
           fill="#14274E"
           stroke="#E8A33D"
-          strokeWidth="4.5"
+          strokeWidth="3.5"
         />
-        {/* Surpiqûre intérieure Sauge clair */}
+        {/* Filet intérieur discret */}
         <circle
           cx="60"
           cy="60"
-          r="50.5"
+          r="51.5"
           stroke="#A9C0A6"
-          strokeWidth="1.5"
-          strokeDasharray="3.5 3"
+          strokeOpacity="0.38"
+          strokeWidth="1.2"
         />
 
-        {/* Mention haute EEIF */}
-        <text
-          x="60"
-          y="23"
-          textAnchor="middle"
-          fill="#A9C0A6"
-          fontFamily="Poppins, sans-serif"
-          fontSize="8.2"
-          fontWeight="700"
-          letterSpacing="1.6"
-        >
-          EEIF · LABEL ÉCO
-        </text>
+        {/* Logo petite pousse Nevet centré dans la moitié supérieure */}
+        <circle cx="77" cy="29" r="8" fill="#E8A33D" fillOpacity="0.18" />
+        <circle cx="77" cy="29" r="3.8" fill="#E8A33D" />
 
-        {/* Logo petite pousse Nevet au centre */}
-        {/* Soleil & halo Ocre feu */}
-        <circle cx="77" cy="34" r="8.5" fill="#E8A33D" fillOpacity="0.2" />
-        <circle cx="77" cy="34" r="4.2" fill="#E8A33D" />
-
-        {/* Arc de terre / graine Ocre feu */}
+        {/* Arc terre / graine Ocre feu */}
         <path
-          d="M40 61.5C47 56.5 73 56.5 80 61.5"
+          d="M39 61.5C46.5 56.5 73.5 56.5 81 61.5"
           stroke="#E8A33D"
-          strokeWidth="3.2"
+          strokeWidth="2.8"
           strokeLinecap="round"
         />
-        <ellipse cx="60" cy="60.4" rx="5.5" ry="2.6" fill="#E8A33D" />
+        <ellipse cx="60" cy="60.4" rx="5" ry="2.4" fill="#E8A33D" />
 
-        {/* Tige blanche */}
+        {/* Tige */}
         <path
-          d="M60 59V42.5"
+          d="M60 59V40"
           stroke="#FFFFFF"
-          strokeWidth="3.2"
+          strokeWidth="3"
           strokeLinecap="round"
         />
 
         {/* Feuille gauche Sauge clair */}
         <path
-          d="M60 50.5C49 50.5 42.2 44.2 43.2 35.4C52.2 34.8 59.2 40.8 60 50.5Z"
+          d="M60 49.5C48.8 49.5 41.8 43.2 42.8 34.2C52 33.6 59.2 39.8 60 49.5Z"
           fill="#A9C0A6"
         />
         <path
-          d="M48.5 40.2C52.5 42.6 56.2 46 59.2 49.6"
+          d="M48.2 39.2C52.2 41.6 56 45 59.2 48.6"
           stroke="#14274E"
-          strokeWidth="1.6"
+          strokeWidth="1.5"
           strokeLinecap="round"
-          strokeOpacity="0.55"
+          strokeOpacity="0.5"
         />
 
         {/* Feuille droite Blanc + nervure Sauge */}
         <path
-          d="M60 45.2C60.6 34.2 68.2 28 77.4 29.2C76.8 39 70.4 45.8 60 45.2Z"
+          d="M60 43.8C60.6 32.6 68.4 26.2 77.8 27.4C77.2 37.4 70.6 44.4 60 43.8Z"
           fill="#FFFFFF"
         />
         <path
-          d="M71.8 34.2C67.6 37.6 63.8 41 60.8 44.6"
+          d="M72 32.6C67.8 36 64 39.6 60.8 43.2"
           stroke="#56705B"
-          strokeWidth="1.8"
+          strokeWidth="1.7"
           strokeLinecap="round"
         />
 
-        {/* Bandeau central NEVET 2026 */}
-        <rect
-          x="13"
-          y="66"
-          width="94"
-          height="23"
-          rx="11.5"
-          fill="#E8A33D"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-        />
+        {/* Typographie sobre NEVET 2026 */}
         <text
           x="60"
-          y="81.5"
+          y="82"
           textAnchor="middle"
-          fill="#14274E"
+          fill="#FFFFFF"
           fontFamily="Poppins, sans-serif"
-          fontSize="12.5"
-          fontWeight="800"
-          letterSpacing="1"
-        >
-          NEVET {year}
-        </text>
-
-        {/* Mention basse Camp */}
-        <text
-          x="60"
-          y="102.5"
-          textAnchor="middle"
-          fill="#F5F6F9"
-          fontFamily="Poppins, sans-serif"
-          fontSize="9"
+          fontSize="15"
           fontWeight="700"
-          letterSpacing="1.1"
+          letterSpacing="2.4"
         >
-          {campCode ? `CAMP ${campCode}` : 'ÉCO-CAMP'}
+          NEVET
+        </text>
+        <text
+          x="60"
+          y="96.5"
+          textAnchor="middle"
+          fill="#E8A33D"
+          fontFamily="Poppins, sans-serif"
+          fontSize="10.5"
+          fontWeight="600"
+          letterSpacing="2.8"
+        >
+          {year}
         </text>
       </svg>
     </div>
