@@ -41,6 +41,7 @@ import {
   isVideoProof,
   processProofFile,
 } from '../utils/fileProof'
+import { MissionBadgeArt } from './MissionBadgeArt'
 import { ModuleIcon } from './ModuleIcon'
 import { ProofLightboxModal } from './ProofLightboxModal'
 
@@ -141,50 +142,62 @@ function MissionProofRow({
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         {/* Colonne gauche : infos mission + statut + justificatifs existants */}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="font-heading text-base font-bold text-[#1c1f2a]">
-              {mission.title}
-            </h3>
+          <div className="flex items-start gap-3.5">
+            <MissionBadgeArt
+              missionId={mission.id}
+              moduleId={mission.moduleId}
+              isCustom={mission.isCustom}
+              size="md"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-heading text-base font-bold text-[#1c1f2a]">
+                  {mission.title}
+                </h3>
 
-            {mission.isCustom && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
-                <Sparkles className="h-3 w-3 text-[#ff7f00]" />
-                Mission personnalisée
-              </span>
-            )}
+                {mission.isCustom && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                    <Sparkles className="h-3 w-3 text-[#ff7f00]" />
+                    Mission personnalisée
+                  </span>
+                )}
 
-            {/* Badge de statut QG clair */}
-            {entry.validationStatus === 'EN_ATTENTE' && (
-              <span
-                data-status="EN_ATTENTE"
-                className="inline-flex items-center gap-1 rounded-full border border-[#f5cfa8] bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#9a4800]"
-              >
-                <Clock className="h-3 w-3 text-[#ff7f00]" />
-                En attente de validation
-              </span>
-            )}
+                {/* Badge de statut QG clair */}
+                {entry.validationStatus === 'EN_ATTENTE' && (
+                  <span
+                    data-status="EN_ATTENTE"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#f5cfa8] bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#9a4800]"
+                  >
+                    <Clock className="h-3 w-3 text-[#ff7f00]" />
+                    En attente de validation
+                  </span>
+                )}
 
-            {entry.validationStatus === 'VALIDEE' && (
-              <span
-                data-status="VALIDEE"
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-heading text-[11px] font-bold text-emerald-800"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                Validée par le QG
-              </span>
-            )}
+                {entry.validationStatus === 'VALIDEE' && (
+                  <span
+                    data-status="VALIDEE"
+                    className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-heading text-[11px] font-bold text-emerald-800"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                    Validée par le QG
+                  </span>
+                )}
 
-            {entry.validationStatus === 'NON_DEMARREE' && (
-              <span
-                data-status="NON_DEMARREE"
-                className="inline-flex items-center rounded-full bg-[#eef0f8] px-2.5 py-0.5 font-heading text-[11px] font-semibold text-[#5a5f70]"
-              >
-                Aucune preuve envoyée
-              </span>
-            )}
+                {entry.validationStatus === 'NON_DEMARREE' && (
+                  <span
+                    data-status="NON_DEMARREE"
+                    className="inline-flex items-center rounded-full bg-[#eef0f8] px-2.5 py-0.5 font-heading text-[11px] font-semibold text-[#5a5f70]"
+                  >
+                    Aucune preuve envoyée
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-1.5 text-sm text-[#5a5f70]">
+                {mission.description}
+              </p>
+            </div>
           </div>
-
-          <p className="mt-1.5 text-sm text-[#5a5f70]">{mission.description}</p>
 
           {/* Encart si demande en attente */}
           {entry.validationStatus === 'EN_ATTENTE' && (

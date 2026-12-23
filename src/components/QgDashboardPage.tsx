@@ -28,6 +28,7 @@ import type {
   ProofFile,
 } from '../types'
 import { isImageProof, isVideoProof } from '../utils/fileProof'
+import { MissionBadgeArt } from './MissionBadgeArt'
 import { ModuleIcon } from './ModuleIcon'
 import { ProofLightboxModal } from './ProofLightboxModal'
 
@@ -196,10 +197,22 @@ function QgMissionReviewCard({
           </div>
         </div>
 
-        <h3 className="mt-2 font-heading text-sm font-bold text-[#1c1f2a]">
-          {mission.title}
-        </h3>
-        <p className="mt-1 text-xs text-[#5a5f70]">{mission.description}</p>
+        <div className="mt-2.5 flex items-start gap-2.5">
+          <MissionBadgeArt
+            missionId={mission.id}
+            moduleId={mission.moduleId}
+            isCustom={mission.isCustom}
+            size="sm"
+          />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-heading text-sm font-bold text-[#1c1f2a]">
+              {mission.title}
+            </h3>
+            <p className="mt-0.5 text-xs text-[#5a5f70]">
+              {mission.description}
+            </p>
+          </div>
+        </div>
 
         {/* Note CDC + preuves uploadées */}
         {review.cdcNote && (
@@ -923,40 +936,53 @@ export function QgDashboardPage() {
                                   key={m.id}
                                   className="rounded-lg border border-[#e2e4ec] p-3.5"
                                 >
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <span className="font-heading text-sm font-bold text-[#1c1f2a]">
-                                        {m.title}
-                                      </span>
-                                      {m.isCustom && (
-                                        <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
-                                          <Sparkles className="h-2.5 w-2.5 text-[#ff7f00]" />
-                                          Personnalisée
+                                  <div className="flex items-start gap-2.5">
+                                    <MissionBadgeArt
+                                      missionId={m.id}
+                                      moduleId={m.moduleId}
+                                      isCustom={m.isCustom}
+                                      size="sm"
+                                    />
+                                    <div className="min-w-0 flex-1">
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="font-heading text-sm font-bold text-[#1c1f2a]">
+                                            {m.title}
+                                          </span>
+                                          {m.isCustom && (
+                                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                                              <Sparkles className="h-2.5 w-2.5 text-[#ff7f00]" />
+                                              Personnalisée
+                                            </span>
+                                          )}
+                                          {rev.validationStatus ===
+                                            'EN_ATTENTE' && (
+                                            <span className="rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                                              En attente (
+                                              {rev.proposedPercent ?? 0}%)
+                                            </span>
+                                          )}
+                                          {rev.validationStatus ===
+                                            'VALIDEE' && (
+                                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-heading text-[10px] font-bold text-emerald-800">
+                                              Validée QG
+                                            </span>
+                                          )}
+                                        </div>
+                                        <span className="font-heading text-xs font-extrabold text-[#002798] tabular-nums">
+                                          {rev.validatedPercent}%
                                         </span>
-                                      )}
-                                      {rev.validationStatus === 'EN_ATTENTE' && (
-                                        <span className="rounded-full bg-[#fff3e6] px-2 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
-                                          En attente ({rev.proposedPercent ?? 0}%)
-                                        </span>
-                                      )}
-                                      {rev.validationStatus === 'VALIDEE' && (
-                                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-heading text-[10px] font-bold text-emerald-800">
-                                          Validée QG
-                                        </span>
+                                      </div>
+                                      <p className="mt-1 text-xs text-[#5a5f70]">
+                                        {m.description}
+                                      </p>
+                                      {rev.qgFeedback && (
+                                        <p className="mt-1 text-[11px] font-medium text-emerald-800">
+                                          Retour QG : « {rev.qgFeedback} »
+                                        </p>
                                       )}
                                     </div>
-                                    <span className="font-heading text-xs font-extrabold text-[#002798] tabular-nums">
-                                      {rev.validatedPercent}%
-                                    </span>
                                   </div>
-                                  <p className="mt-1 text-xs text-[#5a5f70]">
-                                    {m.description}
-                                  </p>
-                                  {rev.qgFeedback && (
-                                    <p className="mt-1 text-[11px] font-medium text-emerald-800">
-                                      Retour QG : « {rev.qgFeedback} »
-                                    </p>
-                                  )}
                                 </div>
                               )
                             })}

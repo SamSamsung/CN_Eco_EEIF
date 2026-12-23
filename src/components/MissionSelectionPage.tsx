@@ -16,6 +16,7 @@ import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { MODULE_MAP, MODULES } from '../data/missions'
 import type { ModuleId } from '../types'
+import { MissionBadgeArt } from './MissionBadgeArt'
 import { ModuleIcon } from './ModuleIcon'
 
 export function MissionSelectionPage() {
@@ -349,16 +350,24 @@ export function MissionSelectionPage() {
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-heading text-base font-bold text-[#1c1f2a]">
-                          {mission.title}
-                        </h3>
-                        {mission.isCustom && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
-                            <Sparkles className="h-3 w-3 text-[#ff7f00]" />
-                            Personnalisée
-                          </span>
-                        )}
+                      <div className="flex items-start gap-3">
+                        <MissionBadgeArt
+                          missionId={mission.id}
+                          moduleId={mission.moduleId}
+                          isCustom={mission.isCustom}
+                          size="lg"
+                        />
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          <h3 className="font-heading text-base font-bold text-[#1c1f2a]">
+                            {mission.title}
+                          </h3>
+                          {mission.isCustom && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff3e6] px-2.5 py-0.5 font-heading text-[10px] font-bold text-[#9a4800]">
+                              <Sparkles className="h-3 w-3 text-[#ff7f00]" />
+                              Personnalisée
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <div
