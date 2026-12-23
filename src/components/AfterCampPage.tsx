@@ -457,7 +457,7 @@ function MissionProofRow({
                   id={`video-input-${mission.id}`}
                   type="file"
                   accept="video/*"
-                  multiple
+                  capture="environment"
                   onChange={handleFilesSelected}
                   className="hidden"
                 />
@@ -490,7 +490,7 @@ function MissionProofRow({
                     className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
                   >
                     <Video className="h-4 w-4 text-[#002798]" />
-                    Ajouter une vidéo
+                    Prendre une vidéo
                   </button>
                   <button
                     type="button"
