@@ -9,9 +9,9 @@ interface MissionIllustrationProps {
 }
 
 const VARIANT_CLASSES = {
-  card: 'h-44 w-full rounded-[20px]',
-  row: 'h-32 w-full sm:w-48 rounded-[20px]',
-  compact: 'h-20 w-28 rounded-2xl',
+  card: 'aspect-[320/170] w-full rounded-[20px]',
+  row: 'aspect-[320/170] w-full sm:w-56 rounded-[20px]',
+  compact: 'aspect-[320/170] w-32 rounded-2xl',
 } as const
 
 /**
@@ -97,18 +97,18 @@ export function MissionIllustration({
             <path d="M36 132 L54 78 L72 132 Z" fill={S} opacity="0.55" />
             <path d="M250 132 L272 72 L294 132 Z" fill={S} opacity="0.55" />
             {/* Tronc central large texturé */}
-            <rect x="122" y="18" width="76" height="142" rx="14" fill={S} stroke={N} strokeWidth="2.5" />
-            <path d="M138 28 V152 M182 32 V148" stroke={N} strokeWidth="1.5" opacity="0.25" strokeDasharray="8 6" />
-            {/* Feuillage haut */}
-            <circle cx="122" cy="24" r="30" fill={L} stroke={N} strokeWidth="2" />
-            <circle cx="160" cy="14" r="34" fill={S} stroke={N} strokeWidth="2" />
-            <circle cx="198" cy="24" r="28" fill={L} stroke={N} strokeWidth="2" />
+            <rect x="122" y="42" width="76" height="120" rx="14" fill={S} stroke={N} strokeWidth="2.5" />
+            <path d="M138 50 V154 M182 52 V150" stroke={N} strokeWidth="1.5" opacity="0.25" strokeDasharray="8 6" />
+            {/* Feuillage haut entièrement cadré */}
+            <circle cx="122" cy="36" r="24" fill={L} stroke={N} strokeWidth="2" />
+            <circle cx="160" cy="28" r="26" fill={S} stroke={N} strokeWidth="2" />
+            <circle cx="198" cy="36" r="22" fill={L} stroke={N} strokeWidth="2" />
             {/* Éco-visu peint directement sur l'écorce */}
-            <rect x="134" y="64" width="52" height="52" rx="14" fill={W} opacity="0.94" stroke={N} strokeWidth="2" />
-            <path d="M148 98 C148 80 164 74 174 78 C172 92 162 104 148 98 Z" fill={O} stroke={N} strokeWidth="1.8" />
-            <path d="M148 100 L166 84" stroke={N} strokeWidth="2" strokeLinecap="round" />
+            <rect x="134" y="72" width="52" height="52" rx="14" fill={W} opacity="0.94" stroke={N} strokeWidth="2" />
+            <path d="M148 106 C148 88 164 82 174 86 C172 100 162 112 148 106 Z" fill={O} stroke={N} strokeWidth="1.8" />
+            <path d="M148 108 L166 92" stroke={N} strokeWidth="2" strokeLinecap="round" />
             {/* Pinceau biodégradable */}
-            <g transform="translate(216 74) rotate(24)">
+            <g transform="translate(216 78) rotate(24)">
               <rect x="0" y="18" width="12" height="44" rx="6" fill={O} stroke={N} strokeWidth="2" />
               <rect x="-2" y="12" width="16" height="9" rx="3" fill={W} stroke={N} strokeWidth="2" />
               <path d="M-2 12 C-2 0 14 0 14 12 Z" fill={S} stroke={N} strokeWidth="2" />
@@ -134,10 +134,10 @@ export function MissionIllustration({
               <rect x="-4" y="8" width="8" height="32" rx="3" fill={W} stroke={N} strokeWidth="2" />
               <path d="M-4 15 L4 18 M-4 22 L4 25 M-4 29 L4 32" stroke={N} strokeWidth="1.8" strokeLinecap="round" />
             </g>
-            {/* Pastille Zéro clou */}
-            <circle cx="268" cy="36" r="18" fill={W} stroke={N} strokeWidth="2" />
-            <path d="M268 25 V47 M262 25 H274" stroke={S} strokeWidth="2.4" strokeLinecap="round" />
-            <path d="M256 24 L280 48" stroke={O} strokeWidth="3" strokeLinecap="round" />
+            {/* Pastille Zéro clou (à gauche, hors de la coche de sélection) */}
+            <circle cx="52" cy="36" r="18" fill={W} stroke={N} strokeWidth="2" />
+            <path d="M52 25 V47 M46 25 H58" stroke={S} strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M40 24 L64 48" stroke={O} strokeWidth="3" strokeLinecap="round" />
           </>
         )
 
@@ -253,9 +253,9 @@ export function MissionIllustration({
             <rect x="144" y="42" width="32" height="12" rx="6" fill={O} stroke={N} strokeWidth="2.2" />
             {/* Vapeurs légères */}
             <path d="M132 34 Q126 24 134 16 M188 34 Q194 24 186 16" stroke={S} strokeWidth="2.4" strokeLinecap="round" fill="none" />
-            {/* Pastille -30% GAZ */}
-            <rect x="224" y="24" width="70" height="28" rx="14" fill={N} />
-            <text x="259" y="42" textAnchor="middle" fill={O} fontFamily="Poppins, sans-serif" fontSize="11" fontWeight="800">
+            {/* Pastille -30% GAZ (à gauche, hors de la coche) */}
+            <rect x="20" y="20" width="72" height="28" rx="14" fill={N} />
+            <text x="56" y="38" textAnchor="middle" fill={O} fontFamily="Poppins, sans-serif" fontSize="11" fontWeight="800">
               -30% GAZ
             </text>
           </>
@@ -267,19 +267,19 @@ export function MissionIllustration({
             <rect width="320" height="170" fill={bg.sky} />
             <path d="M0 138 H320 V170 H0 Z" fill={bg.hill1} />
             {/* Deux bouteilles de gaz consignées */}
-            <g transform="translate(86 42)">
+            <g transform="translate(86 44)">
               <rect x="0" y="24" width="54" height="76" rx="18" fill={N} stroke={N} strokeWidth="2.5" />
               <rect x="12" y="8" width="30" height="18" rx="8" fill={W} stroke={N} strokeWidth="2.4" />
               <rect x="14" y="48" width="26" height="22" rx="7" fill={O} />
             </g>
-            <g transform="translate(178 48)">
+            <g transform="translate(178 50)">
               <rect x="0" y="22" width="50" height="72" rx="17" fill={S} stroke={N} strokeWidth="2.5" />
               <rect x="11" y="7" width="28" height="17" rx="8" fill={W} stroke={N} strokeWidth="2.4" />
               <circle cx="25" cy="58" r="10" fill={W} />
             </g>
             {/* Flèche circulaire consigne */}
-            <path d="M130 30 Q160 12 190 30" stroke={N} strokeWidth="3" strokeLinecap="round" fill="none" />
-            <path d="M180 20 L192 31 L177 34" stroke={N} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+            <path d="M130 34 Q160 18 190 34" stroke={N} strokeWidth="3" strokeLinecap="round" fill="none" />
+            <path d="M180 24 L192 35 L177 38" stroke={N} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" fill="none" />
           </>
         )
 
@@ -484,9 +484,9 @@ export function MissionIllustration({
             <circle cx="160" cy="117" r="20" fill={B} stroke={N} strokeWidth="2.2" />
             <path d="M160 117 L172 106" stroke={S} strokeWidth="3" strokeLinecap="round" />
             <circle cx="160" cy="117" r="4" fill={N} />
-            {/* Badge 0g gaspillé */}
-            <rect x="218" y="24" width="76" height="28" rx="14" fill={S} />
-            <text x="256" y="42" textAnchor="middle" fill={W} fontFamily="Poppins, sans-serif" fontSize="11" fontWeight="700">
+            {/* Badge ANTI-GASPI (à gauche, hors de la coche) */}
+            <rect x="20" y="20" width="80" height="28" rx="14" fill={S} />
+            <text x="60" y="38" textAnchor="middle" fill={W} fontFamily="Poppins, sans-serif" fontSize="11" fontWeight="700">
               ANTI-GASPI
             </text>
           </>
@@ -570,8 +570,8 @@ export function MissionIllustration({
             <path d="M160 88 L138 138 H182 Z" fill={N} />
             {/* Pièce de couture / rustine propre sur la toile */}
             <rect x="114" y="88" width="26" height="20" rx="6" fill={O} stroke={N} strokeWidth="2" strokeDasharray="4 2" />
-            <circle cx="242" cy="48" r="18" fill={S} stroke={W} strokeWidth="2.5" />
-            <path d="M235 48 L240 53 L250 43" stroke={W} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="62" cy="48" r="18" fill={S} stroke={W} strokeWidth="2.5" />
+            <path d="M55 48 L60 53 L70 43" stroke={W} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
           </>
         )
 
@@ -694,14 +694,15 @@ export function MissionIllustration({
   return (
     <div
       className={`relative shrink-0 overflow-hidden border border-[#14274E]/8 ${VARIANT_CLASSES[variant]} ${className}`}
+      style={{ backgroundColor: isCustom ? N : bg.sky }}
       aria-hidden="true"
     >
       <svg
         viewBox="0 0 320 170"
-        preserveAspectRatio="xMidYMid slice"
+        preserveAspectRatio="xMidYMid meet"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="h-full w-full"
+        className="block h-full w-full"
       >
         {renderScene()}
       </svg>
