@@ -9,11 +9,13 @@ import {
   FileText,
   MessageSquare,
   Paperclip,
+  Play,
   RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
   Upload,
+  Video,
   X,
 } from 'lucide-react'
 import React, { useMemo, useRef, useState } from 'react'
@@ -33,7 +35,12 @@ import type {
   ProofFile,
   ValidationStatus,
 } from '../types'
-import { formatFileSize, processProofFile } from '../utils/fileProof'
+import {
+  formatFileSize,
+  isImageProof,
+  isVideoProof,
+  processProofFile,
+} from '../utils/fileProof'
 import { ModuleIcon } from './ModuleIcon'
 import { ProofLightboxModal } from './ProofLightboxModal'
 
@@ -69,6 +76,7 @@ function MissionProofRow({
   const [localError, setLocalError] = useState<string | null>(null)
 
   const cameraInputRef = useRef<HTMLInputElement | null>(null)
+  const videoInputRef = useRef<HTMLInputElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const handleFilesSelected = async (
@@ -228,9 +236,8 @@ function MissionProofRow({
                 {entry.proofs.length > 1 ? 's' : ''} :
               </span>
               {entry.proofs.map((proof) => {
-                const isImg = Boolean(
-                  proof.mimeType.startsWith('image/') && proof.dataUrl,
-                )
+                const isImg = Boolean(isImageProof(proof) && proof.dataUrl)
+                const isVid = isVideoProof(proof)
                 return (
                   <button
                     key={proof.id}
@@ -238,7 +245,20 @@ function MissionProofRow({
                     onClick={() => onPreviewProof(proof)}
                     className="group inline-flex items-center gap-2 rounded-lg border border-[#e2e4ec] bg-white px-2 py-1 text-xs font-medium text-[#1c1f2a] transition-colors hover:border-[#002798]"
                   >
-                    {isImg ? (
+                    {isVid ? (
+                      proof.thumbnailUrl ? (
+                        <span className="relative h-6 w-8 overflow-hidden rounded bg-black">
+                          <img
+                            src={proof.thumbnailUrl}
+                            alt={proof.name}
+                            className="h-full w-full object-cover opacity-80"
+                          />
+                          <Play className="absolute inset-0 m-auto h-3 w-3 fill-white text-white" />
+                        </span>
+                      ) : (
+                        <Video className="h-4 w-4 text-[#ff7f00]" />
+                      )
+                    ) : isImg ? (
                       <img
                         src={proof.dataUrl}
                         alt={proof.name}
@@ -334,8 +354,8 @@ function MissionProofRow({
                 Proposer un nouvel avancement au QG (justificatif obligatoire)
               </p>
               <p className="mt-0.5 text-[11px] text-[#5a5f70]">
-                Prenez une photo sur le terrain ou importez un fichier : le QG
-                examinera vos preuves pour valider ou ajuster le pourcentage.
+                Prenez une photo, ajoutez une vidéo ou importez un fichier : le
+                QG examinera vos preuves pour valider ou ajuster le pourcentage.
               </p>
             </div>
 
@@ -403,10 +423,10 @@ function MissionProofRow({
                 </div>
               </div>
 
-              {/* Étape 2 : Prise de photo ou import de fichiers (OBLIGATOIRE) */}
+              {/* Étape 2 : Prise de photo, ajout vidéo ou import de fichiers (OBLIGATOIRE) */}
               <div>
                 <p className="font-heading text-xs font-bold text-[#1c1f2a]">
-                  2. Preuve photo ou fichier justificatif{' '}
+                  2. Preuve photo, vidéo ou fichier justificatif{' '}
                   <span className="text-[#b25400]">(obligatoire)</span>
                 </p>
 
@@ -420,10 +440,19 @@ function MissionProofRow({
                   className="hidden"
                 />
                 <input
+                  ref={videoInputRef}
+                  id={`video-input-${mission.id}`}
+                  type="file"
+                  accept="video/*"
+                  multiple
+                  onChange={handleFilesSelected}
+                  className="hidden"
+                />
+                <input
                   ref={fileInputRef}
                   id={`file-input-${mission.id}`}
                   type="file"
-                  accept="image/*,.pdf,.doc,.docx,.txt"
+                  accept="image/*,video/*,.pdf,.doc,.docx,.txt"
                   multiple
                   onChange={handleFilesSelected}
                   className="hidden"
@@ -432,6 +461,7 @@ function MissionProofRow({
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
                     type="button"
+                    id={`btn-add-photo-${mission.id}`}
                     onClick={() => cameraInputRef.current?.click()}
                     disabled={isProcessingFiles}
                     className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
@@ -441,6 +471,17 @@ function MissionProofRow({
                   </button>
                   <button
                     type="button"
+                    id={`btn-add-video-${mission.id}`}
+                    onClick={() => videoInputRef.current?.click()}
+                    disabled={isProcessingFiles}
+                    className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
+                  >
+                    <Video className="h-4 w-4 text-[#002798]" />
+                    Ajouter une vidéo
+                  </button>
+                  <button
+                    type="button"
+                    id={`btn-add-file-${mission.id}`}
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isProcessingFiles}
                     className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
@@ -454,15 +495,31 @@ function MissionProofRow({
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {stagedProofs.map((proof) => {
                       const isImg = Boolean(
-                        proof.mimeType.startsWith('image/') && proof.dataUrl,
+                        isImageProof(proof) && proof.dataUrl,
                       )
+                      const isVid = isVideoProof(proof)
                       return (
                         <div
                           key={proof.id}
                           className="flex items-center justify-between gap-2 rounded-lg border border-[#e2e4ec] bg-[#f6f7fb] p-2"
                         >
                           <div className="flex min-w-0 items-center gap-2.5">
-                            {isImg ? (
+                            {isVid ? (
+                              proof.thumbnailUrl ? (
+                                <div className="relative h-10 w-12 shrink-0 overflow-hidden rounded bg-black">
+                                  <img
+                                    src={proof.thumbnailUrl}
+                                    alt={proof.name}
+                                    className="h-full w-full object-cover opacity-80"
+                                  />
+                                  <Play className="absolute inset-0 m-auto h-4 w-4 fill-white text-white" />
+                                </div>
+                              ) : (
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[#fff3e6] text-[#b25400]">
+                                  <Video className="h-5 w-5" />
+                                </div>
+                              )
+                            ) : isImg ? (
                               <img
                                 src={proof.dataUrl}
                                 alt={proof.name}
@@ -478,6 +535,7 @@ function MissionProofRow({
                                 {proof.name}
                               </p>
                               <p className="text-[10px] text-[#5a5f70]">
+                                {isVid ? 'Vidéo · ' : ''}
                                 {formatFileSize(proof.size)}
                               </p>
                             </div>
@@ -497,8 +555,8 @@ function MissionProofRow({
                 ) : (
                   <p className="mt-2 text-[11px] text-[#5a5f70]">
                     {isProcessingFiles
-                      ? 'Traitement du fichier en cours…'
-                      : 'Ajoutez au moins une photo ou un document (bon de commande, facture, photo terrain…) pour activer l’envoi.'}
+                      ? 'Traitement du média en cours…'
+                      : 'Ajoutez au moins une photo, une vidéo ou un document (bon de commande, facture, preuve terrain…) pour activer l’envoi.'}
                   </p>
                 )}
               </div>
@@ -655,7 +713,7 @@ export function AfterCampPage() {
                 {user?.groupeLocal ? ` — ${user.groupeLocal}` : ''} · Pour
                 faire évoluer la jauge d’une mission,{' '}
                 <strong className="text-[#1c1f2a]">
-                  prenez une photo ou importez un fichier justificatif
+                  ajoutez une photo, une vidéo ou un fichier justificatif
                 </strong>
                 . Le QG examine vos preuves et valide ou ajuste votre avancement
                 officiel.

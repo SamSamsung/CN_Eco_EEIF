@@ -6,12 +6,14 @@ import {
   Eye,
   FileText,
   Paperclip,
+  Play,
   Printer,
   RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
   Users,
+  Video,
   X,
 } from 'lucide-react'
 import React, { useEffect, useMemo, useState } from 'react'
@@ -25,6 +27,7 @@ import type {
   MissionProgressEntry,
   ProofFile,
 } from '../types'
+import { isImageProof, isVideoProof } from '../utils/fileProof'
 import { ModuleIcon } from './ModuleIcon'
 import { ProofLightboxModal } from './ProofLightboxModal'
 
@@ -213,9 +216,8 @@ function QgMissionReviewCard({
               Preuves ({review.proofs.length}) :
             </span>
             {review.proofs.map((proof) => {
-              const isImg = Boolean(
-                proof.mimeType.startsWith('image/') && proof.dataUrl,
-              )
+              const isImg = Boolean(isImageProof(proof) && proof.dataUrl)
+              const isVid = isVideoProof(proof)
               return (
                 <button
                   key={proof.id}
@@ -223,7 +225,20 @@ function QgMissionReviewCard({
                   onClick={() => onPreviewProof(proof)}
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#e2e4ec] bg-white px-2 py-1 text-[11px] font-semibold text-[#002798] transition-colors hover:border-[#002798]"
                 >
-                  {isImg ? (
+                  {isVid ? (
+                    proof.thumbnailUrl ? (
+                      <span className="relative h-5 w-7 overflow-hidden rounded bg-black">
+                        <img
+                          src={proof.thumbnailUrl}
+                          alt={proof.name}
+                          className="h-full w-full object-cover opacity-80"
+                        />
+                        <Play className="absolute inset-0 m-auto h-2.5 w-2.5 fill-white text-white" />
+                      </span>
+                    ) : (
+                      <Video className="h-3.5 w-3.5 text-[#ff7f00]" />
+                    )
+                  ) : isImg ? (
                     <img
                       src={proof.dataUrl}
                       alt={proof.name}

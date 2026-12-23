@@ -42,8 +42,10 @@ export interface ProofFile {
   name: string
   mimeType: string
   size: number
-  /** Data URL (image compressée ou document) pour aperçu direct */
+  /** Data URL (image compressée, petite vidéo ou document) pour aperçu direct */
   dataUrl: string
+  /** Vignette (poster frame) extraite automatiquement pour les vidéos */
+  thumbnailUrl?: string
   uploadedAt: string
 }
 

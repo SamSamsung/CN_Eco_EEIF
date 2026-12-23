@@ -11,8 +11,8 @@ Application web de préparation et de suivi des engagements éco-responsables po
   - 6 modules thématiques (*Bois*, *Feu / Gaz*, *Eau*, *Alimentation*, *Goodies / Matos*, *Déchets*) avec transition de fond lente et immersive (Framer Motion).
   - Règles métier strictes : **exactement 10 missions** sélectionnées au total et **au minimum 1 mission dans chacun des 6 modules**, avec jauge globale persistante (`10 → 0`).
   - Ajout de **missions personnalisées** dans chaque module.
-- **Phase « Après le camp » (CDC)** : tableau de bord des 10 missions regroupées par module ; pour faire évoluer une progression, le CDC doit **prendre une photo ou importer un fichier justificatif** et proposer un pourcentage, avec suivi clair du statut (*En attente de validation* / *Validée par le QG*) et bouton de réinitialisation vers « Avant le camp ».
-- **Vue « QG » (`QG_ADMIN`)** : suivi en temps réel de tous les CDC, consultation des preuves photo/fichiers en plein écran, **validation ou ajustement libre du pourcentage d'avancement** (ex. CDC propose 50 %, QG valide 40 %) avec commentaire, modale d'aperçu imprimable et export JSON / Markdown.
+- **Phase « Après le camp » (CDC)** : tableau de bord des 10 missions regroupées par module ; pour faire évoluer une progression, le CDC doit **prendre une photo, ajouter une vidéo ou importer un fichier justificatif** et proposer un pourcentage, avec suivi clair du statut (*En attente de validation* / *Validée par le QG*) et bouton de réinitialisation vers « Avant le camp ».
+- **Vue « QG » (`QG_ADMIN`)** : suivi en temps réel de tous les CDC, consultation des preuves photo/vidéo/fichiers en plein écran (avec lecteur vidéo intégré), **validation ou ajustement libre du pourcentage d'avancement** (ex. CDC propose 50 %, QG valide 40 %) avec commentaire, modale d'aperçu imprimable et export JSON / Markdown.
 - **Couche d'abstraction `src/services/db.ts`** : persistée dans `localStorage` pour le prototype et prête à être connectée à Supabase ou Firebase.
 
 ## Lancer en local

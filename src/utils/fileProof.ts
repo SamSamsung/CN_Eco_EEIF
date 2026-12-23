@@ -3,6 +3,26 @@ import type { ProofFile } from '../types'
 const MAX_IMAGE_DIMENSION = 900
 const JPEG_QUALITY = 0.72
 const MAX_RAW_FILE_BYTES = 450 * 1024 // 450 Ko max stocké brut dans localStorage
+const MAX_VIDEO_DATAURL_BYTES = 1200 * 1024 // 1.2 Mo max en dataUrl pour localStorage
+
+/**
+ * URLs mémoire (ObjectURL) de la session courante pour lire les vidéos
+ * volumineuses sans saturer le quota `localStorage`.
+ */
+const sessionMediaUrls = new Map<string, string>()
+
+export function isVideoProof(proof: Pick<ProofFile, 'mimeType' | 'name'>): boolean {
+  if (proof.mimeType.startsWith('video/')) return true
+  return /\.(mp4|mov|webm|m4v|avi|mkv|ogv)$/i.test(proof.name)
+}
+
+export function isImageProof(proof: Pick<ProofFile, 'mimeType'>): boolean {
+  return proof.mimeType.startsWith('image/')
+}
+
+export function getProofPlayableUrl(proof: ProofFile): string {
+  return proof.dataUrl || sessionMediaUrls.get(proof.id) || ''
+}
 
 function readAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -54,26 +74,89 @@ function compressImage(file: File): Promise<string> {
   })
 }
 
+function captureVideoPoster(objectUrl: string): Promise<string> {
+  return new Promise((resolve) => {
+    const video = document.createElement('video')
+    video.muted = true
+    video.playsInline = true
+    video.preload = 'metadata'
+    video.src = objectUrl
+
+    let settled = false
+    const finish = (poster: string) => {
+      if (settled) return
+      settled = true
+      window.clearTimeout(timer)
+      video.removeAttribute('src')
+      video.load()
+      resolve(poster)
+    }
+
+    const timer = window.setTimeout(() => finish(''), 2500)
+
+    video.onloadeddata = () => {
+      try {
+        const vw = video.videoWidth || 640
+        const vh = video.videoHeight || 360
+        const ratio = Math.min(480 / vw, 480 / vh, 1)
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(vw * ratio))
+        canvas.height = Math.max(1, Math.round(vh * ratio))
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          finish('')
+          return
+        }
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
+        finish(canvas.toDataURL('image/jpeg', 0.7))
+      } catch {
+        finish('')
+      }
+    }
+
+    video.onerror = () => finish('')
+  })
+}
+
 /**
- * Convertit un fichier ou une photo prise en objet `ProofFile` léger et
+ * Convertit une photo, vidéo ou fichier en objet `ProofFile` léger et
  * compatible avec la persistance `localStorage` du prototype.
  */
 export async function processProofFile(file: File): Promise<ProofFile> {
+  const id = `proof-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
   const isImage = file.type.startsWith('image/')
+  const isVideo =
+    file.type.startsWith('video/') ||
+    /\.(mp4|mov|webm|m4v|avi|mkv|ogv)$/i.test(file.name)
+
   let dataUrl = ''
+  let thumbnailUrl: string | undefined
 
   if (isImage) {
     dataUrl = await compressImage(file)
+  } else if (isVideo) {
+    const objectUrl = URL.createObjectURL(file)
+    sessionMediaUrls.set(id, objectUrl)
+    thumbnailUrl = (await captureVideoPoster(objectUrl)) || undefined
+    if (file.size <= MAX_VIDEO_DATAURL_BYTES) {
+      dataUrl = await readAsDataUrl(file)
+    }
   } else if (file.size <= MAX_RAW_FILE_BYTES) {
     dataUrl = await readAsDataUrl(file)
   }
 
+  const fallbackName = isVideo
+    ? `video-${new Date().toISOString().slice(0, 10)}.mp4`
+    : `photo-${new Date().toISOString().slice(0, 10)}.jpg`
+
   return {
-    id: `proof-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-    name: file.name || `photo-${new Date().toISOString().slice(0, 10)}.jpg`,
-    mimeType: file.type || 'application/octet-stream',
+    id,
+    name: file.name || fallbackName,
+    mimeType:
+      file.type || (isVideo ? 'video/mp4' : 'application/octet-stream'),
     size: file.size,
     dataUrl,
+    thumbnailUrl,
     uploadedAt: new Date().toISOString(),
   }
 }

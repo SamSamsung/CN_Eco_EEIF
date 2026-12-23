@@ -1,7 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { Download, FileText, X } from 'lucide-react'
+import { Download, FileText, Video, X } from 'lucide-react'
 import type { ProofFile } from '../types'
-import { formatFileSize } from '../utils/fileProof'
+import {
+  formatFileSize,
+  getProofPlayableUrl,
+  isImageProof,
+  isVideoProof,
+} from '../utils/fileProof'
 
 interface ProofLightboxModalProps {
   proof: ProofFile | null
@@ -12,7 +17,9 @@ export function ProofLightboxModal({
   proof,
   onClose,
 }: ProofLightboxModalProps) {
-  const isImage = Boolean(proof?.mimeType.startsWith('image/') && proof.dataUrl)
+  const isImage = Boolean(proof && isImageProof(proof) && proof.dataUrl)
+  const isVideo = Boolean(proof && isVideoProof(proof))
+  const playableUrl = proof ? getProofPlayableUrl(proof) : ''
 
   return (
     <AnimatePresence>
@@ -41,7 +48,7 @@ export function ProofLightboxModal({
             <div className="flex items-center justify-between gap-3 bg-[#002798] px-5 py-4 text-white">
               <div className="min-w-0">
                 <p className="font-heading text-[10px] font-bold tracking-widest text-[#ff7f00] uppercase">
-                  Pièce justificative
+                  {isVideo ? 'Preuve vidéo' : 'Pièce justificative'}
                 </p>
                 <h2
                   id="proof-lightbox-title"
@@ -61,7 +68,40 @@ export function ProofLightboxModal({
             </div>
 
             <div className="flex flex-1 items-center justify-center overflow-auto bg-[#f6f7fb] p-5">
-              {isImage ? (
+              {isVideo ? (
+                playableUrl ? (
+                  <video
+                    src={playableUrl}
+                    poster={proof.thumbnailUrl}
+                    controls
+                    playsInline
+                    className="max-h-[62vh] w-full rounded-xl border border-[#e2e4ec] bg-black shadow-xs"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center py-6 text-center">
+                    {proof.thumbnailUrl ? (
+                      <img
+                        src={proof.thumbnailUrl}
+                        alt={proof.name}
+                        className="mb-4 max-h-56 w-auto rounded-xl border border-[#e2e4ec] object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#e8ecfa] text-[#002798]">
+                        <Video className="h-8 w-8" />
+                      </div>
+                    )}
+                    <p className="font-heading text-base font-bold text-[#1c1f2a]">
+                      {proof.name}
+                    </p>
+                    <p className="mt-1 max-w-md text-xs text-[#5a5f70]">
+                      Vidéo enregistrée ({formatFileSize(proof.size)}). La
+                      lecture directe après rechargement nécessite un stockage
+                      cloud (Supabase / Firebase) pour les fichiers dépassant la
+                      limite du navigateur.
+                    </p>
+                  </div>
+                )
+              ) : isImage ? (
                 <img
                   src={proof.dataUrl}
                   alt={proof.name}
@@ -95,9 +135,9 @@ export function ProofLightboxModal({
                 · {formatFileSize(proof.size)}
               </span>
 
-              {proof.dataUrl && (
+              {playableUrl && (
                 <a
-                  href={proof.dataUrl}
+                  href={playableUrl}
                   download={proof.name}
                   className="ei-btn ei-btn--primaire px-3.5 py-1.5 text-xs"
                 >

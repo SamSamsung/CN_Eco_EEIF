@@ -726,7 +726,7 @@ export const dbService = {
     if (!payload.proofs || payload.proofs.length === 0) {
       return {
         error:
-          'Vous devez prendre une photo ou importer au moins un fichier justificatif pour proposer un avancement.',
+          'Vous devez ajouter au moins une photo, une vidéo ou un fichier justificatif pour proposer un avancement.',
       }
     }
 
