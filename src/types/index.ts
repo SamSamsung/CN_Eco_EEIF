@@ -114,6 +114,10 @@ export interface CampReport {
   progress: MissionProgressMap
   /** Suivi détaillé avec preuves photo/vidéo/fichiers et validation QG */
   missionReviews: MissionReviewsMap
+  /** Label officiel "Camp Labélisé Éco" attribué par le QG au gagnant */
+  ecoLabeled?: boolean
+  ecoLabeledAt?: string
+  ecoLabelYear?: number
   lastEditedBy?: EditorAttribution
   submittedBy?: EditorAttribution
   submittedAt?: string

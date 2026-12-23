@@ -8,6 +8,7 @@ import { BeforeCampHub } from './components/BeforeCampHub'
 import { Footer } from './components/Footer'
 import { GlobalMissionGauge } from './components/GlobalMissionGauge'
 import { Header } from './components/Header'
+import { LeaderboardPage } from './components/LeaderboardPage'
 import { MissionSelectionPage } from './components/MissionSelectionPage'
 import { QgDashboardPage } from './components/QgDashboardPage'
 import { RestrictedAccessPage } from './components/RestrictedAccessPage'
@@ -17,7 +18,14 @@ import { AppProvider } from './context/AppContext'
 import { isCampTeamRole, useApp } from './context/appContextDef'
 
 function AppShell() {
-  const { user, camp, report, activeCdcView, activeModuleId } = useApp()
+  const {
+    user,
+    camp,
+    report,
+    activeCdcView,
+    activeModuleId,
+    showLeaderboard,
+  } = useApp()
 
   useEffect(() => {
     const campPrefix = camp ? `${camp.code} · ` : ''
@@ -27,7 +35,8 @@ function AppShell() {
   const isCampTeam = Boolean(isCampTeamRole(user?.role_scout) && camp)
   const isQg = user?.role_scout === 'QG_ADMIN'
   const isRestricted = Boolean(user && !isCampTeam && !isQg)
-  const isBeforeCampPhase = isCampTeam && report?.status !== 'VALIDE'
+  const isBeforeCampPhase =
+    isCampTeam && report?.status !== 'VALIDE' && !showLeaderboard
 
   // Transition de fond immersive lente active uniquement quand un module est ouvert
   const ambientModule =
@@ -67,7 +76,19 @@ function AppShell() {
             </motion.div>
           )}
 
-          {isQg && (
+          {(isCampTeam || isQg) && showLeaderboard && (
+            <motion.div
+              key="leaderboard-view"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+            >
+              <LeaderboardPage />
+            </motion.div>
+          )}
+
+          {isQg && !showLeaderboard && (
             <motion.div
               key="qg-view"
               initial={{ opacity: 0 }}
@@ -79,7 +100,7 @@ function AppShell() {
             </motion.div>
           )}
 
-          {isCampTeam && report?.status === 'VALIDE' && (
+          {isCampTeam && report?.status === 'VALIDE' && !showLeaderboard && (
             <motion.div
               key="after-camp-view"
               initial={{ opacity: 0, y: 10 }}

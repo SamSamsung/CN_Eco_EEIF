@@ -6,6 +6,7 @@ import {
   ClipboardList,
   Sparkles,
   Tent,
+  Trophy,
   Users,
 } from 'lucide-react'
 import { APP_CONFIG } from '../config'
@@ -22,6 +23,7 @@ export function BeforeCampHub() {
     validation,
     getMissionsForModule,
     openModuleSelection,
+    openLeaderboard,
     setSupportGuideOpen,
   } = useApp()
 
@@ -66,7 +68,7 @@ export function BeforeCampHub() {
           <strong className="text-[#002798]">{camp?.code}</strong>.
         </p>
 
-        {/* Bandeau équipe collaborative du camp */}
+        {/* Bandeau équipe collaborative du camp + accès Classement */}
         {camp && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#e2e4ec] bg-white px-4 py-3 text-xs">
             <div className="flex flex-wrap items-center gap-2">
@@ -87,14 +89,24 @@ export function BeforeCampHub() {
               ))}
             </div>
 
-            {report?.lastEditedBy && (
-              <span className="text-[#5a5f70]">
-                Dernière modif. par{' '}
-                <strong className="text-[#1c1f2a]">
-                  {report.lastEditedBy.fullName}
-                </strong>
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {report?.lastEditedBy && (
+                <span className="text-[#5a5f70]">
+                  Dernière modif. par{' '}
+                  <strong className="text-[#1c1f2a]">
+                    {report.lastEditedBy.fullName}
+                  </strong>
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={openLeaderboard}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#fff3e6] px-3 py-1 font-heading text-xs font-bold text-[#9a4800] ring-1 ring-[#f5cfa8] transition-colors hover:bg-[#ffe7cc]"
+              >
+                <Trophy className="h-3.5 w-3.5 text-[#ff7f00]" />
+                Classement {camp.branch}
+              </button>
+            </div>
           </div>
         )}
       </motion.div>

@@ -33,6 +33,7 @@ export interface AppContextValue {
   allCampReports: CampWithReport[]
   activeCdcView: CdcView
   activeModuleId: ModuleId | null
+  showLeaderboard: boolean
   supportGuideOpen: boolean
   toastMessage: { id: number; text: string; tone: 'info' | 'warning' | 'success' } | null
   validation: ValidationSummary
@@ -54,6 +55,8 @@ export interface AppContextValue {
   openModuleSelection: (moduleId: ModuleId) => void
   returnToHub: () => void
   goToAfterCamp: () => void
+  openLeaderboard: () => void
+  closeLeaderboard: () => void
   setSupportGuideOpen: (open: boolean) => void
   toggleMission: (missionId: string) => void
   addCustomMission: (input: CustomMissionInput) => void
@@ -69,6 +72,7 @@ export interface AppContextValue {
     missionId: string,
     payload: { validatedPercent: number; qgFeedback?: string },
   ) => void
+  toggleCampEcoLabel: (campId: string) => void
   refreshQgData: () => void
   notify: (text: string, tone?: 'info' | 'warning' | 'success') => void
 }

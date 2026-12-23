@@ -14,6 +14,7 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
+  Trophy,
   Upload,
   Video,
   X,
@@ -23,6 +24,7 @@ import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { MODULES } from '../data/missions'
 import {
+  COMPETITION_SEASON_YEAR,
   calculateOverallProgress,
   countPendingReviews,
   getMissionReviewEntry,
@@ -44,6 +46,7 @@ import {
 import { MissionBadgeArt } from './MissionBadgeArt'
 import { ModuleIcon } from './ModuleIcon'
 import { ProofLightboxModal } from './ProofLightboxModal'
+import { RoutardBadge } from './RoutardBadge'
 
 const QUICK_STEPS = [25, 50, 75, 100]
 
@@ -629,6 +632,7 @@ export function AfterCampPage() {
     report,
     submitProgressProposal,
     resetToBeforeCamp,
+    openLeaderboard,
     setSupportGuideOpen,
   } = useApp()
 
@@ -694,6 +698,57 @@ export function AfterCampPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      {/* Bandeau célébration si le camp est Labélisé Éco par le QG */}
+      {report.ecoLabeled && camp && (
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          id="camp-eco-label-banner"
+          className="mb-6 overflow-hidden rounded-[14px] border border-emerald-300 bg-gradient-to-r from-[#002798] via-[#002798] to-[#0d4d3a] text-white shadow-sm"
+        >
+          <div className="h-[4px] w-full bg-[#ff7f00]" />
+          <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="flex items-center gap-4">
+              <RoutardBadge
+                year={report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
+                campCode={camp.code}
+                size="lg"
+              />
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ff7f00] px-2.5 py-0.5 font-heading text-[11px] font-extrabold text-[#1c1f2a]">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Camp Labélisé Éco par le QG EEIF
+                </span>
+                <h2 className="mt-1.5 font-heading text-lg font-bold text-white sm:text-xl">
+                  Félicitations au camp {camp.code} · Écusson Routard{' '}
+                  {report.ecoLabelYear ?? COMPETITION_SEASON_YEAR} débloqué !
+                </h2>
+                <p className="mt-1 text-xs text-white/85 sm:text-sm">
+                  Votre compte camp est officiellement labélisé Éco par le QG et
+                  tous les animateurs de l’équipe (
+                  {campMembers.map((m) => `${m.prenom} ${m.nom}`).join(', ')})
+                  reçoivent l’écusson{' '}
+                  <strong className="text-[#ff7f00]">
+                    Routard {report.ecoLabelYear ?? COMPETITION_SEASON_YEAR}
+                  </strong>
+                  .
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={openLeaderboard}
+              className="ei-btn ei-btn--accent shrink-0 px-4 py-2.5 text-xs"
+            >
+              <Trophy className="h-4 w-4" />
+              Voir le classement {camp.branch}
+            </button>
+          </div>
+        </motion.section>
+      )}
+
       {/* En-tête Phase Après le camp */}
       <motion.section
         initial={{ opacity: 0, y: 12 }}
@@ -746,6 +801,14 @@ export function AfterCampPage() {
               <div className="mt-4 flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
+                  onClick={openLeaderboard}
+                  className="ei-btn ei-btn--accent px-3.5 py-2 text-xs"
+                >
+                  <Trophy className="h-3.5 w-3.5" />
+                  Classement {camp?.branch} ({overallProgress} / 100)
+                </button>
+                <button
+                  type="button"
                   id="btn-reset-before-camp"
                   onClick={() => setShowResetModal(true)}
                   className="ei-btn ei-btn--secondaire px-3.5 py-2 text-xs"
@@ -756,11 +819,11 @@ export function AfterCampPage() {
               </div>
             </div>
 
-            {/* Jauge de progression globale (officielle validée QG) */}
+            {/* Jauge de progression globale (note / 100 officielle validée QG) */}
             <div className="w-full rounded-2xl border border-[#e2e4ec] bg-[#f6f7fb] p-5 lg:w-[340px]">
               <div className="flex items-baseline justify-between">
                 <span className="font-heading text-xs font-bold tracking-wide text-[#5a5f70] uppercase">
-                  Progression validée QG
+                  Note globale · Validée QG
                 </span>
                 <motion.span
                   key={overallProgress}
@@ -769,7 +832,8 @@ export function AfterCampPage() {
                   id="after-camp-overall-progress"
                   className="font-heading text-3xl font-extrabold text-[#002798] tabular-nums"
                 >
-                  {overallProgress}%
+                  {overallProgress}
+                  <span className="text-sm font-bold text-[#5a5f70]">/100</span>
                 </motion.span>
               </div>
 

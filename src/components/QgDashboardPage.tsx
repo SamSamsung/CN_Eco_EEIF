@@ -1,10 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import {
+  Award,
   CheckCircle2,
   Clock,
   Download,
   Eye,
   FileText,
+  Leaf,
   Paperclip,
   Play,
   Printer,
@@ -13,6 +15,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tent,
+  Trophy,
   Users,
   Video,
   X,
@@ -21,7 +24,10 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { MODULE_MAP, MODULES } from '../data/missions'
-import { getMissionReviewEntry } from '../services/db'
+import {
+  COMPETITION_SEASON_YEAR,
+  getMissionReviewEntry,
+} from '../services/db'
 import type {
   CampWithReport,
   Mission,
@@ -374,7 +380,14 @@ function QgMissionReviewCard({
 }
 
 export function QgDashboardPage() {
-  const { allCampReports, refreshQgData, reviewMissionByQg, notify } = useApp()
+  const {
+    allCampReports,
+    refreshQgData,
+    reviewMissionByQg,
+    toggleCampEcoLabel,
+    openLeaderboard,
+    notify,
+  } = useApp()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [previewEntry, setPreviewEntry] = useState<CampWithReport | null>(null)
@@ -515,18 +528,29 @@ export function QgDashboardPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          id="btn-qg-refresh"
-          onClick={() => {
-            refreshQgData()
-            notify('Données QG actualisées.', 'info')
-          }}
-          className="ei-btn ei-btn--secondaire self-start px-4 py-2 text-xs sm:self-auto"
-        >
-          <RefreshCw className="h-3.5 w-3.5" />
-          Actualiser
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            id="btn-qg-open-leaderboard"
+            onClick={openLeaderboard}
+            className="ei-btn ei-btn--accent px-4 py-2 text-xs"
+          >
+            <Trophy className="h-3.5 w-3.5" />
+            Classement BC / BM
+          </button>
+          <button
+            type="button"
+            id="btn-qg-refresh"
+            onClick={() => {
+              refreshQgData()
+              notify('Données QG actualisées.', 'info')
+            }}
+            className="ei-btn ei-btn--secondaire px-4 py-2 text-xs"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Actualiser
+          </button>
+        </div>
       </div>
 
       {/* KPIs nationaux */}
@@ -715,6 +739,15 @@ export function QgDashboardPage() {
                           </span>
                         )}
 
+                        {entry.report.ecoLabeled && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 font-heading text-xs font-bold text-emerald-800">
+                            <Leaf className="h-3 w-3 text-emerald-600" />
+                            Labélisé Éco · Routard{' '}
+                            {entry.report.ecoLabelYear ??
+                              COMPETITION_SEASON_YEAR}
+                          </span>
+                        )}
+
                         {customCount > 0 && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-[#e8ecfa] px-2.5 py-0.5 font-heading text-[11px] font-bold text-[#002798]">
                             <Sparkles className="h-3 w-3 text-[#ff7f00]" />
@@ -737,17 +770,17 @@ export function QgDashboardPage() {
                       </p>
                     </div>
 
-                    {/* Barre d'avancement global validé QG */}
+                    {/* Barre d'avancement global validé QG (note / 100) */}
                     <div className="w-full lg:w-64">
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-heading font-semibold text-[#5a5f70]">
-                          Avancement validé QG
+                          Note globale · QG
                         </span>
                         <span
                           id={`qg-camp-progress-${entry.camp.id}`}
                           className="font-heading font-extrabold text-[#002798] tabular-nums"
                         >
-                          {entry.overallProgress}%
+                          {entry.overallProgress} / 100
                         </span>
                       </div>
                       <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#eef0f8]">
@@ -755,10 +788,9 @@ export function QgDashboardPage() {
                           className="h-full rounded-full transition-all duration-500"
                           style={{
                             width: `${entry.overallProgress}%`,
-                            backgroundColor:
-                              entry.overallProgress === 100
-                                ? '#15803d'
-                                : '#002798',
+                            backgroundColor: entry.report.ecoLabeled
+                              ? '#15803d'
+                              : '#002798',
                           }}
                         />
                       </div>
@@ -766,6 +798,22 @@ export function QgDashboardPage() {
 
                     {/* Actions QG */}
                     <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        id={`btn-qg-label-${entry.camp.id}`}
+                        onClick={() => toggleCampEcoLabel(entry.camp.id)}
+                        className={`ei-btn px-3 py-2 text-xs ${
+                          entry.report.ecoLabeled
+                            ? 'ei-btn--secondaire'
+                            : 'bg-emerald-700 text-white hover:bg-emerald-800'
+                        }`}
+                        title="Attribuer ou retirer le Label Éco QG et l'écusson Routard 2026"
+                      >
+                        <Award className="h-3.5 w-3.5" />
+                        {entry.report.ecoLabeled
+                          ? 'Retirer Label Éco'
+                          : 'Labéliser Éco'}
+                      </button>
                       <button
                         type="button"
                         id={`btn-qg-expand-${entry.camp.id}`}

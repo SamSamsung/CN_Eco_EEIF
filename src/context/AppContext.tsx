@@ -55,6 +55,7 @@ function loadInitialSession(): {
   }
   dbService.init()
   const allCamps = dbService.getCamps()
+  const allCampReports = dbService.getAllCampReports()
   const existing = dbService.getCurrentUser()
   if (!existing) {
     return {
@@ -63,7 +64,7 @@ function loadInitialSession(): {
       campMembers: [],
       allCamps,
       report: null,
-      allCampReports: [],
+      allCampReports,
       activeCdcView: 'hub',
     }
   }
@@ -77,19 +78,8 @@ function loadInitialSession(): {
       campMembers,
       allCamps,
       report: campReport,
-      allCampReports: [],
+      allCampReports,
       activeCdcView: campReport.status === 'VALIDE' ? 'after_camp' : 'hub',
-    }
-  }
-  if (existing.role_scout === 'QG_ADMIN') {
-    return {
-      user: existing,
-      camp: null,
-      campMembers: [],
-      allCamps,
-      report: null,
-      allCampReports: dbService.getAllCampReports(),
-      activeCdcView: 'hub',
     }
   }
   return {
@@ -98,7 +88,7 @@ function loadInitialSession(): {
     campMembers: [],
     allCamps,
     report: null,
-    allCampReports: [],
+    allCampReports,
     activeCdcView: 'hub',
   }
 }
@@ -118,6 +108,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     initial.activeCdcView,
   )
   const [activeModuleId, setActiveModuleId] = useState<ModuleId | null>(null)
+  const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [supportGuideOpen, setSupportGuideOpen] = useState(false)
   const [toastMessage, setToastMessage] = useState<{
     id: number
@@ -140,48 +131,49 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer)
   }, [toastMessage])
 
-  const syncUserState = useCallback((loadedUser: User | null) => {
-    setUser(loadedUser)
+  const syncAllCampSnapshots = useCallback(() => {
     setAllCamps(dbService.getCamps())
-
-    if (!loadedUser) {
-      setCamp(null)
-      setCampMembers([])
-      setReport(null)
-      setActiveCdcView('hub')
-      setActiveModuleId(null)
-      return
-    }
-    if (isCampTeamRole(loadedUser.role_scout) && loadedUser.campId) {
-      const loadedCamp = dbService.getCampById(loadedUser.campId)
-      const members = dbService.getCampMembers(loadedUser.campId)
-      const campReport = dbService.getCampReport(loadedUser.campId)
-      setCamp(loadedCamp)
-      setCampMembers(members)
-      setReport(campReport)
-      setActiveCdcView(campReport.status === 'VALIDE' ? 'after_camp' : 'hub')
-      setActiveModuleId(null)
-    } else if (loadedUser.role_scout === 'QG_ADMIN') {
-      setCamp(null)
-      setCampMembers([])
-      setReport(null)
-      setActiveModuleId(null)
-      setAllCampReports(dbService.getAllCampReports())
-    } else {
-      setCamp(null)
-      setCampMembers([])
-      setReport(null)
-      setActiveModuleId(null)
-    }
+    setAllCampReports(dbService.getAllCampReports())
   }, [])
+
+  const syncUserState = useCallback(
+    (loadedUser: User | null) => {
+      setUser(loadedUser)
+      setShowLeaderboard(false)
+      syncAllCampSnapshots()
+
+      if (!loadedUser) {
+        setCamp(null)
+        setCampMembers([])
+        setReport(null)
+        setActiveCdcView('hub')
+        setActiveModuleId(null)
+        return
+      }
+      if (isCampTeamRole(loadedUser.role_scout) && loadedUser.campId) {
+        const loadedCamp = dbService.getCampById(loadedUser.campId)
+        const members = dbService.getCampMembers(loadedUser.campId)
+        const campReport = dbService.getCampReport(loadedUser.campId)
+        setCamp(loadedCamp)
+        setCampMembers(members)
+        setReport(campReport)
+        setActiveCdcView(campReport.status === 'VALIDE' ? 'after_camp' : 'hub')
+        setActiveModuleId(null)
+      } else {
+        setCamp(null)
+        setCampMembers([])
+        setReport(null)
+        setActiveModuleId(null)
+      }
+    },
+    [syncAllCampSnapshots],
+  )
 
   // Synchronisation temps réel entre onglets (Animateur A <-> Animateur B <-> QG)
   useEffect(() => {
     const onStorage = () => {
-      setAllCamps(dbService.getCamps())
-      if (user?.role_scout === 'QG_ADMIN') {
-        setAllCampReports(dbService.getAllCampReports())
-      } else if (isCampTeamRole(user?.role_scout) && user?.campId) {
+      syncAllCampSnapshots()
+      if (isCampTeamRole(user?.role_scout) && user?.campId) {
         const updatedReport = dbService.getCampReport(user.campId)
         setReport(updatedReport)
         setCampMembers(dbService.getCampMembers(user.campId))
@@ -192,12 +184,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     window.addEventListener('storage', onStorage)
     return () => window.removeEventListener('storage', onStorage)
-  }, [user])
+  }, [user, syncAllCampSnapshots])
 
   const refreshQgData = useCallback(() => {
-    setAllCamps(dbService.getCamps())
-    setAllCampReports(dbService.getAllCampReports())
-  }, [])
+    syncAllCampSnapshots()
+  }, [syncAllCampSnapshots])
 
   const getNextCampCode = useCallback((branch: CampBranch) => {
     return dbService.getNextCampCode(branch)
@@ -250,20 +241,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [syncUserState])
 
   const openModuleSelection = useCallback((moduleId: ModuleId) => {
+    setShowLeaderboard(false)
     setActiveModuleId(moduleId)
     setActiveCdcView('missions')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
   const returnToHub = useCallback(() => {
+    setShowLeaderboard(false)
     setActiveModuleId(null)
     setActiveCdcView('hub')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
   const goToAfterCamp = useCallback(() => {
+    setShowLeaderboard(false)
     setActiveModuleId(null)
     setActiveCdcView('after_camp')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [])
+
+  const openLeaderboard = useCallback(() => {
+    syncAllCampSnapshots()
+    setShowLeaderboard(true)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [syncAllCampSnapshots])
+
+  const closeLeaderboard = useCallback(() => {
+    setShowLeaderboard(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
@@ -332,8 +337,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return
       }
       setReport(res.report)
+      syncAllCampSnapshots()
     },
-    [user, notify],
+    [user, notify, syncAllCampSnapshots],
   )
 
   const addCustomMission = useCallback(
@@ -349,6 +355,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         willAutoSelect,
       )
       setReport(res.report)
+      syncAllCampSnapshots()
       notify(
         willAutoSelect
           ? `Mission personnalisée « ${res.mission.title} » ajoutée pour ${camp?.code ?? 'le camp'} et sauvegardée pour toute l’équipe.`
@@ -356,7 +363,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         'success',
       )
     },
-    [user, report, camp, notify],
+    [user, report, camp, notify, syncAllCampSnapshots],
   )
 
   const deleteCustomMission = useCallback(
@@ -368,9 +375,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         userToEditor(user),
       )
       setReport(next)
+      syncAllCampSnapshots()
       notify('Mission personnalisée supprimée pour le camp.', 'info')
     },
-    [user, notify],
+    [user, notify, syncAllCampSnapshots],
   )
 
   const submitBeforeCampReport = useCallback(() => {
@@ -387,6 +395,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       userToEditor(user),
     )
     setReport(submitted)
+    syncAllCampSnapshots()
     setActiveModuleId(null)
     setActiveCdcView('after_camp')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -395,7 +404,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       'success',
     )
     return true
-  }, [user, camp, validation.canSubmit, notify])
+  }, [user, camp, validation.canSubmit, notify, syncAllCampSnapshots])
 
   const resetToBeforeCamp = useCallback(() => {
     if (!user || !isCampTeamRole(user.role_scout) || !user.campId) return
@@ -404,6 +413,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       userToEditor(user),
     )
     setReport(reset)
+    syncAllCampSnapshots()
     setActiveModuleId(null)
     setActiveCdcView('hub')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -411,7 +421,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       `Formulaire du camp ${camp?.code ?? ''} réinitialisé : toute l’équipe revient dans la phase « Avant le camp ».`,
       'info',
     )
-  }, [user, camp, notify])
+  }, [user, camp, notify, syncAllCampSnapshots])
 
   const submitProgressProposal = useCallback(
     (
@@ -432,13 +442,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: res.error }
       }
       setReport(res.report)
+      syncAllCampSnapshots()
       notify(
         `Proposition (${Math.round(payload.proposedPercent)} %) envoyée au QG pour ${camp?.code ?? 'le camp'} avec ${payload.proofs.length} justificatif${payload.proofs.length > 1 ? 's' : ''}.`,
         'success',
       )
       return { ok: true }
     },
-    [user, camp, notify],
+    [user, camp, notify, syncAllCampSnapshots],
   )
 
   const reviewMissionByQg = useCallback(
@@ -449,13 +460,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ) => {
       if (!user || user.role_scout !== 'QG_ADMIN') return
       dbService.reviewMissionProgressByQg(campId, missionId, payload)
-      setAllCampReports(dbService.getAllCampReports())
+      syncAllCampSnapshots()
       notify(
         `Avancement validé par le QG à ${Math.round(payload.validatedPercent)} %.`,
         'success',
       )
     },
-    [user, notify],
+    [user, notify, syncAllCampSnapshots],
+  )
+
+  const toggleCampEcoLabel = useCallback(
+    (campId: string) => {
+      if (!user || user.role_scout !== 'QG_ADMIN') return
+      const targetCamp = dbService.getCampById(campId)
+      const updated = dbService.toggleCampEcoLabel(campId)
+      syncAllCampSnapshots()
+      notify(
+        updated.ecoLabeled
+          ? `Camp ${targetCamp?.code ?? ''} labélisé Éco par le QG ! Tous ses animateurs reçoivent l’écusson Routard ${updated.ecoLabelYear ?? 2026}.`
+          : `Label Éco QG retiré pour le camp ${targetCamp?.code ?? ''}.`,
+        updated.ecoLabeled ? 'success' : 'info',
+      )
+    },
+    [user, notify, syncAllCampSnapshots],
   )
 
   const value: AppContextValue = {
@@ -467,6 +494,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     allCampReports,
     activeCdcView,
     activeModuleId,
+    showLeaderboard,
     supportGuideOpen,
     toastMessage,
     validation,
@@ -478,6 +506,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     openModuleSelection,
     returnToHub,
     goToAfterCamp,
+    openLeaderboard,
+    closeLeaderboard,
     setSupportGuideOpen,
     toggleMission,
     addCustomMission,
@@ -486,6 +516,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     resetToBeforeCamp,
     submitProgressProposal,
     reviewMissionByQg,
+    toggleCampEcoLabel,
     refreshQgData,
     notify,
   }

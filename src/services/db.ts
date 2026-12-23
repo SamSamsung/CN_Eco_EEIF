@@ -20,18 +20,19 @@ import { createDemoPhotoDataUrl } from '../utils/fileProof'
  * Couche d'abstraction de persistance (`services/db.ts`).
  *
  * Modèle collaboratif par Camp (`BC 1`, `BM 1`, etc.) accessible via Passeport EI :
- * tous les CDC et Animateurs rattachés à un même camp modifient le même dossier
- * partagé (`CampReport` indexé par `campId`), prêt à être branché sur Supabase
- * ou Firebase + SSO Passeport EI.
+ * - Tous les CDC et Animateurs rattachés à un même camp modifient le même dossier partagé.
+ * - Classement inter-camps sur 100 par branche (`BC` / `BM`), Label Éco QG et écusson Routard 2026.
  */
 
 const STORAGE_KEYS = {
-  CAMPS: 'cn_eco_eeif_camps_v3',
-  USERS: 'cn_eco_eeif_users_v3',
-  REPORTS: 'cn_eco_eeif_reports_v3',
-  SESSION_USER_ID: 'cn_eco_eeif_session_user_v3',
-  SEEDED: 'cn_eco_eeif_seeded_v3',
+  CAMPS: 'cn_eco_eeif_camps_v4',
+  USERS: 'cn_eco_eeif_users_v4',
+  REPORTS: 'cn_eco_eeif_reports_v4',
+  SESSION_USER_ID: 'cn_eco_eeif_session_user_v4',
+  SEEDED: 'cn_eco_eeif_seeded_v4',
 } as const
+
+export const COMPETITION_SEASON_YEAR = 2026
 
 export interface DemoAccountInfo {
   id: string
@@ -71,13 +72,13 @@ export const DEMO_ACCOUNTS: DemoAccountInfo[] = [
   {
     id: 'cdc-bc1',
     label: 'Noam Lévy',
-    roleBadge: 'CDC · BC 1',
+    roleBadge: 'CDC · BC 1 🏆',
     campCode: 'BC 1',
     email: 'noam.levy@eeif.org',
     passeportEiId: 'EI-2026-1120',
     role: 'CDC',
     phase: 'apres',
-    description: 'Après le camp BC 1 — preuves & validations QG',
+    description: '1er BC · Labélisé Éco QG & Écusson Routard 2026',
   },
   {
     id: 'qg-admin',
@@ -86,7 +87,7 @@ export const DEMO_ACCOUNTS: DemoAccountInfo[] = [
     email: 'qg.admin@eeif.org',
     passeportEiId: 'EI-2026-0001',
     role: 'QG_ADMIN',
-    description: 'Vue nationale QG par camp (BC / BM) & validations',
+    description: 'Vue nationale QG, preuves, classement & Label Éco',
   },
 ]
 
@@ -98,6 +99,22 @@ const SEED_CAMPS: Camp[] = [
     code: 'BM 1',
     groupeLocal: 'GL Robert Gamzon — Paris',
     createdAt: '2026-05-10T09:00:00.000Z',
+  },
+  {
+    id: 'camp-bm-2',
+    branch: 'BM',
+    number: 2,
+    code: 'BM 2',
+    groupeLocal: 'GL Simone Veil — Neuilly',
+    createdAt: '2026-05-11T12:00:00.000Z',
+  },
+  {
+    id: 'camp-bm-3',
+    branch: 'BM',
+    number: 3,
+    code: 'BM 3',
+    groupeLocal: 'GL Henri Schilli — Toulouse',
+    createdAt: '2026-05-14T16:00:00.000Z',
   },
   {
     id: 'camp-bc-1',
@@ -114,6 +131,14 @@ const SEED_CAMPS: Camp[] = [
     code: 'BC 2',
     groupeLocal: 'GL Edmond Fleg — Marseille',
     createdAt: '2026-05-15T11:00:00.000Z',
+  },
+  {
+    id: 'camp-bc-3',
+    branch: 'BC',
+    number: 3,
+    code: 'BC 3',
+    groupeLocal: 'GL René Cassin — Strasbourg',
+    createdAt: '2026-05-16T09:30:00.000Z',
   },
 ]
 
@@ -139,6 +164,39 @@ const SEED_USERS: User[] = [
     campId: 'camp-bm-1',
     groupeLocal: 'GL Robert Gamzon — Paris',
     createdAt: '2026-05-11T10:20:00.000Z',
+  },
+  {
+    id: 'user-cdc-raphael',
+    prenom: 'Raphaël',
+    nom: 'Dayan',
+    email: 'raphael.dayan@eeif.org',
+    passeportEiId: 'EI-2026-1310',
+    role_scout: 'CDC',
+    campId: 'camp-bm-2',
+    groupeLocal: 'GL Simone Veil — Neuilly',
+    createdAt: '2026-05-11T12:00:00.000Z',
+  },
+  {
+    id: 'user-anim-ines',
+    prenom: 'Inès',
+    nom: 'Fitoussi',
+    email: 'ines.fitoussi@eeif.org',
+    passeportEiId: 'EI-2026-1344',
+    role_scout: 'ANIMATEUR',
+    campId: 'camp-bm-2',
+    groupeLocal: 'GL Simone Veil — Neuilly',
+    createdAt: '2026-05-11T13:15:00.000Z',
+  },
+  {
+    id: 'user-cdc-david',
+    prenom: 'David',
+    nom: 'Amar',
+    email: 'david.amar@eeif.org',
+    passeportEiId: 'EI-2026-1402',
+    role_scout: 'CDC',
+    campId: 'camp-bm-3',
+    groupeLocal: 'GL Henri Schilli — Toulouse',
+    createdAt: '2026-05-14T16:00:00.000Z',
   },
   {
     id: 'user-qg-admin',
@@ -183,6 +241,17 @@ const SEED_USERS: User[] = [
     groupeLocal: 'GL Edmond Fleg — Marseille',
     createdAt: '2026-05-15T11:15:00.000Z',
   },
+  {
+    id: 'user-cdc-ethan',
+    prenom: 'Ethan',
+    nom: 'Mizrahi',
+    email: 'ethan.mizrahi@eeif.org',
+    passeportEiId: 'EI-2026-1512',
+    role_scout: 'CDC',
+    campId: 'camp-bc-3',
+    groupeLocal: 'GL René Cassin — Strasbourg',
+    createdAt: '2026-05-16T09:30:00.000Z',
+  },
 ]
 
 function makeDemoProof(
@@ -201,6 +270,38 @@ function makeDemoProof(
     dataUrl: createDemoPhotoDataUrl(title, subtitle, accentHex),
     uploadedAt,
   }
+}
+
+function makeValidatedReviews(
+  scores: Record<string, number>,
+  submitterName: string,
+): MissionReviewsMap {
+  const result: MissionReviewsMap = {}
+  for (const [missionId, pct] of Object.entries(scores)) {
+    result[missionId] = {
+      validatedPercent: pct,
+      proposedPercent: pct,
+      validationStatus: pct > 0 ? 'VALIDEE' : 'NON_DEMARREE',
+      proofs:
+        pct > 0
+          ? [
+              makeDemoProof(
+                `seed-${missionId}-${pct}`,
+                `preuve-${missionId}.jpg`,
+                'Justificatif terrain',
+                `Validé par le QG à ${pct} %`,
+                '#002798',
+                '2026-07-15T12:00:00.000Z',
+              ),
+            ]
+          : [],
+      submittedByName: pct > 0 ? submitterName : undefined,
+      qgFeedback: pct > 0 ? `Validé par le QG à ${pct} %.` : undefined,
+      submittedAt: pct > 0 ? '2026-07-15T12:00:00.000Z' : undefined,
+      reviewedAt: pct > 0 ? '2026-07-16T09:00:00.000Z' : undefined,
+    }
+  }
+  return result
 }
 
 const BC1_SEED_REVIEWS: MissionReviewsMap = {
@@ -407,6 +508,58 @@ const BC1_SEED_REVIEWS: MissionReviewsMap = {
   },
 }
 
+const BM2_SCORES: Record<string, number> = {
+  'bois-eco-visu': 80,
+  'bois-local': 90,
+  'feu-bois-mort-ramassage': 75,
+  'feu-allumage-naturel': 100,
+  'eau-savons-biodegradables': 85,
+  'eau-douches-chrono': 50,
+  'alim-circuits-courts-saison': 70,
+  'matos-seconde-main-deguisements': 60,
+  'dechets-point-tri-pedagogique': 70,
+  'dechets-piles-rechargeables': 40,
+}
+
+const BM3_SCORES: Record<string, number> = {
+  'bois-methodes-construction': 60,
+  'bois-auto-recyclage': 50,
+  'feu-couvercles-cuisson': 70,
+  'eau-gourdes-zero-bouteille': 80,
+  'alim-vrac-grand-conditionnement': 45,
+  'alim-gouters-maison': 55,
+  'matos-vaisselle-durable': 60,
+  'matos-atelier-reparation': 20,
+  'dechets-compost-camp': 40,
+  'dechets-dechetterie-clean-walk': 0,
+}
+
+const BC2_SCORES: Record<string, number> = {
+  'bois-local': 70,
+  'bois-auto-recyclage': 60,
+  'feu-bois-mort-ramassage': 80,
+  'eau-gourdes-zero-bouteille': 90,
+  'alim-circuits-courts-saison': 50,
+  'alim-pesee-antigaspi': 40,
+  'matos-vaisselle-durable': 70,
+  'matos-goodies-utiles-zero-gadget': 40,
+  'dechets-point-tri-pedagogique': 60,
+  'dechets-objectif-sacs-reduits': 20,
+}
+
+const BC3_SCORES: Record<string, number> = {
+  'bois-eco-visu': 50,
+  'feu-mutualisation-bouteilles': 40,
+  'feu-foyers-centralises': 60,
+  'eau-recuperation-eaux-grises': 30,
+  'eau-savons-biodegradables': 70,
+  'alim-repas-vegetariens': 50,
+  'matos-inventaire-reemploi': 40,
+  'matos-seconde-main-deguisements': 20,
+  'dechets-compost-camp': 30,
+  'dechets-piles-rechargeables': 30,
+}
+
 const SEED_REPORTS: Record<string, CampReport> = {
   'camp-bm-1': {
     campId: 'camp-bm-1',
@@ -425,6 +578,46 @@ const SEED_REPORTS: Record<string, CampReport> = {
       role: 'CDC',
     },
     updatedAt: '2026-06-18T10:15:00.000Z',
+  },
+  'camp-bm-2': {
+    campId: 'camp-bm-2',
+    status: 'VALIDE',
+    selectedMissionIds: Object.keys(BM2_SCORES),
+    customMissions: [],
+    progress: BM2_SCORES,
+    missionReviews: makeValidatedReviews(BM2_SCORES, 'Raphaël Dayan'),
+    lastEditedBy: {
+      userId: 'user-anim-ines',
+      fullName: 'Inès Fitoussi',
+      role: 'ANIMATEUR',
+    },
+    submittedBy: {
+      userId: 'user-cdc-raphael',
+      fullName: 'Raphaël Dayan',
+      role: 'CDC',
+    },
+    submittedAt: '2026-06-08T15:00:00.000Z',
+    updatedAt: '2026-07-17T14:20:00.000Z',
+  },
+  'camp-bm-3': {
+    campId: 'camp-bm-3',
+    status: 'VALIDE',
+    selectedMissionIds: Object.keys(BM3_SCORES),
+    customMissions: [],
+    progress: BM3_SCORES,
+    missionReviews: makeValidatedReviews(BM3_SCORES, 'David Amar'),
+    lastEditedBy: {
+      userId: 'user-cdc-david',
+      fullName: 'David Amar',
+      role: 'CDC',
+    },
+    submittedBy: {
+      userId: 'user-cdc-david',
+      fullName: 'David Amar',
+      role: 'CDC',
+    },
+    submittedAt: '2026-06-10T11:30:00.000Z',
+    updatedAt: '2026-07-16T18:00:00.000Z',
   },
   'camp-bc-1': {
     campId: 'camp-bc-1',
@@ -460,6 +653,9 @@ const SEED_REPORTS: Record<string, CampReport> = {
       ]),
     ),
     missionReviews: BC1_SEED_REVIEWS,
+    ecoLabeled: true,
+    ecoLabeledAt: '2026-07-19T10:00:00.000Z',
+    ecoLabelYear: COMPETITION_SEASON_YEAR,
     lastEditedBy: {
       userId: 'user-anim-maya',
       fullName: 'Maya Azoulay',
@@ -475,24 +671,43 @@ const SEED_REPORTS: Record<string, CampReport> = {
   },
   'camp-bc-2': {
     campId: 'camp-bc-2',
-    status: 'EN_COURS',
-    selectedMissionIds: [
-      'bois-local',
-      'bois-auto-recyclage',
-      'feu-bois-mort-ramassage',
-      'eau-gourdes-zero-bouteille',
-      'alim-circuits-courts-saison',
-      'matos-vaisselle-durable',
-    ],
+    status: 'VALIDE',
+    selectedMissionIds: Object.keys(BC2_SCORES),
     customMissions: [],
-    progress: {},
-    missionReviews: {},
+    progress: BC2_SCORES,
+    missionReviews: makeValidatedReviews(BC2_SCORES, 'Léa Benhamou'),
     lastEditedBy: {
       userId: 'user-cdc-lea',
       fullName: 'Léa Benhamou',
       role: 'CDC',
     },
-    updatedAt: '2026-06-05T09:10:00.000Z',
+    submittedBy: {
+      userId: 'user-cdc-lea',
+      fullName: 'Léa Benhamou',
+      role: 'CDC',
+    },
+    submittedAt: '2026-06-07T09:10:00.000Z',
+    updatedAt: '2026-07-15T16:40:00.000Z',
+  },
+  'camp-bc-3': {
+    campId: 'camp-bc-3',
+    status: 'VALIDE',
+    selectedMissionIds: Object.keys(BC3_SCORES),
+    customMissions: [],
+    progress: BC3_SCORES,
+    missionReviews: makeValidatedReviews(BC3_SCORES, 'Ethan Mizrahi'),
+    lastEditedBy: {
+      userId: 'user-cdc-ethan',
+      fullName: 'Ethan Mizrahi',
+      role: 'CDC',
+    },
+    submittedBy: {
+      userId: 'user-cdc-ethan',
+      fullName: 'Ethan Mizrahi',
+      role: 'CDC',
+    },
+    submittedAt: '2026-06-09T14:00:00.000Z',
+    updatedAt: '2026-07-14T11:20:00.000Z',
   },
 }
 
@@ -537,6 +752,7 @@ function createEmptyCampReport(
     customMissions: [],
     progress: {},
     missionReviews: {},
+    ecoLabeled: false,
     lastEditedBy: editor,
     updatedAt: new Date().toISOString(),
   }
@@ -601,7 +817,7 @@ export function resolveReportMissions(report: CampReport): Mission[] {
 }
 
 /**
- * Calcule la progression officielle globale (moyenne des pourcentages validés par le QG).
+ * Calcule la progression officielle globale (note sur 100 basée sur les validations QG).
  */
 export function calculateOverallProgress(report: CampReport): number {
   if (report.selectedMissionIds.length === 0) return 0
@@ -617,6 +833,29 @@ export function countPendingReviews(report: CampReport): number {
   return report.selectedMissionIds.filter(
     (id) => getMissionReviewEntry(report, id).validationStatus === 'EN_ATTENTE',
   ).length
+}
+
+/**
+ * Classement trié des camps d'une branche donnée (note / 100 décroissante).
+ */
+export function sortBranchLeaderboard(
+  reports: CampWithReport[],
+  branch: CampBranch,
+): CampWithReport[] {
+  return reports
+    .filter((item) => item.camp.branch === branch)
+    .sort((a, b) => {
+      if (b.overallProgress !== a.overallProgress) {
+        return b.overallProgress - a.overallProgress
+      }
+      if (a.report.status !== b.report.status) {
+        return a.report.status === 'VALIDE' ? -1 : 1
+      }
+      if (Boolean(b.report.ecoLabeled) !== Boolean(a.report.ecoLabeled)) {
+        return b.report.ecoLabeled ? 1 : -1
+      }
+      return a.camp.number - b.camp.number
+    })
 }
 
 function generatePasseportEiId(): string {
@@ -692,9 +931,6 @@ export const dbService = {
     return this.getUsers().find((u) => u.id === userId) ?? null
   },
 
-  /**
-   * Connexion via Passeport EI (adresse email EEIF ou identifiant Passeport EI).
-   */
   loginWithPasseportEi(identifier: string): { user?: User; error?: string } {
     ensureSeeded()
     const normalized = identifier.trim().toLowerCase()
@@ -922,10 +1158,6 @@ export const dbService = {
     })
   },
 
-  /**
-   * Soumission d'une proposition d'avancement par un CDC ou Animateur du camp.
-   * Exige impérativement au moins une photo, vidéo ou fichier justificatif.
-   */
   submitMissionProgressProposal(
     campId: string,
     missionId: string,
@@ -972,9 +1204,6 @@ export const dbService = {
     return { report: next }
   },
 
-  /**
-   * Validation ou ajustement de l'avancement par le QG pour un camp donné.
-   */
   reviewMissionProgressByQg(
     campId: string,
     missionId: string,
@@ -1008,6 +1237,22 @@ export const dbService = {
         ...report.missionReviews,
         [missionId]: updatedEntry,
       },
+    })
+  },
+
+  /**
+   * Attribue ou retire le Label Éco QG à un camp (gagnant de sa branche).
+   * Lorsqu'un camp est labélisé Éco par le QG, tous ses animateurs et son CDC
+   * débloquent l'écusson « Routard 2026 ».
+   */
+  toggleCampEcoLabel(campId: string): CampReport {
+    const report = this.getCampReport(campId)
+    const nextLabeled = !report.ecoLabeled
+    return this.saveCampReport({
+      ...report,
+      ecoLabeled: nextLabeled,
+      ecoLabeledAt: nextLabeled ? new Date().toISOString() : undefined,
+      ecoLabelYear: nextLabeled ? COMPETITION_SEASON_YEAR : undefined,
     })
   },
 
