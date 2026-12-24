@@ -45,6 +45,10 @@ export interface Mission {
   moduleId: ModuleId
   title: string
   description: string
+  /** Photo d'exemple terrain optionnelle (extraite de la documentation QG) */
+  referenceImage?: string
+  /** Légende affichée dans l'aperçu photo de référence */
+  referenceCaption?: string
   isCustom?: boolean
   createdByUserId?: string
   createdByName?: string

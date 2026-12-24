@@ -478,6 +478,68 @@ export function MissionIllustration({
           </>
         )
 
+      case 'feu-recuperation-bonbonnes-vides':
+        // Croquis bac de collecte de bonbonnes vides + flèche vers filière déchèterie
+        return (
+          <>
+            {renderMarkerPaper(2)}
+            {/* Caisse de regroupement des cartouches vides */}
+            <rect
+              x="76"
+              y="88"
+              width="92"
+              height="44"
+              rx="10"
+              fill={White}
+              fillOpacity="0.88"
+              stroke={MarkerDark}
+              strokeWidth="2.5"
+            />
+            {/* 3 petites cartouches vides regroupées dedans */}
+            {[88, 114, 140].map((x) => (
+              <g key={x}>
+                <rect
+                  x={x}
+                  y="66"
+                  width="18"
+                  height="26"
+                  rx="6"
+                  fill={MarkerSoft}
+                  fillOpacity="0.38"
+                  stroke={MarkerDark}
+                  strokeWidth="2.2"
+                />
+                <path d={`M${x + 6} 66 V61 H${x + 12} V66`} stroke={MarkerDark} strokeWidth="2" />
+              </g>
+            ))}
+            {/* Flèche vers filière déchèterie */}
+            <path
+              d="M174 88 Q196 74 214 88"
+              stroke={MarkerMid}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M206 80 L215 89 L204 92"
+              stroke={MarkerMid}
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            {/* Benne / point de collecte agréé */}
+            <path
+              d="M216 94 H254 L249 132 H221 Z"
+              fill={White}
+              fillOpacity="0.86"
+              stroke={MarkerDark}
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            <circle cx="235" cy="113" r="6" stroke={MarkerMid} strokeWidth="2" />
+          </>
+        )
+
+      case 'feu-bonbonnes-rechargeables':
       case 'feu-mutualisation-bouteilles':
         return (
           <>
@@ -529,6 +591,13 @@ export function MissionIllustration({
               strokeWidth="2.3"
               strokeLinecap="round"
               strokeLinejoin="round"
+            />
+            <path
+              d="M184 134 Q160 144 136 134"
+              stroke={MarkerMid}
+              strokeWidth="2"
+              strokeDasharray="3 4"
+              strokeLinecap="round"
             />
           </>
         )
@@ -719,44 +788,62 @@ export function MissionIllustration({
         )
 
       case 'eau-douches-chrono':
+        // Croquis robinet de jardin verrouillable à faible débit (levier quart de tour)
         return (
           <>
             {renderMarkerPaper()}
+            {/* Corps du robinet quart de tour */}
             <path
-              d="M78 44 H116 Q130 44 130 58 V64"
-              stroke={MarkerDark}
-              strokeWidth="2.6"
-              strokeLinecap="round"
-            />
-            <path
-              d="M108 74 C108 62 118 58 130 58 C142 58 152 62 152 74 Z"
+              d="M92 78 H186 Q204 78 204 96 V108 H184 V96 Q184 94 176 94 H92 Z"
               fill={White}
+              fillOpacity="0.9"
               stroke={MarkerDark}
-              strokeWidth="2.4"
+              strokeWidth="2.5"
               strokeLinejoin="round"
             />
-            <path
-              d="M118 84 V110 M130 84 V118 M142 84 V110"
-              stroke={MarkerMid}
-              strokeWidth="2.2"
-              strokeDasharray="4 6"
-              strokeLinecap="round"
+            {/* Filetage d'entrée */}
+            <path d="M84 74 V98 M92 74 V98" stroke={MarkerDark} strokeWidth="2.4" strokeLinecap="round" />
+            {/* Levier de fermeture rapide verrouillable */}
+            <path d="M148 78 V62" stroke={MarkerDark} strokeWidth="2.6" strokeLinecap="round" />
+            <rect
+              x="140"
+              y="50"
+              width="66"
+              height="14"
+              rx="7"
+              fill={MarkerSoft}
+              fillOpacity="0.55"
+              stroke={MarkerDark}
+              strokeWidth="2.4"
             />
-            <circle cx="212" cy="94" r="32" fill={White} fillOpacity="0.86" stroke={MarkerDark} strokeWidth="2.5" />
-            <path d="M204 56 H220 M212 56 V62" stroke={MarkerDark} strokeWidth="2.4" strokeLinecap="round" />
-            <path d="M212 94 L212 72 A22 22 0 0 1 232 86 Z" fill={MarkerSoft} fillOpacity="0.52" />
-            <path d="M212 94 V72 M212 94 L228 87" stroke={MarkerDark} strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="212" cy="94" r="3" fill={MarkerDark} />
+            {/* Goutte maîtrisée à faible débit */}
+            <path
+              d="M194 116 C194 116 202 126 202 131 C202 135.4 198.4 139 194 139 C189.6 139 186 135.4 186 131 C186 126 194 116 194 116 Z"
+              fill={MarkerSoft}
+              fillOpacity="0.48"
+              stroke={MarkerDark}
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
           </>
         )
 
       case 'eau-gourdes-zero-bouteille':
+        // Croquis jerrican + gourde + tuyau d'eau enterré sous la ligne de sol
         return (
           <>
             {renderMarkerPaper(2)}
+            {/* Tuyau d'arrivée d'eau enterré sous le sol */}
+            <path
+              d="M66 150 H148 Q162 150 162 136 V108"
+              stroke={MarkerMid}
+              strokeWidth="2.4"
+              strokeDasharray="6 5"
+              strokeLinecap="round"
+            />
             <rect
               x="82"
-              y="58"
+              y="56"
               width="66"
               height="74"
               rx="14"
@@ -765,12 +852,12 @@ export function MissionIllustration({
               stroke={MarkerDark}
               strokeWidth="2.5"
             />
-            <path d="M98 58 V48 H120 V58" stroke={MarkerDark} strokeWidth="2.3" strokeLinejoin="round" />
-            <path d="M148 104 H164 V112" stroke={MarkerDark} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            <circle cx="164" cy="120" r="3.4" fill={MarkerMid} />
+            <path d="M98 56 V46 H120 V56" stroke={MarkerDark} strokeWidth="2.3" strokeLinejoin="round" />
+            <path d="M148 102 H164 V110" stroke={MarkerDark} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="164" cy="118" r="3.4" fill={MarkerMid} />
             <rect
               x="184"
-              y="72"
+              y="70"
               width="38"
               height="60"
               rx="12"
@@ -779,7 +866,7 @@ export function MissionIllustration({
               stroke={MarkerDark}
               strokeWidth="2.5"
             />
-            <path d="M194 72 V62 H212 V72 M198 62 C198 56 208 56 208 62" stroke={MarkerDark} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M194 70 V60 H212 V70 M198 60 C198 54 208 54 208 60" stroke={MarkerDark} strokeWidth="2.2" strokeLinecap="round" />
           </>
         )
 
@@ -914,40 +1001,85 @@ export function MissionIllustration({
           </>
         )
 
-      case 'alim-gouters-maison':
+      case 'alim-service-formats':
+        // Croquis 3 bols/assiettes : Petit, Moyen et Grand format
         return (
           <>
             {renderMarkerPaper(6)}
+            {/* Petit format */}
             <path
-              d="M84 132 C84 94 110 76 146 76 C182 76 204 94 204 132 Z"
+              d="M74 114 H116 C116 127 107 134 95 134 C83 134 74 127 74 114 Z"
               fill={White}
-              fillOpacity="0.86"
+              fillOpacity="0.9"
+              stroke={MarkerDark}
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            <text x="95" y="106" textAnchor="middle" fill={MarkerMid} fontFamily="Poppins, sans-serif" fontSize="11" fontWeight="700">
+              P
+            </text>
+            {/* Moyen format */}
+            <path
+              d="M128 104 H184 C184 124 172 134 156 134 C140 134 128 124 128 104 Z"
+              fill={MarkerSoft}
+              fillOpacity="0.34"
               stroke={MarkerDark}
               strokeWidth="2.5"
               strokeLinejoin="round"
             />
+            <text x="156" y="95" textAnchor="middle" fill={MarkerDark} fontFamily="Poppins, sans-serif" fontSize="12" fontWeight="700">
+              M
+            </text>
+            {/* Grand format */}
             <path
-              d="M116 90 L124 106 M144 86 L152 104 M170 92 L177 106"
-              stroke={MarkerMid}
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-            <circle
-              cx="224"
-              cy="114"
-              r="18"
+              d="M194 92 H260 C260 119 245 134 227 134 C209 134 194 119 194 92 Z"
               fill={MarkerSoft}
-              fillOpacity="0.48"
+              fillOpacity="0.52"
               stroke={MarkerDark}
-              strokeWidth="2.4"
-            />
-            <path
-              d="M224 96 V86 M224 90 C230 84 238 85 238 91 C233 94 228 94 224 90 Z"
-              stroke={MarkerDark}
-              strokeWidth="2"
-              strokeLinecap="round"
+              strokeWidth="2.5"
               strokeLinejoin="round"
             />
+            <text x="227" y="83" textAnchor="middle" fill={MarkerDark} fontFamily="Poppins, sans-serif" fontSize="13" fontWeight="700">
+              G
+            </text>
+          </>
+        )
+
+      case 'alim-adapter-commandes':
+        // Croquis carnet de commande ajusté selon les assiettes mangées
+        return (
+          <>
+            {renderMarkerPaper(2)}
+            {/* Feuille de commande intendance */}
+            <rect
+              x="88"
+              y="44"
+              width="76"
+              height="88"
+              rx="12"
+              fill={White}
+              fillOpacity="0.9"
+              stroke={MarkerDark}
+              strokeWidth="2.5"
+            />
+            {[68, 88, 108].map((y, idx) => (
+              <g key={y}>
+                <line x1="102" y1={y} x2="148" y2={y} stroke={MarkerMid} strokeWidth="2" strokeLinecap="round" />
+                <circle
+                  cx={idx === 1 ? 116 : idx === 2 ? 136 : 126}
+                  cy={y}
+                  r="4.5"
+                  fill={MarkerSoft}
+                  stroke={MarkerDark}
+                  strokeWidth="2"
+                />
+              </g>
+            ))}
+            {/* Assiette avec flèche d'ajustement */}
+            <circle cx="216" cy="96" r="28" fill={White} fillOpacity="0.88" stroke={MarkerDark} strokeWidth="2.4" />
+            <circle cx="216" cy="96" r="18" stroke={MarkerMid} strokeWidth="1.6" strokeDasharray="3 4" />
+            <path d="M172 70 Q192 54 210 64" stroke={MarkerMid} strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M202 56 L211 65 L200 68" stroke={MarkerMid} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </>
         )
 
@@ -1169,6 +1301,51 @@ export function MissionIllustration({
               stroke={MarkerDark}
               strokeWidth="2.3"
               strokeLinejoin="round"
+            />
+          </>
+        )
+
+      case 'matos-textile-eco-serigraphie':
+        // Croquis t-shirt vierge éco-responsable + motif sérigraphié / couturé (petite pousse)
+        return (
+          <>
+            {renderMarkerPaper()}
+            <path
+              d="M126 52 L100 66 L112 88 L126 80 V132 H194 V80 L208 88 L220 66 L194 52 L178 46 C174 56 146 56 142 46 Z"
+              fill={White}
+              fillOpacity="0.9"
+              stroke={MarkerDark}
+              strokeWidth="2.5"
+              strokeLinejoin="round"
+            />
+            {/* Petite pousse sérigraphiée / brodée sur la poitrine */}
+            <path d="M160 108 V84" stroke={MarkerDark} strokeWidth="2.2" strokeLinecap="round" />
+            <path
+              d="M160 96 C148 96 143 89 145 81 C153 81 159 87 160 96 Z"
+              fill={MarkerSoft}
+              fillOpacity="0.6"
+              stroke={MarkerDark}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M160 91 C161 81 168 75 176 77 C175 86 168 92 160 91 Z"
+              fill={MarkerWash}
+              fillOpacity="0.8"
+              stroke={MarkerDark}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Points de couture discrets en bas du t-shirt */}
+            <line
+              x1="134"
+              y1="124"
+              x2="186"
+              y2="124"
+              stroke={MarkerMid}
+              strokeWidth="1.8"
+              strokeDasharray="4 4"
+              strokeLinecap="round"
             />
           </>
         )

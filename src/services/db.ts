@@ -366,21 +366,21 @@ const BC1_SEED_REVIEWS: MissionReviewsMap = {
     submittedByName: 'Noam Lévy',
     submittedAt: '2026-07-18T11:20:00.000Z',
   },
-  'alim-gouters-maison': {
+  'alim-adapter-commandes': {
     validatedPercent: 100,
     proposedPercent: 100,
     validationStatus: 'VALIDEE',
     proofs: [
       makeDemoProof(
-        'seed-proof-gouters',
-        'gouters-maison-equipe.jpg',
-        'Goûters maison sans emballages',
-        'Pain frais, chocolat en tablette et fruits de saison pour les goûters',
+        'seed-proof-commandes',
+        'ajustement-commandes-intendance.jpg',
+        'Commandes ajustées',
+        'Quantités adaptées chaque jour selon ce qui a été mangé par les enfants',
         '#2e6f46',
         '2026-07-13T12:40:00.000Z',
       ),
     ],
-    cdcNote: 'Zéro biscuit individuel sur tout le camp, goûters préparés avec les enfants.',
+    cdcNote: 'Point quotidien avec l’intendance pour adapter les commandes aux restes réels.',
     submittedByName: 'Maya Azoulay',
     qgFeedback: 'Parfait, conforme aux consignes.',
     submittedAt: '2026-07-13T12:40:00.000Z',
@@ -511,7 +511,7 @@ const BC1_SEED_REVIEWS: MissionReviewsMap = {
 const BM2_SCORES: Record<string, number> = {
   'bois-eco-visu': 80,
   'bois-local': 90,
-  'feu-bois-mort-ramassage': 75,
+  'feu-bonbonnes-rechargeables': 75,
   'feu-allumage-naturel': 100,
   'eau-savons-biodegradables': 85,
   'eau-douches-chrono': 50,
@@ -527,17 +527,17 @@ const BM3_SCORES: Record<string, number> = {
   'feu-couvercles-cuisson': 70,
   'eau-gourdes-zero-bouteille': 80,
   'alim-vrac-grand-conditionnement': 45,
-  'alim-gouters-maison': 55,
+  'alim-adapter-commandes': 55,
   'matos-vaisselle-durable': 60,
   'matos-atelier-reparation': 20,
   'dechets-compost-camp': 40,
-  'dechets-dechetterie-clean-walk': 0,
+  'matos-textile-eco-serigraphie': 0,
 }
 
 const BC2_SCORES: Record<string, number> = {
   'bois-local': 70,
   'bois-auto-recyclage': 60,
-  'alim-gouters-maison': 80,
+  'alim-adapter-commandes': 80,
   'eau-gourdes-zero-bouteille': 90,
   'alim-circuits-courts-saison': 50,
   'alim-pesee-antigaspi': 40,
@@ -551,7 +551,7 @@ const BC3_SCORES: Record<string, number> = {
   'bois-eco-visu': 50,
   'bois-local': 40,
   'eau-gourdes-zero-bouteille': 60,
-  'eau-recuperation-eaux-grises': 30,
+  'alim-service-formats': 30,
   'eau-savons-biodegradables': 70,
   'alim-repas-vegetariens': 50,
   'matos-inventaire-reemploi': 40,
@@ -629,7 +629,7 @@ const SEED_REPORTS: Record<string, CampReport> = {
       'bois-eco-visu',
       'bois-methodes-construction',
       'bois-nique-veillee-finale',
-      'alim-gouters-maison',
+      'alim-adapter-commandes',
       'eau-savons-biodegradables',
       'eau-vaisselle-trois-bacs',
       'alim-repas-vegetariens',
@@ -836,6 +836,67 @@ function ensureSeeded(): void {
       writeJson(STORAGE_KEYS.REPORTS, reports)
     }
     window.localStorage.setItem('cn_eco_eeif_bc_no_feu_gaz_v1', 'true')
+  }
+
+  // Migration douce : remplace les anciennes missions retirées du catalogue
+  // par les nouvelles missions officielles sur les sessions déjà initialisées.
+  if (!window.localStorage.getItem('cn_eco_eeif_catalog_v2_migrated')) {
+    const reports = readJson<Record<string, CampReport>>(
+      STORAGE_KEYS.REPORTS,
+      SEED_REPORTS,
+    )
+    const deprecatedIds = new Set([
+      'feu-bois-mort-ramassage',
+      'feu-mutualisation-bouteilles',
+      'eau-recuperation-eaux-grises',
+      'alim-gouters-maison',
+      'dechets-dechetterie-clean-walk',
+    ])
+    const remap: Record<string, string> = {
+      'feu-bois-mort-ramassage': 'feu-bonbonnes-rechargeables',
+      'feu-mutualisation-bouteilles': 'feu-recuperation-bonbonnes-vides',
+      'eau-recuperation-eaux-grises': 'alim-service-formats',
+      'alim-gouters-maison': 'alim-adapter-commandes',
+      'dechets-dechetterie-clean-walk': 'matos-textile-eco-serigraphie',
+    }
+    let changed = false
+
+    for (const [campId, existing] of Object.entries(reports)) {
+      const hasDeprecated = existing.selectedMissionIds.some((id) =>
+        deprecatedIds.has(id),
+      )
+      if (!hasDeprecated) continue
+
+      const nextSelected: string[] = []
+      const nextProgress: Record<string, number> = {}
+      const nextReviews: MissionReviewsMap = {}
+
+      for (const id of existing.selectedMissionIds) {
+        const mapped = remap[id] ?? id
+        if (!nextSelected.includes(mapped)) {
+          nextSelected.push(mapped)
+        }
+        if (existing.progress?.[id] !== undefined) {
+          nextProgress[mapped] = existing.progress[id]
+        }
+        if (existing.missionReviews?.[id]) {
+          nextReviews[mapped] = existing.missionReviews[id]
+        }
+      }
+
+      reports[campId] = {
+        ...existing,
+        selectedMissionIds: nextSelected,
+        progress: nextProgress,
+        missionReviews: nextReviews,
+      }
+      changed = true
+    }
+
+    if (changed) {
+      writeJson(STORAGE_KEYS.REPORTS, reports)
+    }
+    window.localStorage.setItem('cn_eco_eeif_catalog_v2_migrated', 'true')
   }
 }
 

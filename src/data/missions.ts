@@ -147,21 +147,21 @@ export function getModulesForBranch(branch?: CampBranch): ModuleTheme[] {
  */
 export const CATALOG_MISSIONS: Mission[] = [
   // =========================================================================
-  // 1. MODULE BOIS (Missions officielles intégrées à la lettre)
+  // 1. MODULE BOIS
   // =========================================================================
   {
     id: 'bois-eco-visu',
     moduleId: 'bois',
     title: 'Eco-visu',
     description:
-      "Réduction de l'utilisation des planches au profit des écorces d'arbre directement. En utilisant de la peinture biodégradable sur les arbres ou en taillant SEULEMENT l'écorce des arbres, par exemple, les panneaux peuvent être remplacés.",
+      "Réduction de l'utilisation des planches au profit des écorces d'arbre directement, avec par exemple l'utilisation de peinture biodégradable sur les arbres ou en taillant l'écorce des arbres pour remplacer les panneaux.",
   },
   {
     id: 'bois-methodes-construction',
     moduleId: 'bois',
     title: 'Méthodes de construction',
     description:
-      'Ne pas utiliser des clous pour les constructions, le bois devient inutilisable. Utiliser des vis ou le tenon-mortaise.',
+      "Ne pas utiliser de clous pour les constructions, le bois devient inutilisable. Utiliser le tenon-mortaise (BC et BM), avec la possibilité d'utiliser des vis en BC.",
   },
   {
     id: 'bois-local',
@@ -172,7 +172,7 @@ export const CATALOG_MISSIONS: Mission[] = [
   {
     id: 'bois-nique-veillee-finale',
     moduleId: 'bois',
-    title: 'Nique la veillée finale (merci Pierre)',
+    title: 'Ne pas consommer les restes de bois',
     description:
       "Ne pas brûler le bois et l'emmener à des spots qui réutilisent le bois (ex : une scierie).",
   },
@@ -185,15 +185,8 @@ export const CATALOG_MISSIONS: Mission[] = [
   },
 
   // =========================================================================
-  // 2. MODULE FEU / GAZ (Placeholders réalistes — facilement remplaçables)
+  // 2. MODULE FEU / GAZ
   // =========================================================================
-  {
-    id: 'feu-bois-mort-ramassage',
-    moduleId: 'feu_gaz',
-    title: 'Bois mort uniquement pour les feux',
-    description:
-      'Alimenter les feux de camp et feux de cuisine exclusivement avec du bois mort sec ramassé au sol, sans couper d’arbres vivants ni brûler de bois traité ou peint.',
-  },
   {
     id: 'feu-couvercles-cuisson',
     moduleId: 'feu_gaz',
@@ -202,11 +195,18 @@ export const CATALOG_MISSIONS: Mission[] = [
       'Utiliser systématiquement des couvercles sur les marmites, couper les aliments en morceaux homogènes et éteindre les feux dès la fin d’ébullition pour réduire jusqu’à 30 % la consommation de gaz.',
   },
   {
-    id: 'feu-mutualisation-bouteilles',
+    id: 'feu-recuperation-bonbonnes-vides',
     moduleId: 'feu_gaz',
-    title: 'Mutualisation & consignes des bouteilles',
+    title: 'Récupération des bonbonnes vides',
     description:
-      'Dimensionner au plus juste la commande de bouteilles de gaz, vérifier les joints avant départ et privilégier des consignes locales plutôt que des cartouches jetables.',
+      "Mettre en place un système de récupération systématique des bonbonnes de gaz vides à la fin de leur utilisation afin d'éviter qu'elles soient abandonnées, stockées inutilement ou jetées avec les déchets classiques. S’assurer que les bonbonnes vides soient regroupées et rapportées auprès des déchèteries, dans la filière adaptée aux cartouches de gaz.",
+  },
+  {
+    id: 'feu-bonbonnes-rechargeables',
+    moduleId: 'feu_gaz',
+    title: 'Bonbonnes rechargeables',
+    description:
+      "Favoriser l'utilisation de bonbonnes de gaz rechargeables et réutilisables plutôt que de contenants à usage unique, afin de limiter la production de déchets et la consommation de ressources nécessaires à leur fabrication. Pour cela, les groupes pourront privilégier les bouteilles fonctionnant avec un système de consigne ou d'échange : une fois la bonbonne vide, celle-ci est rapportée chez un distributeur agréé et remplacée par une bonbonne pleine, plutôt que d'être jetée.",
   },
   {
     id: 'feu-foyers-centralises',
@@ -224,53 +224,55 @@ export const CATALOG_MISSIONS: Mission[] = [
   },
 
   // =========================================================================
-  // 3. MODULE EAU (Placeholders réalistes — facilement remplaçables)
+  // 3. MODULE EAU
   // =========================================================================
   {
     id: 'eau-savons-biodegradables',
     moduleId: 'eau',
     title: 'Savons & produits 100 % biodégradables',
     description:
-      'Fournir et vérifier l’usage exclusif de savons de Marseille véritable, shampoings solides et liquides vaisselle écolabellisés sans phosphates ni microplastiques sur tout le camp.',
+      'Fournir et vérifier l’usage exclusif de savons de Marseille véritable et liquides vaisselle écolabellisés sans phosphates ni microplastiques sur tout le camp.',
+    referenceImage: '/images/missions/savons-ecume.jpg',
+    referenceCaption:
+      'Exemple concret : savon solide biodégradable Écume et boîte à savon 100 % recyclable.',
   },
   {
     id: 'eau-vaisselle-trois-bacs',
     moduleId: 'eau',
     title: 'Vaisselle en 3 bacs optimisée',
     description:
-      'Mettre en place le système des 3 bacs (grattage à sec + lavage chaud + rinçage) avec un filtre à graisses pour diviser par trois la consommation d’eau quotidienne.',
-  },
-  {
-    id: 'eau-recuperation-eaux-grises',
-    moduleId: 'eau',
-    title: 'Puits perdu & gestion des eaux grises',
-    description:
-      'Installer un bac dégraisseur naturel (paille/graviers) à distance des cours d’eau et récupérer l’eau de rinçage claire ou de cuisson refroidie pour arroser ou nettoyer.',
+      'Mettre en place le système des 3 bacs (grattage à sec + lavage + rinçage) avec un filtre à graisses pour diviser par trois la consommation d’eau quotidienne.',
   },
   {
     id: 'eau-douches-chrono',
     moduleId: 'eau',
-    title: 'Douches raisonnées & robinets stop-eau',
+    title: 'Douches et robinets',
     description:
-      'Équiper les rampes d’eau de mousseurs ou vannes à fermeture rapide et sensibiliser chaque équipe à des douches courtes (3 à 4 minutes) sans gaspillage.',
+      'Utilisation de robinets à faible débit et faciles à fermer (robinet de jardin verrouillable).',
+    referenceImage: '/images/missions/robinets-verrouillables.jpg',
+    referenceCaption:
+      'Exemple concret : robinet de jardin verrouillable à faible débit et fermeture quart de tour.',
   },
   {
     id: 'eau-gourdes-zero-bouteille',
     moduleId: 'eau',
     title: 'Zéro bouteille d’eau plastique',
     description:
-      'Remplacer les packs d’eau en bouteille par des jerricans alimentaires rechargeables, des gourdes personnelles et un suivi quotidien de potabilité.',
+      "Remplacer les packs d’eau en bouteille par des jerricans alimentaires rechargeables, des gourdes personnelles et un suivi quotidien de potabilité. Solution terrain : enterrer le tuyau d'arrivée d'eau pour garder l'eau fraîche naturellement.",
+    referenceImage: '/images/missions/bouteilles-plastique.jpg',
+    referenceCaption:
+      'Ce que l’on évite sur le camp grâce aux gourdes et au tuyau d’eau enterré pour conserver la fraîcheur.',
   },
 
   // =========================================================================
-  // 4. MODULE ALIMENTATION (Placeholders réalistes — facilement remplaçables)
+  // 4. MODULE ALIMENTATION
   // =========================================================================
   {
     id: 'alim-repas-vegetariens',
     moduleId: 'alimentation',
-    title: 'Menus majoritairement végétariens',
+    title: 'Journée de repas végétariens',
     description:
-      'Intégrer au moins 50 % de repas végétariens équilibrés et gourmands dans la grille de menus du camp (légumineuses, céréales complètes, légumes de saison).',
+      'Intégrer 1 journée de repas végétariens équilibrés et gourmands dans la grille de menus du camp (légumineuses, céréales complètes, légumes de saison).',
   },
   {
     id: 'alim-circuits-courts-saison',
@@ -294,15 +296,22 @@ export const CATALOG_MISSIONS: Mission[] = [
       'Ajuster précisément les grammages par tranche d’âge, peser les restes en fin de repas pour sensibiliser les jeunes et prévoir des recettes malines pour réutiliser le pain et les légumes.',
   },
   {
-    id: 'alim-gouters-maison',
+    id: 'alim-service-formats',
     moduleId: 'alimentation',
-    title: 'Goûters faits maison ou simples',
+    title: 'Service petit, moyen et grand format',
     description:
-      'Remplacer les gâteaux industriels suremballés par du pain frais, chocolat en tablette grand format, fruits de saison ou gâteaux préparés en camp.',
+      'Proposer systématiquement trois tailles de portions au service (petit, moyen et grand format) selon l’appétit de chaque enfant, avec possibilité de se resservir, pour éviter le gaspillage alimentaire.',
+  },
+  {
+    id: 'alim-adapter-commandes',
+    moduleId: 'alimentation',
+    title: 'Adapter les commandes à ce qui a été mangé',
+    description:
+      'Adapter les commandes intendance en cours de camp en fonction de ce qui a réellement été mangé par les enfants afin d’ajuster les quantités et éviter les surplus.',
   },
 
   // =========================================================================
-  // 5. MODULE GOODIES / MATOS (Placeholders réalistes — facilement remplaçables)
+  // 5. MODULE GOODIES / MATOS
   // =========================================================================
   {
     id: 'matos-inventaire-reemploi',
@@ -316,7 +325,7 @@ export const CATALOG_MISSIONS: Mission[] = [
     moduleId: 'goodies_matos',
     title: 'Zéro goodies jetables ou gadgets',
     description:
-      'Supprimer les bracelets plastique, autocollants superflus et t-shirts à usage unique ; si un souvenir de camp est prévu, privilégier un objet durable, utile et labellisé (ou fait main).',
+      'Supprimer les bracelets plastique et autocollants superflus ; si un souvenir de camp est prévu, privilégier un objet durable, utile et labellisé (ou fait main).',
   },
   {
     id: 'matos-seconde-main-deguisements',
@@ -330,46 +339,45 @@ export const CATALOG_MISSIONS: Mission[] = [
     moduleId: 'goodies_matos',
     title: 'Atelier entretien & réparation du matériel',
     description:
-      'Organiser un temps dédié en fin de camp pour réparer les tentes, affûter les outils, sécher les toiles et inventorier le matériel afin de prolonger sa durée de vie.',
+      'Organiser un temps dédié en fin de camp pour réparer les tentes, affûter les outils, sécher les toiles et faire l’inventaire du matériel afin de prolonger sa durée de vie.',
   },
   {
     id: 'matos-vaisselle-durable',
     moduleId: 'goodies_matos',
     title: 'Zéro vaisselle jetable',
     description:
-      'Interdire gobelets, assiettes et couverts jetables (même en carton/PLA) en utilisant exclusivement les quarts, gamelles personnelles et bacs réutilisables pour les fêtes et veillées.',
+      'Faire le choix de ne pas utiliser de vaisselle jetable (gobelets, assiettes et couverts jetables, même en carton/PLA) pour les repas, fêtes et veillées.',
+  },
+  {
+    id: 'matos-textile-eco-serigraphie',
+    moduleId: 'goodies_matos',
+    title: 'T-shirts & pulls vierges éco-responsables (couture / sérigraphie)',
+    description:
+      'Acheter des t-shirts et pulls vierges éco-responsables puis les personnaliser en couture ou en sérigraphie, en s’appuyant sur la liste de particuliers graphistes et sérigraphistes.',
   },
 
   // =========================================================================
-  // 6. MODULE DÉCHETS (Placeholders réalistes — facilement remplaçables)
+  // 6. MODULE DÉCHETS
   // =========================================================================
   {
     id: 'dechets-point-tri-pedagogique',
     moduleId: 'dechets',
     title: 'Station de tri claire et pédagogique',
-    description:
-      'Installer dès le premier jour une zone de tri visible (recyclables, verre, biodéchets, tout-venant) avec une signalétique claire adaptée aux consignes de la commune d’accueil.',
+    description: 'Installer dès le premier jour une zone de tri visible.',
   },
   {
     id: 'dechets-compost-camp',
     moduleId: 'dechets',
     title: 'Compostage des biodéchets',
     description:
-      'Mettre en place un composteur de camp (ou un partenariat avec un agriculteur/propriétaire local) pour valoriser 100 % des épluchures et déchets organiques végétaux.',
+      'Mettre en place un compost de camp (ou un partenariat avec un agriculteur/propriétaire local) pour valoriser 100 % des épluchures et déchets organiques végétaux.',
   },
   {
     id: 'dechets-objectif-sacs-reduits',
     moduleId: 'dechets',
     title: 'Suivi du volume de déchets du camp',
     description:
-      'Compter chaque semaine le nombre de sacs d’ordures ménagères produits, afficher l’évolution au coin info du camp et fixer un objectif collectif de réduction.',
-  },
-  {
-    id: 'dechets-dechetterie-clean-walk',
-    moduleId: 'dechets',
-    title: 'Ratissage « Laisser le lieu plus propre »',
-    description:
-      'Planifier un ratissage complet du terrain en équipe (mégots, ficelles, micro-plastiques) et un passage organisé en déchetterie locale pour tout déchet spécifique.',
+      'Compter tous les 2/3 jours le nombre de sacs d’ordures ménagères produits, afficher l’évolution au coin info du camp et fixer un objectif collectif de réduction.',
   },
   {
     id: 'dechets-piles-rechargeables',

@@ -47,6 +47,10 @@ import { MissionIllustration } from './MissionIllustration'
 import { ModuleIcon } from './ModuleIcon'
 import { ProofLightboxModal } from './ProofLightboxModal'
 import { NevetBadge } from './NevetBadge'
+import {
+  ReferencePhotoModal,
+  ReferencePhotoTrigger,
+} from './ReferencePhotoModal'
 
 const QUICK_STEPS = [25, 50, 75, 100]
 
@@ -61,6 +65,7 @@ interface MissionProofRowProps {
     payload: { proposedPercent: number; proofs: ProofFile[]; cdcNote?: string },
   ) => { ok: boolean; error?: string }
   onPreviewProof: (proof: ProofFile) => void
+  onPreviewReference: (mission: Mission) => void
 }
 
 function MissionProofRow({
@@ -69,6 +74,7 @@ function MissionProofRow({
   entry,
   onSubmitProposal,
   onPreviewProof,
+  onPreviewReference,
 }: MissionProofRowProps) {
   const [isComposerOpen, setIsComposerOpen] = useState(false)
   const [proposedPercent, setProposedPercent] = useState<number>(() =>
@@ -199,6 +205,12 @@ function MissionProofRow({
               <p className="mt-1.5 text-sm leading-relaxed text-[#55617a]">
                 {mission.description}
               </p>
+              <div className="max-w-md">
+                <ReferencePhotoTrigger
+                  mission={mission}
+                  onOpen={onPreviewReference}
+                />
+              </div>
             </div>
           </div>
 
@@ -646,6 +658,7 @@ export function AfterCampPage() {
   const [showResetModal, setShowResetModal] = useState(false)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [previewProof, setPreviewProof] = useState<ProofFile | null>(null)
+  const [referenceMission, setReferenceMission] = useState<Mission | null>(null)
 
   const resolvedMissions = useMemo(
     () => (report ? resolveReportMissions(report) : []),
@@ -990,6 +1003,7 @@ export function AfterCampPage() {
                       entry={getMissionReviewEntry(report, mission.id)}
                       onSubmitProposal={submitProgressProposal}
                       onPreviewProof={setPreviewProof}
+                      onPreviewReference={setReferenceMission}
                     />
                   ))}
                 </div>
@@ -1009,6 +1023,12 @@ export function AfterCampPage() {
       <ProofLightboxModal
         proof={previewProof}
         onClose={() => setPreviewProof(null)}
+      />
+
+      {/* Modale d'aperçu photo d'exemple terrain */}
+      <ReferencePhotoModal
+        mission={referenceMission}
+        onClose={() => setReferenceMission(null)}
       />
 
       {/* Modale de confirmation de réinitialisation */}

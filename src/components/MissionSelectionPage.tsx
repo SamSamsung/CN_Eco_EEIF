@@ -15,9 +15,13 @@ import React, { useState } from 'react'
 import { APP_CONFIG } from '../config'
 import { useApp } from '../context/appContextDef'
 import { MODULE_MAP, getModulesForBranch } from '../data/missions'
-import type { ModuleId } from '../types'
+import type { Mission, ModuleId } from '../types'
 import { MissionIllustration } from './MissionIllustration'
 import { ModuleIcon } from './ModuleIcon'
+import {
+  ReferencePhotoModal,
+  ReferencePhotoTrigger,
+} from './ReferencePhotoModal'
 
 export function MissionSelectionPage() {
   const {
@@ -49,6 +53,7 @@ export function MissionSelectionPage() {
   const [customTitle, setCustomTitle] = useState('')
   const [customDesc, setCustomDesc] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+  const [referenceMission, setReferenceMission] = useState<Mission | null>(null)
 
   const handleAddCustom = (e: React.FormEvent) => {
     e.preventDefault()
@@ -411,6 +416,10 @@ export function MissionSelectionPage() {
                       <p className="mt-2 text-sm leading-relaxed text-[#55617a]">
                         {mission.description}
                       </p>
+                      <ReferencePhotoTrigger
+                        mission={mission}
+                        onOpen={setReferenceMission}
+                      />
                     </div>
                   </div>
 
@@ -508,6 +517,11 @@ export function MissionSelectionPage() {
           </button>
         </div>
       </section>
+
+      <ReferencePhotoModal
+        mission={referenceMission}
+        onClose={() => setReferenceMission(null)}
+      />
     </div>
   )
 }
